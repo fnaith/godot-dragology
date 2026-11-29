@@ -40,3 +40,9 @@ static func switch_to_state_and_follow(p_state: Dictionary, p_id: String, p_spec
     if p_spec:
         spec.opts["follow_spec"] = p_spec
     return spec
+
+static func custom(p_factory: Callable) -> DragSpec:
+    # p_factory: func(ctx: DragInitContext) -> Operator
+    var spec = DragSpec.new(DragSpec.Type.CUSTOM)
+    spec.custom_factory = p_factory
+    return spec

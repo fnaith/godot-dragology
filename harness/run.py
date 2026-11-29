@@ -99,6 +99,13 @@ def main():
         print(f"FAIL: test_delaunay exited with code {code}")
         sys.exit(code)
 
+    # 4g. Run user-ops tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_user_ops.tscn", "--quit"],
+                     "test_user_ops")
+    if code != 0:
+        print(f"FAIL: test_user_ops exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -208,7 +215,15 @@ def main():
         print("FAIL: delaunay test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + P5 examples)")
+    uo_log = (OUT / "test_user_ops.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) UserOps Tests Passed", uo_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} user-ops tests passed")
+    else:
+        print("FAIL: user-ops test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + P5 examples)")
 
 if __name__ == "__main__":
     main()

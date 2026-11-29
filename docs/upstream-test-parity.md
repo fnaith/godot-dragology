@@ -46,7 +46,7 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `svgx/lerp.test.tsx` | 703 | Adapted/Partial | `tests/test_interpolation.gd` (22/22) | Core numeric/transform/color/children interpolation covered. SVG-node-specific prop shapes, mismatch-throw semantics, and full SVGX API not 1:1. |
 | `svgx/path.test.tsx` | 544 | Feasible / Adapted? | Partial coverage via element IDs/paths in renderer | `assignPaths`/`dragologyKey`/data-path are SVGX tree concerns. Evaluate against DragElement id/path conventions and SyncLayer lookup needs before porting. |
 | `svgx/transform.test.ts` | 243 | Ported | `tests/test_transform.gd` (24/24) | SVG-semantics parse/serialize/compose adapted to Transform2D/TransformUtils. |
-| `userOps.test.tsx` | 106 | Feasible | — | User-defined operator/modifier concept feasible through GDScript Operator/Modifier subclasses; add small protocol test if public extension API is stabilized. |
+| `userOps.test.tsx` | 106 | Ported | `tests/test_user_ops.gd` (6/6) | Adapted: DragSpecBuilder.custom() + DragSpec.with_modifier() + FrameworkComposedOp active_path composition (upstream opBehavior semantics). GDScript inner classes instead of TS class+operator()/modifier() wrappers. |
 | `ValueView.test.tsx` | 62 | Not portable | — | React inspection UI component. |
 | `withOverlay.test.tsx` | 40 | Feasible | `WithOverlayOp` exists; `tests/test_p2.gd` has overlay coverage | Add/confirm dedicated rendered-preview overlay parity case if missing; upstream is small. |
 
@@ -63,14 +63,14 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `tests/test_natural_neighbor.gd` | 10 | Sibson weights |
 | `tests/test_bounds_layers.gd` | 58 | Bounds/layers feasible subset |
 | `tests/test_delaunay.gd` | 11 | Delaunay coincident/find_triangle parity |
+| `tests/test_user_ops.gd` | 6 | User-defined operator/modifier extension |
 | `tests/test_examples.gd` | 6 | 6 acceptance examples load |
 
 ## Recommended next parity targets
 
-1. **`userOps.test.tsx`** - feasible, validates extensibility protocol (custom operator/modifier).
-2. **`withOverlay.test.tsx`** - feasible, tiny; confirm dedicated parity case.
-3. **`svgx/path.test.tsx` / `svgx/index.test.tsx`** - evaluate only ID/path semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
-4. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
+1. **`withOverlay.test.tsx`** - feasible, tiny; confirm dedicated parity case.
+2. **`svgx/path.test.tsx` / `svgx/index.test.tsx`** - evaluate only ID/path semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
+3. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
 
 ## Known unsupported/intentional gaps
 

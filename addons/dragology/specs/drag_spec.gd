@@ -8,6 +8,7 @@ enum Type {
     BETWEEN,
     DROP_TARGET,
     SWITCH_TO_STATE_AND_FOLLOW,
+    CUSTOM,
 }
 
 var type: Type = Type.FIXED
@@ -35,6 +36,8 @@ var overlay_func: Callable
 var overlay_element: DragElement = null
 var change_result_func: Callable
 var has_chaining: bool = false
+var custom_factory: Callable
+var custom_modifiers: Array = []
 
 func _init(p_type: int = 0) -> void:
     type = p_type as Type
@@ -85,6 +88,11 @@ func with_drop_transition(p_mode: String) -> DragSpec:
 
 func with_chaining() -> DragSpec:
     has_chaining = true
+    return self
+
+func with_modifier(p_modifier_factory: Callable) -> DragSpec:
+    # p_modifier_factory: func(ctx: DragInitContext, inner: Operator) -> Modifier
+    custom_modifiers.append(p_modifier_factory)
     return self
 
 func _to_string() -> String:

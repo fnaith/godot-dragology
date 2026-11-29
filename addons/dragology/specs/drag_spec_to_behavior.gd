@@ -24,9 +24,23 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
             result = DropTargetOp.new(p_ctx, p_spec.opts.get("target_id", ""), p_spec.state)
         DragSpec.Type.SWITCH_TO_STATE_AND_FOLLOW:
             result = SwitchToStateAndFollowOp.new(p_ctx, p_spec.state, p_spec.opts.get("id", ""), p_spec.opts.get("follow_spec", null))
+        DragSpec.Type.CUSTOM:
+            if p_spec.custom_factory.is_valid():
+                result = p_spec.custom_factory.call(p_ctx)
+                if result != null and not (result is FrameworkComposedOp):
+                    result = FrameworkComposedOp.new(p_ctx, result)
 
     if result == null:
         return null
+
+    # Apply custom modifiers in order (upstream .with() semantics)
+    for mod_factory in p_spec.custom_modifiers:
+        if mod_factory is Callable and mod_factory.is_valid():
+            var mod_result = mod_factory.call(p_ctx, result)
+            if mod_result != null:
+                result = mod_result
+                if not (result is FrameworkComposedOp):
+                    result = FrameworkComposedOp.new(p_ctx, result)
 
     # Apply modifiers in order
     if p_spec.floating:
