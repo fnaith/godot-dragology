@@ -32,6 +32,7 @@ var branch_transition: float = -1.0
 var on_drop_func: Callable
 var during_func: Callable
 var overlay_func: Callable
+var overlay_element: DragElement = null
 var has_chaining: bool = false
 
 func _init(p_type: int = 0) -> void:
@@ -62,8 +63,11 @@ func during(p_func: Callable) -> DragSpec:
     during_func = p_func
     return self
 
-func with_overlay(p_func: Callable) -> DragSpec:
-    overlay_func = p_func
+func with_overlay(p_overlay) -> DragSpec:
+    if p_overlay is Callable:
+        overlay_func = p_overlay
+    elif p_overlay is DragElement:
+        overlay_element = p_overlay
     return self
 
 func with_branch_transition(p_ms: float) -> DragSpec:

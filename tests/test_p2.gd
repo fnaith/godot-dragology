@@ -3,13 +3,13 @@ extends Node2D
 var passed = 0
 var total = 0
 
-func check(cond: bool, name: String) -> void:
+func check(cond: bool, label: String) -> void:
     total += 1
     if cond:
         passed += 1
-        print("  PASS: " + name)
+        print("  PASS: " + label)
     else:
-        print("  FAIL: " + name)
+        print("  FAIL: " + label)
 
 func make_draggable() -> Callable:
     return func(state: Dictionary, dragged_id: String) -> DragElement:
@@ -118,5 +118,78 @@ func _ready() -> void:
     var rv = op_vary.frame(DragFrame.new(Vector2(50, 0)))
     check(rv.grab_pos != Vector2(INF, INF), "vary grab_pos: set")
     check(absf(rv.grab_pos.x - 50.0) < 5.0, "vary grab_pos: x near target")
-    
+
+    # --- grabPos ported cases (feasible subset) ---
+    var start_g = {"x": 0.0, "y": 0.0}
+    var tri = [start_g, {"x": 100.0, "y": 0.0}, {"x": 0.0, "y": 100.0}]
+    var gp_cases = [
+        ["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
+        ["between", DragSpecBuilder.between(tri)],
+        ["closest", DragSpecBuilder.closest(tri)],
+        ["withSnapRadius unsnapped", DragSpecBuilder.between(tri).with_snap_radius(5.0)],
+        ["withSnapRadius snapped", DragSpecBuilder.between(tri).with_snap_radius(200.0)],
+    ]
+    for case in gp_cases:
+        var gctx = DragInitContext.new()
+        gctx.draggable = make_draggable()
+        gctx.dragged_id = "dot"
+        gctx.dragged_path = "dot"
+        gctx.start_state = start_g.duplicate(true)
+        gctx.pointer_start = Vector2.ZERO
+        gctx.anchor_pos = Vector2.ZERO
+        var gop = DragSpecToBehavior.compile(case[1], gctx)
+        var gr = gop.frame(DragFrame.new(Vector2(30, 25)))
+        var ok = false
+        if gr != null and gr.preview != null and gr.grab_pos != Vector2(INF, INF):
+            var dot = _find_dot(gr.preview)
+            if dot:
+                var bounds = dot._dragology_get_bounds()
+                if bounds.size != Vector2.ZERO:
+                    var center = bounds.position + bounds.size / 2.0
+                    var rendered = dot.global_transform * center
+                    ok = gr.grab_pos.distance_to(rendered) < 0.5
+        check(ok, "grabPos: " + case[0])
+
+    # --- withOverlay (ported, adapted) ---
+    var ov_ctx = DragInitContext.new()
+    ov_ctx.draggable = make_draggable()
+    ov_ctx.dragged_id = "dot"
+    ov_ctx.dragged_path = "dot"
+    ov_ctx.start_state = {"x": 0.0, "y": 0.0}
+    ov_ctx.pointer_start = Vector2.ZERO
+    ov_ctx.anchor_pos = Vector2.ZERO
+    var overlay_el = CircleElement.new("dot", {"cx": 0, "cy": 0, "r": 2, "fill": Color.BLUE})
+    var ov_spec = DragSpecBuilder.fixed({"x": 10.0, "y": 0.0}).with_overlay(overlay_el)
+    var ov_op = DragSpecToBehavior.compile(ov_spec, ov_ctx)
+    var ov_r = ov_op.frame(DragFrame.new(Vector2(10, 0)))
+    check(ov_r != null and ov_r.preview != null, "withOverlay: result exists")
+    var all_ids: Array = []
+    _collect_ids(ov_r.preview, all_ids)
+    check("dot" in all_ids, "withOverlay: original dot id present")
+    var overlay_ids: Array = []
+    for id in all_ids:
+        if str(id).begins_with("overlay-"):
+            overlay_ids.append(id)
+    check(overlay_ids.size() > 0, "withOverlay: overlay ids present")
+    check(ov_r.drop_state.get("x", -999) == 10.0, "withOverlay: drop state unaffected")
+
     print("=== %d/%d P2 Tests Passed ===" % [passed, total])
+
+func _find_dot(p_element: DragElement) -> DragElement:
+    if p_element == null:
+        return null
+    if p_element.id == "dot":
+        return p_element
+    for child in p_element.children:
+        var found = _find_dot(child)
+        if found:
+            return found
+    return null
+
+func _collect_ids(p_element: DragElement, p_out: Array) -> void:
+    if p_element == null:
+        return
+    if p_element.id != "":
+        p_out.append(p_element.id)
+    for child in p_element.children:
+        _collect_ids(child, p_out)

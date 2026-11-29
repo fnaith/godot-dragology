@@ -3,13 +3,13 @@ extends Node2D
 var passed = 0
 var total = 0
 
-func check(cond: bool, name: String) -> void:
+func check(cond: bool, label: String) -> void:
     total += 1
     if cond:
         passed += 1
-        print("  PASS: " + name)
+        print("  PASS: " + label)
     else:
-        print("  FAIL: " + name)
+        print("  FAIL: " + label)
 
 func _ready() -> void:
     print("=== Transform Tests ===")

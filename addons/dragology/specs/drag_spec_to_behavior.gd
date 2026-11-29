@@ -45,8 +45,9 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
         result = OnDropOp.new(p_ctx, result, p_spec.on_drop_func)
     if p_spec.during_func:
         result = DuringOp.new(p_ctx, result, p_spec.during_func)
-    if p_spec.overlay_func:
-        result = WithOverlayOp.new(p_ctx, result, p_spec.overlay_func)
+    if p_spec.overlay_func.is_valid() or p_spec.overlay_element != null:
+        var ov = p_spec.overlay_element if p_spec.overlay_element != null else p_spec.overlay_func
+        result = WithOverlayOp.new(p_ctx, result, ov)
     if p_spec.has_chaining:
         result = WithChainingOp.new(p_ctx, result)
 
