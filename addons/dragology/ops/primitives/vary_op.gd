@@ -41,8 +41,13 @@ func frame(p_frame: DragFrame) -> DragResult:
                 COBYLAOptimizer.set_param(trial_state, _params[i], x[i])
             # Constraint returns <= 0 means satisfied
             # The constraint_func should return a violation amount
-            var violation = constraint_func.call(trial_state)
-            return violation
+            var result = constraint_func.call(trial_state)
+            if result is Array:
+                var max_v = 0.0
+                for v in result:
+                    max_v = maxf(max_v, float(v))
+                return max_v
+            return float(result)
         )
 
     # Bounds

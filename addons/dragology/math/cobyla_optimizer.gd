@@ -3,40 +3,69 @@ extends RefCounted
 
 var rho_begin: float = 0.5
 var rho_end: float = 1e-6
-var max_iterations: int = 1000
+var max_iterations: int = 2000
 
 func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Array = [], p_bounds: Array = []) -> Dictionary:
     var n = p_x0.size()
     var m = p_constraints.size()
-    var rho = rho_begin
-    var x = p_x0.duplicate()
-    var best_x = x.duplicate()
-    var best_f = p_objective.call(x)
-    var iterations = 0
-
-    # Simple Nelder-Mead style optimization (simplified COBYLA)
-    # For Dragology's typical 1-2 param problems, this is sufficient
+    
+    # Constraint penalty coefficient
+    var penalty_coeff = 1e3
+    
+    # Combined objective: f(x) + penalty * sum(violations)
+    var combined_obj = func(x: PackedFloat64Array) -> float:
+        var f = p_objective.call(x)
+        var penalty = 0.0
+        for c in p_constraints:
+            var v = c.call(x)
+            if v is Array:
+                for vi in v:
+                    if float(vi) > 0:
+                        penalty += float(vi)
+            else:
+                if float(v) > 0:
+                    penalty += float(v)
+        # Also apply bounds
+        for i in range(n):
+            if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+                var lo = float(p_bounds[i][0])
+                var hi = float(p_bounds[i][1])
+                if x[i] < lo:
+                    penalty += (lo - x[i]) * penalty_coeff
+                if x[i] > hi:
+                    penalty += (x[i] - hi) * penalty_coeff
+        return f + penalty_coeff * penalty
+    
+    # Nelder-Mead with bounds projection
     var simplex: Array[PackedFloat64Array] = []
+    var x = p_x0.duplicate()
+    # Apply bounds to x0
+    for i in range(n):
+        if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+            x[i] = clampf(x[i], float(p_bounds[i][0]), float(p_bounds[i][1]))
+    
     simplex.append(x.duplicate())
-
-    # Build simplex
     for i in range(n):
         var point = x.duplicate()
-        point[i] += rho
-        # Apply bounds
-        if p_bounds.size() > i:
-            point[i] = clamp(point[i], p_bounds[i][0], p_bounds[i][1])
+        var step = rho_begin
+        if absf(x[i]) > 1e-8:
+            step = rho_begin * absf(x[i])
+        point[i] += step
+        if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+            point[i] = clampf(point[i], float(p_bounds[i][0]), float(p_bounds[i][1]))
         simplex.append(point)
-
-    # Evaluate simplex
+    
     var f_values: Array[float] = []
     for point in simplex:
-        f_values.append(p_objective.call(point))
-
-    # Iterative optimization
+        f_values.append(combined_obj.call(point))
+    
+    var iterations = 0
+    var rho = rho_begin
+    var converged = false
+    
     while rho > rho_end and iterations < max_iterations:
         iterations += 1
-
+        
         # Find best, worst, second worst
         var best_idx = 0
         var worst_idx = 0
@@ -49,19 +78,8 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
         for i in range(simplex.size()):
             if i != worst_idx and f_values[i] > f_values[second_worst_idx] and f_values[i] <= f_values[worst_idx]:
                 second_worst_idx = i
-
-        # Check constraints
-        var constraints_satisfied = true
-        for c in p_constraints:
-            if c.call(simplex[best_idx]) > 0:
-                constraints_satisfied = false
-                break
-
-        if not constraints_satisfied:
-            # Penalty approach: add constraint violation to objective
-            pass
-
-        # Centroid of all points except worst
+        
+        # Centroid
         var centroid = PackedFloat64Array()
         centroid.resize(n)
         for i in range(n):
@@ -72,26 +90,26 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
                     centroid[j] += simplex[i][j]
         for j in range(n):
             centroid[j] /= (simplex.size() - 1)
-
+        
         # Reflection
         var reflected = PackedFloat64Array()
         reflected.resize(n)
         for i in range(n):
             reflected[i] = centroid[i] + (centroid[i] - simplex[worst_idx][i])
-            if p_bounds.size() > i:
-                reflected[i] = clamp(reflected[i], p_bounds[i][0], p_bounds[i][1])
-
-        var f_reflected = p_objective.call(reflected)
-
+            if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+                reflected[i] = clampf(reflected[i], float(p_bounds[i][0]), float(p_bounds[i][1]))
+        
+        var f_reflected = combined_obj.call(reflected)
+        
         if f_reflected < f_values[best_idx]:
             # Expansion
             var expanded = PackedFloat64Array()
             expanded.resize(n)
             for i in range(n):
                 expanded[i] = centroid[i] + 2.0 * (centroid[i] - simplex[worst_idx][i])
-                if p_bounds.size() > i:
-                    expanded[i] = clamp(expanded[i], p_bounds[i][0], p_bounds[i][1])
-            var f_expanded = p_objective.call(expanded)
+                if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+                    expanded[i] = clampf(expanded[i], float(p_bounds[i][0]), float(p_bounds[i][1]))
+            var f_expanded = combined_obj.call(expanded)
             if f_expanded < f_reflected:
                 simplex[worst_idx] = expanded
                 f_values[worst_idx] = f_expanded
@@ -107,9 +125,9 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
             contracted.resize(n)
             for i in range(n):
                 contracted[i] = centroid[i] + 0.5 * (simplex[worst_idx][i] - centroid[i])
-                if p_bounds.size() > i:
-                    contracted[i] = clamp(contracted[i], p_bounds[i][0], p_bounds[i][1])
-            var f_contracted = p_objective.call(contracted)
+                if p_bounds.size() > i and p_bounds[i] is Array and p_bounds[i].size() >= 2:
+                    contracted[i] = clampf(contracted[i], float(p_bounds[i][0]), float(p_bounds[i][1]))
+            var f_contracted = combined_obj.call(contracted)
             if f_contracted < f_values[worst_idx]:
                 simplex[worst_idx] = contracted
                 f_values[worst_idx] = f_contracted
@@ -119,46 +137,55 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
                     if i != best_idx:
                         for j in range(n):
                             simplex[i][j] = simplex[best_idx][j] + 0.5 * (simplex[i][j] - simplex[best_idx][j])
-                        f_values[i] = p_objective.call(simplex[i])
+                            if p_bounds.size() > j and p_bounds[j] is Array and p_bounds[j].size() >= 2:
+                                simplex[i][j] = clampf(simplex[i][j], float(p_bounds[j][0]), float(p_bounds[j][1]))
+                        f_values[i] = combined_obj.call(simplex[i])
                 rho *= 0.5
-
-        # Update best
+        
+        # Check convergence
+        var max_diff = 0.0
         for i in range(simplex.size()):
-            if f_values[i] < best_f:
-                best_f = f_values[i]
-                best_x = simplex[i].duplicate()
+            for j in range(n):
+                max_diff = maxf(max_diff, absf(simplex[i][j] - simplex[best_idx][j]))
+        if max_diff < rho_end:
+            converged = true
+            break
+    
+    # Find best
+    var best_idx = 0
+    for i in range(1, simplex.size()):
+        if f_values[i] < f_values[best_idx]:
+            best_idx = i
+    
+    var best_x = simplex[best_idx].duplicate()
+    var best_f = p_objective.call(best_x)
+    
+    return { "x": best_x, "f": best_f, "iterations": iterations, "converged": converged }
 
-    return { "x": best_x, "f": best_f, "iterations": iterations, "converged": rho <= rho_end }
+# Constraint helpers
+static func in_order(p_values: Array) -> Array:
+    var result: Array = []
+    for i in range(p_values.size() - 1):
+        result.append(p_values[i] - p_values[i + 1])  # <= 0 means a <= b
+    # Actually inOrder means ascending: a <= b, so violation = a - b (>0 means violated)
+    var fixed: Array = []
+    for i in range(p_values.size() - 1):
+        fixed.append(p_values[i] - p_values[i + 1])
+    return fixed
 
-## Constraint Helpers
+static func less_than(p_a: float, p_b: float) -> float:
+    return p_a - p_b
 
-static func in_order(p_values: Array) -> Callable:
-    return func(x: PackedFloat64Array) -> float:
-        # x is the full state; check ordering of specified values
-        # Simplified: caller provides indices
-        return 0.0
+static func more_than(p_a: float, p_b: float) -> float:
+    return p_b - p_a
 
-static func less_than(p_a: float, p_b: float) -> Callable:
-    return func(x: PackedFloat64Array) -> float:
-        return p_a - p_b  # <= 0 means satisfied
+static func equal_constraint(p_a: float, p_b: float) -> Array:
+    return [p_a - p_b, p_b - p_a]
 
-static func more_than(p_a: float, p_b: float) -> Callable:
-    return func(x: PackedFloat64Array) -> float:
-        return p_b - p_a  # <= 0 means satisfied
+static func and_constraints(p_constraints: Array) -> Array:
+    return p_constraints
 
-static func equal_constraint(p_a: float, p_b: float) -> Callable:
-    return func(x: PackedFloat64Array) -> float:
-        return absf(p_a - p_b) - 1e-6
-
-static func and_constraints(p_constraints: Array[Callable]) -> Callable:
-    return func(x: PackedFloat64Array) -> float:
-        var max_violation = 0.0
-        for c in p_constraints:
-            max_violation = maxf(max_violation, c.call(x))
-        return max_violation
-
-## Param Path Resolution
-
+# Param path resolution
 static func resolve_param(p_state: Dictionary, p_path: Array) -> float:
     var current = p_state
     for segment in p_path:
