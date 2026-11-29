@@ -18,4 +18,6 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.gap = 0.0
     result.active_path = "fixed"
     result.grab_pos = _compute_grab_pos(preview)
+    if result.grab_pos != Vector2(INF, INF):
+        result.gap = p_frame.pointer.distance_to(result.grab_pos)
     return result

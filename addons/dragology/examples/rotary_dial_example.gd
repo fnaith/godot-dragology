@@ -20,10 +20,6 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
         "cx": 0, "cy": 0, "r": R,
         "fill": Color("#f9fafb"), "stroke": Color("#d1d5db"), "stroke_width": 2.0,
     })
-    # Apply rotation via transform
-    dial.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
-    dial.drag_spec_callback = func() -> DragSpec:
-        return DragSpecBuilder.vary(p_state, [["angle"]])
     group.add_child(dial)
 
     # Needle (line from center)
@@ -33,6 +29,16 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
     })
     needle.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
     group.add_child(needle)
+
+    # Handle at needle tip (draggable)
+    var handle = CircleElement.new("handle", {
+        "cx": R - 14, "cy": 0, "r": 8,
+        "fill": Color("#3b82f6"), "stroke": Color.WHITE, "stroke_width": 2.0,
+    })
+    handle.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
+    handle.drag_spec_callback = func() -> DragSpec:
+        return DragSpecBuilder.vary(p_state, [["angle"]])
+    group.add_child(handle)
 
     # Tick marks
     for i in range(TICKS):

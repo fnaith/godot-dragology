@@ -16,6 +16,10 @@ func _compute_grab_pos(p_preview: DragElement) -> Vector2:
         return Vector2(INF, INF)
     var elem = _find_element_by_id(p_preview, ctx.dragged_id)
     if elem:
+        var bounds = elem._dragology_get_bounds()
+        if bounds.size != Vector2.ZERO:
+            var local_center = bounds.position + bounds.size / 2.0
+            return elem.global_transform * local_center
         return elem.global_transform.origin
     return Vector2(INF, INF)
 
