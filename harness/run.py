@@ -50,7 +50,14 @@ def main():
         print(f"FAIL: test_optimization exited with code {code}")
         sys.exit(code)
 
-    # 3. Run examples loading tests (P5)
+    # 3. Run transform tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_transform.tscn", "--quit"],
+                     "test_transform")
+    if code != 0:
+        print(f"FAIL: test_transform exited with code {code}")
+        sys.exit(code)
+
+    # 4. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
     if code != 0:
@@ -88,6 +95,13 @@ def main():
         print("FAIL: optimization test output missing success marker")
         sys.exit(1)
 
+    tf_log = (OUT / "test_transform.out.log").read_text(encoding="utf-8", errors="replace")
+    if "13/13 Transform Tests Passed" in tf_log:
+        print("PASS: All 13 transform tests passed")
+    else:
+        print("FAIL: transform test output missing success marker")
+        sys.exit(1)
+
     ex_log = (OUT / "test_examples.out.log").read_text(encoding="utf-8", errors="replace")
     if "6/6 Examples Loaded" in ex_log:
         print("PASS: All 6 examples loaded")
@@ -95,7 +109,7 @@ def main():
         print("FAIL: examples test output missing success marker")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + P5 examples)")
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + P5 examples)")
 
 if __name__ == "__main__":
     main()
