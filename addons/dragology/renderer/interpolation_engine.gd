@@ -65,6 +65,9 @@ static func lerp_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unble
         var val_b = p_b.props.get(key)
         result.props[key] = _lerp_value(key, val_a, val_b, p_t)
 
+    # Sync typed fields from props
+    _sync_props_to_fields(result)
+
     # Lerp children
     result.children.clear()
     for child in _lerp_children(p_a.children, p_b.children, p_t, p_unblended_from):
@@ -189,6 +192,55 @@ static func _create_synthetic_before(p_new: DragElement, p_origin: DragElement) 
     result.transform = p_origin.transform
     result.props["opacity"] = 0.0
     return result
+
+static func _sync_props_to_fields(p_element: DragElement) -> void:
+    var props = p_element.props
+    if p_element is RectElement:
+        p_element.x = float(props.get("x", p_element.x))
+        p_element.y = float(props.get("y", p_element.y))
+        p_element.width = float(props.get("width", p_element.width))
+        p_element.height = float(props.get("height", p_element.height))
+        p_element.rx = float(props.get("rx", p_element.rx))
+        p_element.ry = float(props.get("ry", p_element.ry))
+        p_element.fill = props.get("fill", p_element.fill)
+        p_element.stroke = props.get("stroke", p_element.stroke)
+        p_element.stroke_width = float(props.get("stroke_width", p_element.stroke_width))
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
+    elif p_element is CircleElement:
+        p_element.cx = float(props.get("cx", p_element.cx))
+        p_element.cy = float(props.get("cy", p_element.cy))
+        p_element.r = float(props.get("r", p_element.r))
+        p_element.fill = props.get("fill", p_element.fill)
+        p_element.stroke = props.get("stroke", p_element.stroke)
+        p_element.stroke_width = float(props.get("stroke_width", p_element.stroke_width))
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
+    elif p_element is LineElement:
+        p_element.x1 = float(props.get("x1", p_element.x1))
+        p_element.y1 = float(props.get("y1", p_element.y1))
+        p_element.x2 = float(props.get("x2", p_element.x2))
+        p_element.y2 = float(props.get("y2", p_element.y2))
+        p_element.stroke = props.get("stroke", p_element.stroke)
+        p_element.stroke_width = float(props.get("stroke_width", p_element.stroke_width))
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
+    elif p_element is PolygonElement:
+        p_element.points = props.get("points", p_element.points)
+        p_element.fill = props.get("fill", p_element.fill)
+        p_element.stroke = props.get("stroke", p_element.stroke)
+        p_element.stroke_width = float(props.get("stroke_width", p_element.stroke_width))
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
+    elif p_element is TextElement:
+        p_element.text = str(props.get("text", p_element.text))
+        p_element.x = float(props.get("x", p_element.x))
+        p_element.y = float(props.get("y", p_element.y))
+        p_element.font_size = int(props.get("font_size", p_element.font_size))
+        p_element.fill = props.get("fill", p_element.fill)
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
+    elif p_element is ImageElement:
+        p_element.x = float(props.get("x", p_element.x))
+        p_element.y = float(props.get("y", p_element.y))
+        p_element.width = float(props.get("width", p_element.width))
+        p_element.height = float(props.get("height", p_element.height))
+        p_element.opacity = float(props.get("opacity", p_element.opacity))
 
 ## Helpers
 static func _union_keys(p_a: Dictionary, p_b: Dictionary) -> Array:

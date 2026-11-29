@@ -88,6 +88,21 @@ func _ready() -> void:
     check("0" in rl1.active_path, "lockPast on: starts on spoke 0")
     check("0" in rl2.active_path, "lockPast on: stays on spoke 0")
     check("1" in rl3.active_path, "lockPast on: unlocks at home, switches to spoke 1")
+
+    # lockPast: free to switch while within lockPast of home
+    var ctx3b = DragInitContext.new()
+    ctx3b.draggable = make_draggable()
+    ctx3b.dragged_id = "dot"
+    ctx3b.dragged_path = "dot"
+    ctx3b.start_state = start.duplicate(true)
+    ctx3b.pointer_start = Vector2.ZERO
+    ctx3b.anchor_pos = Vector2.ZERO
+    var spec_lock2 = DragSpecBuilder.closest(spokes.duplicate(), {"lockPast": 10.0})
+    var op_lock2 = DragSpecToBehavior.compile(spec_lock2, ctx3b)
+    var rl4 = op_lock2.frame(DragFrame.new(Vector2(6, 1)))
+    var rl5 = op_lock2.frame(DragFrame.new(Vector2(1, 6)))
+    check("0" in rl4.active_path, "lockPast: free near home -> spoke 0")
+    check("1" in rl5.active_path, "lockPast: free near home -> spoke 1")
     
     # VaryOp grab_pos
     var ctx4 = DragInitContext.new()

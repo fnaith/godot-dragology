@@ -52,8 +52,14 @@ func frame(p_frame: DragFrame) -> DragResult:
         for i in range(_params.size()):
             COBYLAOptimizer.set_param(trial_state, _params[i], params[i])
         var preview = ctx.draggable.call(trial_state, ctx.dragged_id)
+        if preview:
+            preview.update_global_transforms()
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
+            var bounds = elem._dragology_get_bounds()
+            if bounds.size != Vector2.ZERO:
+                var center = bounds.position + bounds.size / 2.0
+                return elem.global_transform * center
             return elem.global_transform.origin
         return Vector2(INF, INF)
     
@@ -74,8 +80,11 @@ func frame(p_frame: DragFrame) -> DragResult:
     drag_result.drop_state = optimized_state
     var elem = _find_element_by_id(preview, ctx.dragged_id)
     if elem:
-        drag_result.gap = p_frame.pointer.distance_to(elem.global_transform.origin)
-        drag_result.grab_pos = elem.global_transform.origin
+        var bounds = elem._dragology_get_bounds()
+        var center = bounds.position + bounds.size / 2.0 if bounds.size != Vector2.ZERO else elem.global_transform.origin
+        var grab = elem.global_transform * center if bounds.size != Vector2.ZERO else elem.global_transform.origin
+        drag_result.gap = p_frame.pointer.distance_to(grab)
+        drag_result.grab_pos = grab
     else:
         drag_result.gap = INF
     drag_result.active_path = "vary"

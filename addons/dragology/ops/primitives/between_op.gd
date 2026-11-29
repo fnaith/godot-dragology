@@ -32,12 +32,21 @@ func frame(p_frame: DragFrame) -> DragResult:
         layered_items.append(SpeculativeRenderer.layer_elements(r.preview))
         var elem = _find_element_by_id(r.preview, ctx.dragged_id)
         if elem:
-            target_positions.append(elem.global_transform.origin)
+            var bounds = elem._dragology_get_bounds()
+            if bounds.size != Vector2.ZERO:
+                var center = bounds.position + bounds.size / 2.0
+                target_positions.append(elem.global_transform * center)
+            else:
+                target_positions.append(elem.global_transform.origin)
         else:
             target_positions.append(Vector2.ZERO)
 
-    # Compute Delaunay weights (simplified: barycentric for 2-3 targets)
-    var weights = _compute_weights(p_frame.pointer, target_positions)
+    # Compute weights
+    var weights: Dictionary = {}
+    if target_positions.size() == 2:
+        weights = _compute_segment_weights(p_frame.pointer, target_positions[0], target_positions[1])
+    else:
+        weights = _compute_weights(p_frame.pointer, target_positions)
 
     # Weighted interpolation of preview views
     var valid_items: Array = []
@@ -70,10 +79,18 @@ func frame(p_frame: DragFrame) -> DragResult:
     var result = DragResult.new()
     result.preview = preview
     result.drop_state = drop_state
-    result.gap = _min_gap(results)
-    result.active_path = "between"
     result.grab_pos = _compute_grab_pos(result.preview)
+    result.gap = p_frame.pointer.distance_to(result.grab_pos) if result.grab_pos != Vector2(INF, INF) else _min_gap(results)
+    result.active_path = "between"
     return result
+
+func _compute_segment_weights(p_pointer: Vector2, p_a: Vector2, p_b: Vector2) -> Dictionary:
+    var ab = p_b - p_a
+    var len2 = ab.length_squared()
+    var t = 0.0
+    if len2 > 0.0001:
+        t = clampf((p_pointer - p_a).dot(ab) / len2, 0.0, 1.0)
+    return {0: 1.0 - t, 1: t}
 
 func _compute_weights(p_pointer: Vector2, p_targets: Array[Vector2]) -> Dictionary:
     # Simplified: inverse distance weighting
