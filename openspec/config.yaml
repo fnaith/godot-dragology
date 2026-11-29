@@ -1,0 +1,57 @@
+schema: spec-driven
+
+# Project context for AI agents
+context: |
+  Godot 4.7 addon port of Dragology (declarative dragging library).
+  - Language: GDScript only
+  - Physics: Jolt Physics
+  - Renderer: GL Compatibility
+  - Addon path: godot-dragology/addons/dragology/
+  - Test suite: godot-dragology/tests/
+  - Upstream reference: ../dragology (read-only)
+  - Core ADR: docs/decisions/0001-adopt-protocol-driven-element-model-for-dragology-port.md
+  
+  Key architectural decisions (from ADR-0001):
+  - Single custom node element model with component protocol (Option D)
+  - Speculative rendering via detached DragElement trees (object pooled)
+  - Protocol: _dragology_get_interpolatable_props(), _dragology_get_bounds(), _dragology_interpolate_props()
+  - Built-in elements: Rect, Circle, Line, Polygon, Path, Text, Group, Image
+  - Operators: 6 primitives, 1 combinator, 15 modifiers (mirror upstream Figure 4)
+  - Acceptance: 6 study examples from paper Appendix D
+  
+  Performance constraints:
+  - Speculative init scales quadratically (512 states >1500ms upstream)
+  - Target: 100-state init <500ms, frame <16ms headless
+  - Object pooling mandatory for DragElement
+
+# Per-artifact rules
+rules:
+  proposal:
+    - Reference ADR-0001 for architectural decisions
+    - State what is out of scope explicitly
+    - Max 500 words
+  design:
+    - Mirror upstream Figure 4 operator hierarchy (primitives/combinators/modifiers)
+    - Mirror upstream Figure 5 core types (DragBehavior, DragFrame, DragResult, DragSpec, DragInitContext)
+    - Specify GDScript class names, method signatures, signals
+    - Note any deviation from upstream with rationale
+  tasks:
+    - Break into max 2-hour chunks
+    - Each task must have a verification step
+    - Order: P0 skeleton → P1 built-in elements → P2 transform/interpolation → P3 specs/ops → P4 perf/tools
+  spec:
+    - One spec per core module (element, spec, renderer, operator category)
+    - Include: purpose, public API, protocol requirements, verification criteria
+
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - Run `godot --headless --path . --editor --quit` after each task to verify plugin loads
+      - Keep test summaries concise
+      - Update spec files when implementation deviates
+  archive:
+    guidance:
+      - Summarize what was implemented vs planned
+      - Note any follow-up changes needed
+      - Verify all 6 acceptance examples still pass
