@@ -1,0 +1,208 @@
+class_name InterpolationEngine
+extends RefCounted
+
+## Binary interpolation between two LayeredDragElements
+static func lerp_layered(p_a: Dictionary, p_b: Dictionary, p_t: float, p_unblended_from: String = "a") -> Dictionary:
+    var result_by_id: Dictionary = {}
+    var all_keys = _union_keys(p_a.by_id if p_a.has("by_id") else p_a, p_b.by_id if p_b.has("by_id") else p_b)
+
+    var a_by_id = p_a.by_id if p_a.has("by_id") else p_a
+    var b_by_id = p_b.by_id if p_b.has("by_id") else p_b
+
+    for key in all_keys:
+        var a_val = a_by_id.get(key, null)
+        var b_val = b_by_id.get(key, null)
+
+        if a_val and b_val:
+            var lerped = lerp_element(a_val.element, b_val.element, p_t, p_unblended_from)
+            result_by_id[key] = { "element": lerped, "stacking_path": (b_val.stacking_path if p_unblended_from == "b" else a_val.stacking_path) }
+        elif a_val:
+            var faded = fade_element(a_val.element, 1.0 - p_t)
+            if faded:
+                result_by_id[key] = { "element": faded, "stacking_path": a_val.stacking_path }
+        elif b_val:
+            var faded = fade_element(b_val.element, p_t)
+            if faded:
+                result_by_id[key] = { "element": faded, "stacking_path": b_val.stacking_path }
+
+    # Merge descendents
+    var descendents = _merge_descendents(
+        p_a.get("descendents", {}) if p_a.has("descendents") else {},
+        p_b.get("descendents", {}) if p_b.has("descendents") else {}
+    )
+
+    return { "by_id": result_by_id, "descendents": descendents }
+
+## Element-level interpolation
+static func lerp_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unblended_from: String = "a") -> DragElement:
+    if p_a.get_class() != p_b.get_class():
+        push_error("Cannot lerp between different element types: %s vs %s" % [p_a.get_class(), p_b.get_class()])
+        return p_a
+
+    # Custom elements use protocol
+    if p_a is CustomElementWrapper:
+        return _lerp_component_element(p_a, p_b, p_t, p_unblended_from)
+
+    var result = p_a._clone()
+    result.id = p_a.id
+
+    # Lerp transform
+    result.transform = TransformUtils.lerp_transform(p_a.transform, p_b.transform, p_t)
+
+    # Lerp props
+    var all_keys = _union_keys(p_a.props, p_b.props)
+    for key in all_keys:
+        if key == "children" or key == "transform":
+            continue
+        if key.begins_with("data-") or key.begins_with("dragology") or key.begins_with("on"):
+            if p_unblended_from == "b":
+                result.props[key] = p_b.props.get(key)
+            else:
+                result.props[key] = p_a.props.get(key)
+            continue
+
+        var val_a = p_a.props.get(key)
+        var val_b = p_b.props.get(key)
+        result.props[key] = _lerp_value(key, val_a, val_b, p_t)
+
+    # Lerp children
+    result.children = _lerp_children(p_a.children, p_b.children, p_t, p_unblended_from)
+
+    return result
+
+static func _lerp_value(p_key: String, p_val_a, p_val_b, p_t: float):
+    if p_val_a == p_val_b:
+        return p_val_a
+
+    if p_val_a is float and p_val_b is float:
+        return lerpf(p_val_a, p_val_b, p_t)
+    if p_val_a is int and p_val_b is int:
+        return lerpf(float(p_val_a), float(p_val_b), p_t)
+    if p_val_a is Color and p_val_b is Color:
+        return p_val_a.lerp(p_val_b, p_t)
+    if p_val_a is Vector2 and p_val_b is Vector2:
+        return p_val_a.lerp(p_val_b, p_t)
+
+    if p_val_a is String and p_val_b is String:
+        var num_a = p_val_a.to_float()
+        var num_b = p_val_b.to_float()
+        if not is_nan(num_a) and not is_nan(num_b):
+            return str(lerpf(num_a, num_b, p_t))
+
+    # Default: take from side A
+    return p_val_a
+
+static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float, p_unblended_from: String) -> Array:
+    var result: Array = []
+    # Simple pairing by index (upstream uses id/slot pairing)
+    var max_len = max(p_children_a.size(), p_children_b.size())
+    for i in range(max_len):
+        var child_a = p_children_a[i] if i < p_children_a.size() else null
+        var child_b = p_children_b[i] if i < p_children_b.size() else null
+
+        if child_a and child_b:
+            result.append(lerp_element(child_a, child_b, p_t, p_unblended_from))
+        elif child_a:
+            var faded = fade_element(child_a, 1.0 - p_t)
+            if faded:
+                result.append(faded)
+        elif child_b:
+            var faded = fade_element(child_b, p_t)
+            if faded:
+                result.append(faded)
+
+    return result
+
+static func _lerp_component_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unblended_from: String) -> DragElement:
+    # Custom element: use protocol
+    var result = p_a._clone()
+    var start_props = p_a._dragology_get_interpolatable_props()
+    var end_props = p_b._dragology_get_interpolatable_props()
+    result._dragology_interpolate_props(start_props, end_props, p_t)
+    return result
+
+## Weighted interpolation (N states)
+static func lerp_layered_weighted(p_items: Array, p_weights: Dictionary) -> Dictionary:
+    var entries = []
+    for idx in p_weights:
+        var w = p_weights[idx]
+        if w > 1e-10:
+            entries.append({ "idx": idx, "w": w })
+    entries.sort_custom(func(a, b): return a.idx < b.idx)
+
+    if entries.is_empty():
+        return p_items[0]
+    if entries.size() == 1:
+        return p_items[entries[0].idx]
+
+    # Nearest state (heaviest weight)
+    var nearest_idx = entries[0].idx
+    var max_w = entries[0].w
+    for e in entries:
+        if e.w > max_w:
+            max_w = e.w
+            nearest_idx = e.idx
+
+    var acc = p_items[entries[0].idx]
+    var acc_weight = entries[0].w
+
+    for i in range(1, entries.size()):
+        var idx = entries[i].idx
+        var w = entries[i].w
+        var t = w / (acc_weight + w)
+        var unblended = "b" if idx == nearest_idx else "a"
+        acc = lerp_layered(acc, p_items[idx], t, unblended)
+        acc_weight += w
+
+    return acc
+
+## Fade element
+static func fade_element(p_element: DragElement, p_factor: float) -> DragElement:
+    if p_element is CustomElementWrapper:
+        return p_element if p_factor >= 0.5 else null
+    var opacity = p_element.props.get("opacity", 1.0) * p_factor
+    if opacity <= 0.001:
+        return null
+    var result = p_element._clone()
+    result.props["opacity"] = opacity
+    return result
+
+## Augment with emerging
+static func augment_with_emerging(p_target: Dictionary, p_source: Dictionary, p_origins: Dictionary) -> void:
+    var target_by_id = p_target.by_id if p_target.has("by_id") else p_target
+    var source_by_id = p_source.by_id if p_source.has("by_id") else p_source
+    var origins_by_id = p_origins.by_id if p_origins.has("by_id") else p_origins
+
+    for key in source_by_id:
+        if not target_by_id.has(key):
+            var layer = source_by_id[key]
+            var emerge_from = layer.element.props.get("dragologyEmergeFrom", "")
+            if emerge_from != "" and origins_by_id.has(emerge_from):
+                var origin_layer = origins_by_id[emerge_from]
+                var synthetic = _create_synthetic_before(layer.element, origin_layer.element)
+                target_by_id[key] = { "element": synthetic, "stacking_path": layer.stacking_path }
+
+static func _create_synthetic_before(p_new: DragElement, p_origin: DragElement) -> DragElement:
+    var result = p_new._clone()
+    result.transform = p_origin.transform
+    result.props["opacity"] = 0.0
+    return result
+
+## Helpers
+static func _union_keys(p_a: Dictionary, p_b: Dictionary) -> Array:
+    var keys = {}
+    for k in p_a:
+        keys[k] = true
+    for k in p_b:
+        keys[k] = true
+    return keys.keys()
+
+static func _merge_descendents(p_a: Dictionary, p_b: Dictionary) -> Dictionary:
+    var result = p_a.duplicate(true)
+    for key in p_b:
+        if result.has(key):
+            for desc in p_b[key]:
+                result[key][desc] = true
+        else:
+            result[key] = p_b[key].duplicate(true)
+    return result
