@@ -9,3 +9,7 @@ harness/out/state/
 
 # Godot MCP - Beckett by beckettlabs
 /addons/beckett/
+
+harness/out/*.png
+harness/visual/current/
+harness/visual/diff/

@@ -100,8 +100,8 @@
 
 ## Phase 8: Visual Regression / CI Polish — Pending
 
-- [ ] **T8.1**: Run Beckett visual regression in main repo (screenshots + odiff baselines for 6 examples/key interaction states)
-- [ ] **T8.2**: Add/update baseline artifact workflow once Beckett is available outside gitignored worktree
+- [x] **T8.1**: Run visual regression capture (screenshots + odiff baselines for 6 examples x 3 states: idle/drag_mid/drag_end) ??`harness/capture_visual.gd` captures via Godot renderer; `harness/visual.py` + odiff 4.5.0 baselines in `harness/visual/baseline/` (18 PNGs).
+- [x] **T8.2**: Add/update baseline artifact workflow ??`harness/capture_visual.gd` (capture) + `harness/visual.py` (odiff compare/create baseline); `harness/visual/current/` and `diff/` gitignored. Beckett addon still gitignored in worktree (copied locally for editor use).
 
 ## Phase 9: OpenSpec / Bookkeeping — In Progress
 
@@ -116,4 +116,5 @@
 
 - `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 48, natural-neighbor 10, examples 6)
 - User visual parity acceptance against upstream demos: completed (2026-11-29)
-- Known deviations: COBYLA full linear approximation not implemented; Beckett visual regression pending in main repo
+- Visual regression baselines: 18 odiff baselines (6 examples x idle/drag_mid/drag_end) in `harness/visual/baseline/`
+- Known deviations: COBYLA full linear approximation not implemented
