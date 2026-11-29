@@ -1,0 +1,9 @@
+{
+  "classes_registered": 27,
+  "description": "Addon skeleton: DragElement, 8 built-in elements, spec system, renderer pipeline, transform utils, COBYLA optimizer",
+  "error_count": 0,
+  "passed": true,
+  "phase": "P0+P1",
+  "project": "godot-dragology",
+  "tests": 13
+}

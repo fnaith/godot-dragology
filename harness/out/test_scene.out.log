@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+=== Dragology Addon Test ===
+DragElement created: id=test_elem
+RectElement: bounds=[P: (5.0, 10.0), S: (100.0, 50.0)]
+CircleElement: bounds=[P: (25.0, 25.0), S: (50.0, 50.0)]
+LineElement: bounds=[P: (0.0, 0.0), S: (100.0, 100.0)]
+PolygonElement: bounds=[P: (0.0, 0.0), S: (100.0, 100.0)]
+TextElement: text=Hello
+GroupElement: children=1
+Interpolation: x=0.000000, width=100.000000
+TransformUtils: origin=(-14.14214, 42.42641)
+  serialized: translate(-14.1421356201172, 42.4264068603516) rotate(45.0000012522391) scale(1.99999988079071)
+COBYLA: x=3.000000, converged=true
+SyncLayer: managed=["sr1", "sync_test"]
+CustomWrapper: bounds=[P: (0.0, 0.0), S: (0.0, 0.0)]
+DragSpec: type=0, floating=true, snap_radius=10.000000
+=== All 13 Tests Passed ===
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
