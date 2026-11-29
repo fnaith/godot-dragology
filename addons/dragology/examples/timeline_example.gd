@@ -22,7 +22,7 @@ const TRACK_W = 340.0
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
     var group = GroupElement.new("timeline_root")
-    group.transform = Transform2D(0, Vector2(10, 10))
+    group.transform = Transform2D(0, Vector2(406, 243))
 
     # Track backgrounds
     for t in range(NUM_TRACKS):

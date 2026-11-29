@@ -23,7 +23,7 @@ func _move_item(arr: Array, from_idx: int, to_idx: int) -> Array:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
     var group = GroupElement.new("list_root")
-    group.transform = Transform2D(0, Vector2(20, 20))
+    group.transform = Transform2D(0, Vector2(496, 232))
 
     var items = p_state.items
     for i in range(items.size()):

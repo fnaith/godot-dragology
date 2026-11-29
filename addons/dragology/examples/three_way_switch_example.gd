@@ -23,7 +23,7 @@ const COLOR = {
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
     var group = GroupElement.new("tws_root")
-    group.transform = Transform2D(0, Vector2(60, 30))
+    group.transform = Transform2D(0, Vector2(526, 279))
 
     var states = [{"name": "r"}, {"name": "g"}, {"name": "b"}]
 
