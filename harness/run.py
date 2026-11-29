@@ -57,7 +57,14 @@ def main():
         print(f"FAIL: test_transform exited with code {code}")
         sys.exit(code)
 
-    # 4. Run examples loading tests (P5)
+    # 4. Run interpolation tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_interpolation.tscn", "--quit"],
+                     "test_interpolation")
+    if code != 0:
+        print(f"FAIL: test_interpolation exited with code {code}")
+        sys.exit(code)
+
+    # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
     if code != 0:
@@ -109,7 +116,14 @@ def main():
         print("FAIL: examples test output missing success marker")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + P5 examples)")
+    ip_log = (OUT / "test_interpolation.out.log").read_text(encoding="utf-8", errors="replace")
+    if "14/14 Interpolation Tests Passed" in ip_log:
+        print("PASS: All 14 interpolation tests passed")
+    else:
+        print("FAIL: interpolation test output missing success marker")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + P5 examples)")
 
 if __name__ == "__main__":
     main()
