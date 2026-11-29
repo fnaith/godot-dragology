@@ -37,18 +37,27 @@ func frame(p_frame: DragFrame) -> DragResult:
         else:
             target_positions.append(Vector2.ZERO)
 
-    # Compute weights (Delaunay projection, matches upstream)
+    # Compute weights
     var weights: Dictionary = {}
     if target_positions.size() == 0:
         pass
     elif target_positions.size() == 1:
         weights[0] = 1.0
     else:
+        var interpolation = str(_opts.get("interpolation", "delaunay"))
         var del = DragDelaunay.new(target_positions)
-        var proj = del.project_onto_convex_hull(p_frame.pointer)
-        weights = DragDelaunay.weights_from_projection(proj)
+        if interpolation == "natural-neighbor":
+            var nn = NaturalNeighbor.weights_from_delaunay(del, p_frame.pointer, {"projectOutside": true})
+            if nn != null and nn.has("weights"):
+                weights = nn.weights
+            else:
+                var proj = del.project_onto_convex_hull(p_frame.pointer)
+                weights = DragDelaunay.weights_from_projection(proj)
+        else:
+            var proj = del.project_onto_convex_hull(p_frame.pointer)
+            weights = DragDelaunay.weights_from_projection(proj)
         # Visual rubberband for 2-point between: allow slight overshoot past ends
-        if target_positions.size() == 2:
+        if target_positions.size() == 2 and interpolation != "natural-neighbor":
             var a = target_positions[0]
             var b = target_positions[1]
             var ab = b - a

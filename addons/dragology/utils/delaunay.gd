@@ -3,6 +3,7 @@ extends RefCounted
 
 var points: PackedVector2Array
 var _triangles: PackedInt32Array  # triplets of point indices
+var _halfedges: PackedInt32Array  # delaunator-style halfedge opposites
 var _hull: PackedInt32Array  # point indices in hull order
 
 func _init(p_points: Array) -> void:
@@ -13,6 +14,7 @@ func _init(p_points: Array) -> void:
 
 func _build() -> void:
 	_triangles = PackedInt32Array()
+	_halfedges = PackedInt32Array()
 	_hull = PackedInt32Array()
 	if points.size() < 2:
 		if points.size() == 1:
@@ -23,10 +25,49 @@ func _build() -> void:
 		return
 	if points.size() >= 3:
 		_triangles = Geometry2D.triangulate_delaunay(points)
+		_normalize_winding()
+		_build_halfedges()
 		var hull_pts = Geometry2D.convex_hull(points)
 		_hull = _map_hull(hull_pts)
 	if _hull.is_empty():
 		_build_collinear_hull()
+
+func _normalize_winding() -> void:
+	# Normalize to CW winding (delaunator convention) for halfedge/NN algorithms
+	for t in range(0, _triangles.size(), 3):
+		var i0 = _triangles[t]
+		var i1 = _triangles[t + 1]
+		var i2 = _triangles[t + 2]
+		var p0 = points[i0]
+		var p1 = points[i1]
+		var p2 = points[i2]
+		var orient = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x)
+		if orient > 0.0: # CCW -> swap to CW
+			_triangles[t + 1] = i2
+			_triangles[t + 2] = i1
+
+func _build_halfedges() -> void:
+	var n = _triangles.size()
+	_halfedges = PackedInt32Array()
+	_halfedges.resize(n)
+	for i in range(n):
+		_halfedges[i] = -1
+	# Map edge (src,dst) -> halfedge index. halfedge i goes src=triangles[i], dst=triangles[next(i)]
+	var edge_map: Dictionary = {}
+	for e in range(n):
+		var src = _triangles[e]
+		var dst = _triangles[_next_he(e)]
+		var key = str(src) + "," + str(dst)
+		edge_map[key] = e
+	for e in range(n):
+		var src = _triangles[e]
+		var dst = _triangles[_next_he(e)]
+		var opp_key = str(dst) + "," + str(src)
+		if edge_map.has(opp_key):
+			_halfedges[e] = int(edge_map[opp_key])
+
+func _next_he(e: int) -> int:
+	return e - 2 if e % 3 == 2 else e + 1
 
 func _is_collinear() -> bool:
 	if points.size() <= 2:

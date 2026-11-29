@@ -78,6 +78,13 @@ def main():
         print(f"FAIL: test_p2 exited with code {code}")
         sys.exit(code)
 
+    # 4d. Run natural-neighbor tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_natural_neighbor.tscn", "--quit"],
+                     "test_natural_neighbor")
+    if code != 0:
+        print(f"FAIL: test_natural_neighbor exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -163,7 +170,15 @@ def main():
         print("FAIL: p2 test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + P5 examples)")
+    nn_log = (OUT / "test_natural_neighbor.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Natural Neighbor Tests Passed", nn_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} natural-neighbor tests passed")
+    else:
+        print("FAIL: natural-neighbor test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + P5 examples)")
 
 if __name__ == "__main__":
     main()

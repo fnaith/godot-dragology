@@ -33,6 +33,7 @@ var on_drop_func: Callable
 var during_func: Callable
 var overlay_func: Callable
 var overlay_element: DragElement = null
+var change_result_func: Callable
 var has_chaining: bool = false
 
 func _init(p_type: int = 0) -> void:
@@ -61,6 +62,10 @@ func on_drop(p_func: Callable) -> DragSpec:
 
 func during(p_func: Callable) -> DragSpec:
     during_func = p_func
+    return self
+
+func change_result(p_func: Callable) -> DragSpec:
+    change_result_func = p_func
     return self
 
 func with_overlay(p_overlay) -> DragSpec:

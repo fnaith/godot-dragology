@@ -127,6 +127,7 @@ func _ready() -> void:
 		["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
 		["between", DragSpecBuilder.between(tri)],
 		["between (sharpness)", DragSpecBuilder.between(tri.duplicate(true), {"sharpness": 3.0})],
+		["between (natural-neighbor)", DragSpecBuilder.between(tri.duplicate(true), {"interpolation": "natural-neighbor"})],
 		["closest", DragSpecBuilder.closest(tri)],
 		["withSnapRadius unsnapped", DragSpecBuilder.between(tri).with_snap_radius(5.0)],
 		["withSnapRadius snapped", DragSpecBuilder.between(tri).with_snap_radius(200.0)],
@@ -189,6 +190,7 @@ func _ready() -> void:
 		["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
 		["between", DragSpecBuilder.between(g_triangle.duplicate(true))],
 		["between (sharpness)", DragSpecBuilder.between(g_triangle.duplicate(true), {"sharpness": 3.0})],
+		["between (natural-neighbor)", DragSpecBuilder.between(g_triangle.duplicate(true), {"interpolation": "natural-neighbor"})],
 		["closest", DragSpecBuilder.closest([DragSpecBuilder.fixed(g_start), DragSpecBuilder.fixed({"x": 100.0, "y": 0.0}), DragSpecBuilder.fixed({"x": 0.0, "y": 100.0})])],
 		["withSnapRadius (unsnapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(5.0)],
 		["withSnapRadius (snapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(50.0)],
@@ -210,6 +212,26 @@ func _ready() -> void:
 			check(g_res.grab_pos.distance_to(g_rendered) < 0.01, "grabPos match %s: matches rendered preview" % g_name)
 		else:
 			check(false, "grabPos match %s: found dot" % g_name)
+
+	# --- changeResult: wrapper that replaces preview drops grabPos (upstream) ---
+	var cr_ctx = DragInitContext.new()
+	cr_ctx.draggable = make_draggable()
+	cr_ctx.dragged_id = "dot"
+	cr_ctx.dragged_path = "dot"
+	cr_ctx.start_state = {"x": 0.0, "y": 0.0}
+	cr_ctx.pointer_start = Vector2.ZERO
+	cr_ctx.anchor_pos = Vector2(2, 3)
+	var cr_spec = DragSpecBuilder.fixed({"x": 30.0, "y": 40.0}).change_result(func(r): return {"preview": r.preview})
+	var cr_op = DragSpecToBehavior.compile(cr_spec, cr_ctx)
+	var cr_r = cr_op.frame(DragFrame.new(Vector2(0, 0)))
+	check(cr_r != null, "changeResult: result exists")
+	check(cr_r.grab_pos == Vector2(INF, INF), "changeResult: preview replaced drops grabPos")
+
+	# changeResult: explicit grabPos preserved
+	var cr_spec2 = DragSpecBuilder.fixed({"x": 30.0, "y": 40.0}).change_result(func(r): return {"preview": r.preview, "grab_pos": r.grab_pos})
+	var cr_op2 = DragSpecToBehavior.compile(cr_spec2, cr_ctx)
+	var cr_r2 = cr_op2.frame(DragFrame.new(Vector2(0, 0)))
+	check(cr_r2.grab_pos != Vector2(INF, INF), "changeResult: explicit grabPos preserved")
 
 	print("=== %d/%d P2 Tests Passed ===" % [passed, total])
 
