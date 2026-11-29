@@ -36,14 +36,25 @@ static func _extract_id_nodes(
     var element_opacity = p_element.props.get("opacity", 1.0)
     var new_opacity = p_accumulated_opacity * element_opacity
 
+    # Validate: dragologyZIndex can only be set on nodes with ids (upstream parity)
+    if p_element.props.has("dragologyZIndex") and current_id == "":
+        push_warning("dragologyZIndex can only be set on elements with an id attribute. Found on <%s> without id." % p_element.get_class())
+
     var new_stacking_path = p_stacking_path.duplicate()
     if current_id != "":
         var z_index = p_element.props.get("dragologyZIndex", 0)
         if z_index is String and z_index.begins_with("/"):
             # Absolute path
-            new_stacking_path = [int(z_index.substr(1))]
+            var abs_str = z_index.substr(1)
+            if not _is_valid_abs_z_index(abs_str):
+                push_warning("Invalid absolute dragologyZIndex \"%s\". Expected format: \"/<integer>\"." % str(z_index))
+                new_stacking_path = [0]
+            else:
+                new_stacking_path = [int(abs_str)]
+        elif z_index is String:
+            new_stacking_path = p_stacking_path + [int(z_index) if z_index.is_valid_int() else 0, p_sibling_index]
         else:
-            new_stacking_path = p_stacking_path + [int(z_index) if z_index is int else 0, p_sibling_index]
+            new_stacking_path = p_stacking_path + [int(z_index), p_sibling_index]
 
     # Process children
     var new_children: Array[DragElement] = []
@@ -61,6 +72,10 @@ static func _extract_id_nodes(
     new_element.children = new_children
 
     if current_id != "":
+        if p_by_id.has(current_id):
+            push_warning("Duplicate id \"%s\" found in SVG tree. Each element must have a unique id." % current_id)
+            return new_element
+
         # Track descendent relationship
         if p_ancestor_id != "":
             if not p_descendents.has(p_ancestor_id):
@@ -79,6 +94,20 @@ static func _extract_id_nodes(
         return null  # Extracted, removed from parent
 
     return new_element
+
+static func _is_valid_abs_z_index(p_str: String) -> bool:
+    if p_str.is_empty():
+        return false
+    var s = p_str
+    if s.begins_with("-"):
+        s = s.substr(1)
+    if s.is_empty():
+        return false
+    for i in range(s.length()):
+        var c = s[i]
+        if c < "0" or c > "9":
+            return false
+    return true
 
 ## Render multiple states
 func render_states(p_render_func: Callable, p_states: Array[Dictionary]) -> Array[Dictionary]:

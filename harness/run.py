@@ -85,6 +85,13 @@ def main():
         print(f"FAIL: test_natural_neighbor exited with code {code}")
         sys.exit(code)
 
+    # 4e. Run bounds/layers tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_bounds_layers.tscn", "--quit"],
+                     "test_bounds_layers")
+    if code != 0:
+        print(f"FAIL: test_bounds_layers exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -178,7 +185,15 @@ def main():
         print("FAIL: natural-neighbor test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + P5 examples)")
+    bl_log = (OUT / "test_bounds_layers.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Bounds/Layers Tests Passed", bl_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} bounds/layers tests passed")
+    else:
+        print("FAIL: bounds/layers test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + P5 examples)")
 
 if __name__ == "__main__":
     main()
