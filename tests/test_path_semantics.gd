@@ -1,8 +1,8 @@
 extends Node2D
 
-# Adapted from upstream src/svgx/path.test.tsx
+# Adapted from upstream src/svgx/path.test.tsx and feasible subset of src/svgx/index.test.tsx
 # Godot port does not use SVGX data-path strings (/0/1/) or dragologyKey.
-# Feasible equivalents: ID-based lookup in DragElement/layered trees and
+# Feasible equivalents: ID-based lookup/find in DragElement/layered trees and
 # accumulated transform semantics (SpeculativeRenderer bakes transforms).
 
 var passed = 0
@@ -23,6 +23,17 @@ func find_by_id(p_root: DragElement, p_id: String) -> DragElement:
 		return p_root
 	for child in p_root.children:
 		var found = find_by_id(child, p_id)
+		if found:
+			return found
+	return null
+
+func find_element(p_root: DragElement, p_predicate: Callable) -> DragElement:
+	if p_root == null:
+		return null
+	if p_predicate.call(p_root):
+		return p_root
+	for child in p_root.children:
+		var found = find_element(child, p_predicate)
 		if found:
 			return found
 	return null
@@ -91,5 +102,51 @@ func _ready() -> void:
 	var dup_layered = SpeculativeRenderer.layer_elements(dup_tree)
 	check(dup_layered.by_id.has("dup"), "path: duplicate id present")
 	check(dup_layered.by_id["dup"].element is RectElement, "path: duplicate id keeps first")
+
+	# --- findElement (upstream svgx/index.test.tsx feasible subset) ---
+	var fe_tree = GroupElement.new("")
+	fe_tree.transform = Transform2D(0, Vector2(10, 20))
+	var fe_mid = GroupElement.new("")
+	fe_mid.transform = Transform2D(deg_to_rad(45), Vector2.ZERO)
+	var fe_target = RectElement.new("target", {"x": 0, "y": 0, "width": 1, "height": 1})
+	fe_mid.add_child(fe_target)
+	fe_tree.add_child(fe_mid)
+	var fe_found = find_element(fe_tree, func(el): return el.id == "target")
+	check(fe_found != null and fe_found is RectElement, "findElement: finds by predicate")
+	# accumulated transform through nested groups - use SpeculativeRenderer baked transform
+	var fe_layered = SpeculativeRenderer.layer_elements(fe_tree)
+	var fe_ex = fe_layered.by_id.get("target", {}).get("element", null)
+	check(fe_ex != null, "findElement: layered target present")
+	var fe_expected = Transform2D(0, Vector2(10, 20)) * Transform2D(deg_to_rad(45), Vector2.ZERO)
+	check(fe_ex.transform.is_equal_approx(fe_expected), "findElement: accumulated transform through nested groups")
+
+	# includes matched element's own transform
+	var fe_tree2 = GroupElement.new("")
+	fe_tree2.transform = Transform2D(0, Vector2(10, 20))
+	var fe_target2 = RectElement.new("target2", {"x": 0, "y": 0, "width": 1, "height": 1})
+	fe_target2.transform = Transform2D(0, Vector2.ZERO).scaled(Vector2(2, 2))
+	fe_tree2.add_child(fe_target2)
+	var fe_layered2 = SpeculativeRenderer.layer_elements(fe_tree2)
+	var fe_ex2 = fe_layered2.by_id.get("target2", {}).get("element", null)
+	var fe_expected2 = Transform2D(0, Vector2(10, 20)) * Transform2D(0, Vector2.ZERO).scaled(Vector2(2, 2))
+	check(fe_ex2 != null and fe_ex2.transform.is_equal_approx(fe_expected2), "findElement: includes own transform")
+
+	# empty string when no transforms exist (identity)
+	var fe_tree3 = GroupElement.new("")
+	fe_tree3.add_child(RectElement.new("target3", {"x": 0, "y": 0, "width": 1, "height": 1}))
+	var fe_layered3 = SpeculativeRenderer.layer_elements(fe_tree3)
+	var fe_ex3 = fe_layered3.by_id.get("target3", {}).get("element", null)
+	check(fe_ex3 != null and fe_ex3.transform.is_equal_approx(Transform2D.IDENTITY), "findElement: no transforms gives identity")
+
+	# null when no element matches
+	var fe_none = find_element(fe_tree3, func(el): return el.id == "nope")
+	check(fe_none == null, "findElement: no match returns null")
+
+	# accumulates transform when matching root element
+	var fe_root = GroupElement.new("rootmatch")
+	fe_root.transform = Transform2D(0, Vector2(5, 5))
+	var fe_root_layered = SpeculativeRenderer.layer_elements(fe_root)
+	check(fe_root_layered.by_id.has("rootmatch"), "findElement: root id present")
+	check(fe_root_layered.by_id["rootmatch"].element.transform.is_equal_approx(Transform2D(0, Vector2(5, 5))), "findElement: root accumulated transform")
 
 	print("=== %d/%d Path Semantics Tests Passed ===" % [passed, total])

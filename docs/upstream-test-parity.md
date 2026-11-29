@@ -41,7 +41,7 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `svgx/bounds.test.tsx` | 50 | Adapted/Partial | `tests/test_bounds_layers.gd` (bounds section) | Ported polygon/polyline/empty/group-transformed/empty-group + rect/circle/line. `foreignObject` not portable. |
 | `svgx/componentHost.test.tsx` | 71 | Not portable | — | React component hosting/pointer bubbling inside React tree; Godot uses CustomElementWrapper/node protocol. |
 | `svgx/helpers.test.tsx` | 50 | Not portable / Needs feature | — | SVG helper functions (`draggableLine` etc.) not present as Godot helper API. |
-| `svgx/index.test.tsx` | 84 | Not portable | — | SVG/React `findElement`/children key semantics. DragElement tree has different traversal/path model. |
+| `svgx/index.test.tsx` | 84 | Adapted/Partial | `tests/test_path_semantics.gd` (findElement section) | Adapted feasible subset: findElement by predicate, accumulated transform through groups, own transform, no transform, no match, root transform. Not portable: React childrenToArray key preservation/rejection, updatePropsDownTree, JSX semantics. |
 | `svgx/layers.test.tsx` | 1122 | Adapted/Partial | `tests/test_bounds_layers.gd` (layers section) | Ported feasible semantics: ID extraction, transform/opacity accumulation, nested IDs/descendents, absolute z-index, compareStackingPaths, duplicate-id/invalid-z warnings. Not ported: JSX snapshots, Fragment/data-path, drawLayered/layeredExtract/merge/transform React API shape. |
 | `svgx/lerp.test.tsx` | 703 | Adapted/Partial | `tests/test_interpolation.gd` (22/22) | Core numeric/transform/color/children interpolation covered. SVG-node-specific prop shapes, mismatch-throw semantics, and full SVGX API not 1:1. |
 | `svgx/path.test.tsx` | 544 | Adapted/Partial | `tests/test_path_semantics.gd` (11/11) | Adapted feasible semantics: ID-based lookup, nested ID lookup, accumulated transform via SpeculativeRenderer, duplicate-id safe behavior. Not portable: numerical data-path assignment (`/0/1/`), `dragologyKey`, component elements, foreignObject, SVGX `assignPaths/findByPath/getPath` API. |
@@ -64,13 +64,12 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `tests/test_bounds_layers.gd` | 58 | Bounds/layers feasible subset |
 | `tests/test_delaunay.gd` | 11 | Delaunay coincident/find_triangle parity |
 | `tests/test_user_ops.gd` | 6 | User-defined operator/modifier extension |
-| `tests/test_path_semantics.gd` | 11 | ID/path/accumulated-transform semantics (svgx/path subset) |
+| `tests/test_path_semantics.gd` | 19 | ID/path/findElement/accumulated-transform semantics (svgx/path+index subset) |
 | `tests/test_examples.gd` | 6 | 6 acceptance examples load |
 
 ## Recommended next parity targets
 
-1. **`svgx/index.test.tsx`** - evaluate only ID/path/transform-find semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
-2. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
+1. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports. Remaining feasible core parity targets from this pass are exhausted; revisit only if new port features/modules land (`amb`, demo ports, SVGX helper API).
 
 ## Known unsupported/intentional gaps
 
