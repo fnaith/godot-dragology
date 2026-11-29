@@ -187,23 +187,25 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
         p_node.add_theme_color_override("font_color", fc)
         var anchor = p_element.props.get("text_anchor", p_element.props.get("textAnchor", "start"))
         var baseline = p_element.props.get("dominant_baseline", p_element.props.get("dominantBaseline", "auto"))
-        if anchor == "middle":
+        if anchor == "middle" and (baseline == "central" or baseline == "middle"):
             p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-            p_node.grow_horizontal = Control.GROW_DIRECTION_BOTH
-            p_node.size.x = 0
+            p_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+            var box = Vector2(400, 100)
+            p_node.size = box
+            p_node.position = pos - box / 2.0
+        elif anchor == "middle":
+            p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+            var box = Vector2(400, 100)
+            p_node.size = box
+            p_node.position = Vector2(pos.x - box.x / 2.0, pos.y)
         else:
             p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-            p_node.grow_horizontal = Control.GROW_DIRECTION_END
-            p_node.size.x = 0
-        if baseline == "central" or baseline == "middle":
-            p_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-            p_node.grow_vertical = Control.GROW_DIRECTION_BOTH
-            p_node.size.y = 0
-        else:
             p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+            p_node.size = Vector2(0, 0)
+            p_node.grow_horizontal = Control.GROW_DIRECTION_END
             p_node.grow_vertical = Control.GROW_DIRECTION_END
-            p_node.size.y = 0
-        p_node.position = pos
+            p_node.position = pos
     elif p_element is ImageElement and p_node is Sprite2D:
         p_node.position = t * Vector2(p_element.x, p_element.y)
         p_node.rotation = t.get_rotation()

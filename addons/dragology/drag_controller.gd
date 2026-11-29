@@ -23,6 +23,9 @@ var current_result: DragResult = null
 ## Idle element tree
 var _idle_element: DragElement = null
 
+## Drop transition
+var _drop_tween: Tween = null
+
 func _ready() -> void:
     state = initial_state.duplicate(true)
     sync_layer = SyncLayer.new()
@@ -87,6 +90,10 @@ func _transform_bounds(p_bounds: Rect2, p_transform: Transform2D) -> Rect2:
     return Rect2(min_x, min_y, max_x - min_x, max_y - min_y)
 
 func _on_pointer_down(p_pos: Vector2) -> void:
+    if _drop_tween and _drop_tween.is_valid():
+        _drop_tween.kill()
+        _drop_tween = null
+        _render_idle()
     if status != Status.IDLE:
         return
     current_pointer = p_pos
@@ -125,6 +132,7 @@ func _on_pointer_move(p_pos: Vector2) -> void:
 func _on_pointer_up(p_pos: Vector2) -> void:
     current_pointer = p_pos
     if status == Status.DRAGGING:
+        var from_preview = current_result.preview if current_result else null
         if current_result and not current_result.drop_state.is_empty():
             state = current_result.drop_state.duplicate(true)
         status = Status.IDLE
@@ -132,7 +140,28 @@ func _on_pointer_up(p_pos: Vector2) -> void:
         current_operator = null
         current_spec = null
         current_result = null
+        var to_preview = draggable.call(state, "") if draggable.is_valid() else null
+        if to_preview:
+            to_preview.update_global_transforms()
+        if from_preview and to_preview and from_preview.get_class() == to_preview.get_class():
+            _start_drop_transition(from_preview, to_preview)
+        else:
+            _render_idle()
+
+func _start_drop_transition(p_from: DragElement, p_to: DragElement) -> void:
+    if _drop_tween and _drop_tween.is_valid():
+        _drop_tween.kill()
+    _drop_tween = create_tween()
+    _drop_tween.tween_method(func(t: float):
+        var blended = InterpolationEngine.lerp_element(p_from, p_to, t)
+        blended.update_global_transforms()
+        var layered = SpeculativeRenderer.layer_elements(blended)
+        sync_layer.sync(layered)
+    , 0.0, 1.0, 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+    _drop_tween.finished.connect(func():
+        _drop_tween = null
         _render_idle()
+    )
 
 func _run_frame() -> void:
     if current_operator == null:

@@ -47,6 +47,20 @@ func frame(p_frame: DragFrame) -> DragResult:
         var del = DragDelaunay.new(target_positions)
         var proj = del.project_onto_convex_hull(p_frame.pointer)
         weights = DragDelaunay.weights_from_projection(proj)
+        # Visual rubberband for 2-point between: allow slight overshoot past ends
+        if target_positions.size() == 2:
+            var a = target_positions[0]
+            var b = target_positions[1]
+            var ab = b - a
+            var len2 = ab.length_squared()
+            if len2 > 0.0001:
+                var t_raw = (p_frame.pointer - a).dot(ab) / len2
+                if t_raw < 0.0 or t_raw > 1.0:
+                    var overshoot = t_raw - clampf(t_raw, 0.0, 1.0)
+                    var rubber = overshoot * 0.18 / (1.0 + abs(overshoot) * 0.02)
+                    var t_vis = clampf(t_raw, 0.0, 1.0) + rubber
+                    weights[0] = 1.0 - t_vis
+                    weights[1] = t_vis
 
     # Weighted interpolation of preview views
     var valid_items: Array = []

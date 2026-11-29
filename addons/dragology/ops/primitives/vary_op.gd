@@ -6,6 +6,7 @@ var _params: Array
 var _opts: Dictionary
 var _minimizer: DistanceMinimizer
 var _constraints_fn: Callable
+var _last_result_params: Array = []
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -28,6 +29,7 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts:
             num_constraints = 1
     
     _minimizer = DistanceMinimizer.new(init_params, num_constraints)
+    _last_result_params = init_params.duplicate()
     
     # Constraint function: takes params array, returns constraint values
     if _opts.has("constraint"):
@@ -54,7 +56,6 @@ func frame(p_frame: DragFrame) -> DragResult:
         var preview = ctx.draggable.call(trial_state, ctx.dragged_id)
         if preview:
             preview.update_global_transforms()
-        preview.update_global_transforms()
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
             return elem.global_transform * ctx.anchor_pos
@@ -66,6 +67,23 @@ func frame(p_frame: DragFrame) -> DragResult:
             return _constraints_fn.call(params)
     
     var result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+    # Normalize angles/periodic params to avoid winding jumps
+    for i in range(result_params.size()):
+        var prev = float(_last_result_params[i]) if i < _last_result_params.size() else float(result_params[i])
+        var v = float(result_params[i])
+        if prev != 0.0 or v != 0.0:
+            while v - prev > 180.0:
+                v -= 360.0
+            while prev - v > 180.0:
+                v += 360.0
+        result_params[i] = v
+    _last_result_params = []
+    for i in range(result_params.size()):
+        _last_result_params.append(result_params[i])
+    # Keep minimizer state in sync to avoid winding jumps
+    if _minimizer and _minimizer.cur_params.size() == result_params.size():
+        for i in range(result_params.size()):
+            _minimizer.cur_params[i] = result_params[i]
     
     var optimized_state = _state.duplicate(true)
     for i in range(_params.size()):
