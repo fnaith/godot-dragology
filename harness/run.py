@@ -36,21 +36,35 @@ def run_godot(args, tag):
     return p.returncode
 
 def main():
-    # 1. Run headless test scene
+    # 1. Run P0+P1 test scene
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_scene.tscn", "--quit"],
                      "test_scene")
     if code != 0:
         print(f"FAIL: test_scene exited with code {code}")
         sys.exit(code)
 
-    # 2. Run CLI harness (JSON report)
+    # 2. Run optimization tests (P4)
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_optimization.tscn", "--quit"],
+                     "test_optimization")
+    if code != 0:
+        print(f"FAIL: test_optimization exited with code {code}")
+        sys.exit(code)
+
+    # 3. Run examples loading tests (P5)
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
+                     "test_examples")
+    if code != 0:
+        print(f"FAIL: test_examples exited with code {code}")
+        sys.exit(code)
+
+    # 4. Run CLI harness (JSON report)
     code = run_godot(["--headless", "--path", ".", "-s", "res://harness/cli.gd"],
                      "cli")
     if code != 0:
         print(f"FAIL: cli exited with code {code}")
         sys.exit(code)
 
-    # 3. Check report
+    # 5. Check report
     report_path = OUT / "report.json"
     if report_path.exists():
         import json
@@ -59,7 +73,7 @@ def main():
     else:
         print("WARN: no report.json generated")
 
-    # 4. Check for error markers in output
+    # 6. Check for error markers in output
     out_log = (OUT / "test_scene.out.log").read_text(encoding="utf-8", errors="replace")
     if "All 13 Tests Passed" in out_log:
         print("PASS: All 13 P0+P1 tests passed")
@@ -67,7 +81,21 @@ def main():
         print("FAIL: test output missing success marker")
         sys.exit(1)
 
-    print("PASS: P0+P1 addon skeleton verified (27 classes, 13 tests, 0 errors)")
+    opt_log = (OUT / "test_optimization.out.log").read_text(encoding="utf-8", errors="replace")
+    if "13/13 Optimization Tests Passed" in opt_log:
+        print("PASS: All 13 optimization tests passed")
+    else:
+        print("FAIL: optimization test output missing success marker")
+        sys.exit(1)
+
+    ex_log = (OUT / "test_examples.out.log").read_text(encoding="utf-8", errors="replace")
+    if "6/6 Examples Loaded" in ex_log:
+        print("PASS: All 6 examples loaded")
+    else:
+        print("FAIL: examples test output missing success marker")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + P5 examples)")
 
 if __name__ == "__main__":
     main()
