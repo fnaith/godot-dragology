@@ -54,13 +54,12 @@ func _interpolate_simple_path(p_a: String, p_b: String, p_t: float) -> String:
     var nums_b = _extract_numbers(p_b)
     if nums_a.size() != nums_b.size():
         return p_a if p_t < 0.5 else p_b
-    var result = p_a
     # Simple approach: replace numbers in path_a with lerped values
     var idx = 0
-    var chars = p_a.to_char_array()
     var output = ""
     var num_buffer = ""
-    for c in chars:
+    for i in range(p_a.length()):
+        var c = p_a[i]
         if c.is_valid_int() or c == "." or c == "-":
             num_buffer += c
         else:

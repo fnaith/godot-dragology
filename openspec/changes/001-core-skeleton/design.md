@@ -1,214 +1,146 @@
-# Design: Core Skeleton (P0+P1)
+# Design: Core Skeleton (001-core-skeleton)
 
-**Related**: ADR-0001, proposal.md, specs/
+**Related**: ADR-0001, proposal.md, specs/  
+**Status**: Implemented baseline with partial P2/P4 polish remaining (synced 2026-11-29)
 
 ---
 
 ## Architecture Overview
 
+> Synthesized from ADR-0001 and current implementation (2026-11-29); not a direct copy of upstream paper figures.
+
+```mermaid
+flowchart TD
+    A["Developer Render Function<br/>(state, dragged_id) -> DragElement"] --> B["DragSpec / DragSpecToBehavior.compile()"]
+    B --> C["Operator Graph<br/>primitives + modifiers + combinator"]
+    C --> D["SpeculativeRenderer / InterpolationEngine<br/>layer_elements, stacking, lerp/fade, transitions"]
+    D --> E["SyncLayer<br/>create/update/remove/reorder, node pool, z-order"]
+    E --> F["Godot SceneTree Display"]
+
+    G["DragController<br/>input lifecycle, anchor capture, 150ms drop transition"] --> B
+    G --> E
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Developer's Render Function                │
-│              (state: Dictionary) -> DragElement              │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│              SpeculativeRenderer                              │
-│  - render_states(states) → Array[LayeredDragElements]        │
-│  - layer_elements(element) → LayeredDragElements             │
-│  - Object pool management                                    │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│              InterpolationEngine                             │
-│  - lerp_layered(a, b, t) → LayeredDragElements             │
-│  - lerp_layered_weighted(items, weights)                    │
-│  - fade_element(element, factor)                            │
-│  - augment_with_emerging(target, source, origins)            │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│              SyncLayer (Node in SceneTree)                   │
-│  - sync(layered) → creates/updates/removes Nodes            │
-│  - _reorder_nodes(layered) by stacking_path                 │
-│  - Node pool for reuse                                      │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Godot SceneTree (Display)                       │
-│  - Node2D / Control / ColorRect / Line2D / Label / etc.    │
-└─────────────────────────────────────────────────────────────┘
-```
+
+Runtime input is coordinated by `drag_controller.gd` (pointer lifecycle, anchor capture, 150ms cubic drop transition).
 
 ---
 
-## File Structure
+## Actual File Structure (addon)
 
 ```
-godot-dragology/
-├── addons/dragology/
-│   ├── plugin.cfg
-│   ├── plugin.gd
-│   ├── elements/
-│   │   ├── drag_element.gd
-│   │   ├── drag_element_protocol.gd
-│   │   ├── custom_element_wrapper.gd
-│   │   └── builtin/
-│   │       ├── rect_element.gd
-│   │       ├── circle_element.gd
-│   │       ├── line_element.gd
-│   │       ├── polygon_element.gd
-│   │       ├── path_element.gd
-│   │       ├── text_element.gd
-│   │       ├── group_element.gd
-│   │       └── image_element.gd
-│   ├── specs/
-│   │   ├── drag_spec.gd
-│   │   ├── drag_spec_builder.gd
-│   │   └── drag_spec_to_behavior.gd
-│   ├── renderer/
-│   │   ├── drag_behavior.gd
-│   │   ├── drag_frame.gd
-│   │   ├── drag_result.gd
-│   │   ├── drag_init_context.gd
-│   │   ├── speculative_renderer.gd
-│   │   ├── interpolation_engine.gd
-│   │   └── sync_layer.gd
-│   ├── ops/
-│   │   ├── operator.gd
-│   │   ├── modifier.gd
-│   │   └── primitive.gd
-│   └── examples/ (placeholder - P3)
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── acceptance_runner.gd
-└── openspec/
-    ├── config.yaml
-    ├── specs/ (9 spec files)
-    └── changes/001-core-skeleton/
+addons/dragology/
+├── plugin.cfg
+├── plugin.gd
+├── drag_controller.gd
+├── elements/
+│   ├── drag_element.gd
+│   ├── custom_element_wrapper.gd
+│   └── builtin/
+│       ├── builtin_factory.gd
+│       ├── rect_element.gd
+│       ├── circle_element.gd
+│       ├── line_element.gd
+│       ├── polygon_element.gd
+│       ├── path_element.gd
+│       ├── text_element.gd
+│       ├── group_element.gd
+│       └── image_element.gd
+├── specs/
+│   ├── drag_spec.gd
+│   ├── drag_spec_builder.gd
+│   └── drag_spec_to_behavior.gd
+├── renderer/
+│   ├── drag_frame.gd
+│   ├── drag_init_context.gd
+│   ├── drag_result.gd
+│   ├── speculative_renderer.gd
+│   ├── interpolation_engine.gd
+│   ├── sync_layer.gd
+│   └── transform_utils.gd
+├── ops/
+│   ├── operator.gd
+│   ├── modifier.gd
+│   ├── primitive.gd
+│   ├── primitives/
+│   │   ├── fixed_op.gd
+│   │   ├── vary_op.gd
+│   │   ├── closest_op.gd
+│   │   ├── between_op.gd
+│   │   ├── drop_target_op.gd
+│   │   └── switch_to_state_and_follow_op.gd
+│   ├── modifiers/
+│   │   ├── during_op.gd
+│   │   ├── on_drop_op.gd
+│   │   ├── with_branch_transition_op.gd
+│   │   ├── with_chaining_op.gd
+│   │   ├── with_drop_transition_op.gd
+│   │   ├── with_floating_op.gd
+│   │   ├── with_overlay_op.gd
+│   │   └── with_snap_radius_op.gd
+│   └── combinators/
+│       └── when_far_op.gd
+├── math/
+│   ├── cobyla_optimizer.gd
+│   └── distance_minimizer.gd
+├── utils/
+│   ├── delaunay.gd
+│   └── paths.gd
+└── examples/
+    ├── switch_example.gd/.tscn
+    ├── three_way_switch_example.gd/.tscn
+    ├── reorderable_list_example.gd/.tscn
+    ├── slider_example.gd/.tscn
+    ├── rotary_dial_example.gd/.tscn
+    └── timeline_example.gd/.tscn
 ```
+
+Tests live in repo `tests/`; harness in `harness/cli.gd` + `harness/run.py`.
 
 ---
 
-## Class Hierarchy
+## Class / Module Responsibilities (current)
 
-```
-RefCounted
-├── DragElement (base element class)
-│   ├── RectElement
-│   ├── CircleElement
-│   ├── LineElement
-│   ├── PolygonElement
-│   ├── PathElement
-│   ├── TextElement
-│   ├── GroupElement
-│   └── ImageElement
-├── CustomElementWrapper (wraps Godot Node)
-├── DragSpec (AST node)
-├── DragInitContext
-├── DragFrame
-├── DragResult
-├── Layer (element + stacking_path)
-├── LayeredDragElements (by_id + descendents)
-├── Operator (base operator)
-│   ├── Primitive (leaf)
-│   └── Modifier (wraps inner)
-└── DragSpecBuilder (static d.* API)
-
-Node
-└── SyncLayer (display bridge)
-
-RefCounted
-└── SpeculativeRenderer (pool + layering)
-```
+- **Elements**: `DragElement` base protocol + built-ins + `CustomElementWrapper`.
+- **Specs**: `DragSpec` AST, `d.*` builder, behavior compiler.
+- **Renderer**: frame/result/context types, speculative layering, interpolation, sync, transform utils.
+- **Ops**: 6 primitives, 1 combinator, 8+ modifier implementations (15 operators total delivered).
+- **Math/Utils**: `COBYLAOptimizer` (penalty/Nelder-Mead path), `DistanceMinimizer` (warm-start/per-param scaling), `Delaunay` projection weights, `Paths`.
+- **Controller**: `DragController` handles input, anchor capture, drag lifecycle, 150ms drop transition.
 
 ---
 
-## Implementation Order
+## Node Support Matrix
 
-1. `drag_element.gd` + protocol interface (base class)
-2. `drag_frame.gd`, `drag_result.gd`, `drag_init_context.gd` (core types)
-3. `operator.gd`, `modifier.gd`, `primitive.gd` (operator hierarchy)
-4. `drag_spec.gd`, `drag_spec_builder.gd` (spec system)
-5. `drag_spec_to_behavior.gd` (compiler stub - returns null for now)
-6. `speculative_renderer.gd` (layer_elements, render_states, pool)
-7. `interpolation_engine.gd` (lerp_element, lerp_layered, fade_element)
-8. `sync_layer.gd` (sync, create/update/remove/reorder, node pool)
-9. 8 built-in elements (`builtin/`)
-10. `plugin.cfg` + `plugin.gd` (plugin entry)
-11. `cobyla_optimizer.gd` (COBYLA port)
-12. Unit tests (tests/unit/)
-
----
-
-## Transform System Design
-
-### Internal Representation
-```gdscript
-# Transform2D is Godot's native 3x2 affine matrix
-# We use it directly for runtime computation
-# Serialization to/from SVG string for debugging/interop
-```
-
-### Parse (SVG string → Transform2D)
-```gdscript
-static func parse_transform(str: String) -> Transform2D:
-    # Parse "translate(x,y) rotate(deg,cx,cy) scale(sx,sy)"
-    # Return composed Transform2D
-```
-
-### Serialize (Transform2D → SVG string)
-```gdscript
-static func serialize_transform(t: Transform2D) -> String:
-    # Decompose to translate + rotate + scale
-    # Return "translate(x,y) rotate(deg) scale(sx,sy)"
-```
-
-### Lerp (Transform2D → Transform2D)
-```gdscript
-static func lerp_transform(a: Transform2D, b: Transform2D, t: float) -> Transform2D:
-    # Decompose both to (rotation, scale, origin)
-    # Lerp each component (rotation via shortest path)
-    # Recompose
-```
+| Category | Dragology element / wrapper | SyncLayer / Godot node | Status | Notes |
+|---|---|---|---|---|
+| Built-in (Node2D) | `CircleElement` | `Node2D` container + `Polygon2D` fill + optional `Line2D` stroke | Supported | Rendered as polygon approximation. |
+| Built-in (Node2D) | `LineElement` | `Line2D` | Supported | Stroke/width mapped from element props. |
+| Built-in (Node2D) | `PolygonElement` | `Polygon2D` | Supported |  |
+| Built-in (Node2D) | `GroupElement` | `Node2D` | Supported | Container/grouping node. |
+| Built-in (Control) | `RectElement` | `ColorRect` | Supported | Control-based node; positioned/sized by SyncLayer. |
+| Built-in (Control) | `TextElement` | `Label` | Supported | Control-based node; font size/alignment handled in SyncLayer. |
+| Built-in (Sprite2D) | `ImageElement` | `Sprite2D` | Supported | Texture mapped from element props. |
+| Built-in (Node2D) | `PathElement` | `Node2D` container + `Polygon2D` fill + `Line2D` stroke | Supported (baseline) | Supports M/L/H/V/Z path parsing in SyncLayer; curves/arcs not yet supported. |
+| Custom | `CustomElementWrapper` | Wrapped `Node` added directly | Partial / protocol-dependent | Uses wrapped node's `_dragology_*` methods when present. Bounds fallback includes `Control.get_rect()`. |
+| Custom Control | Godot `Control` via wrapper/protocol | Wrapped `Control` | Not first-class | No dedicated ControlElement/builtin mapping. Control layout/anchors/container semantics, Node2D vs Control coordinate differences, and reparent/pool lifecycle need explicit design before broad support. |
 
 ---
 
-## Object Pooling Strategy
+## Key Design Decisions / Deviations
 
-```gdscript
-# In SpeculativeRenderer
-var _pool: Array[DragElement] = []
-const MAX_POOL_SIZE = 10000
-
-func _acquire(type: String, id: String, props: Dictionary) -> DragElement:
-    if _pool.is_empty():
-        return _create_new(type, id, props)
-    var el = _pool.pop_back()
-    el._reset_for_pool()
-    el.id = id
-    el.props = props.duplicate(true)
-    return el
-
-func _release(elements: Array[DragElement]) -> void:
-    for el in elements:
-        _release_recursive(el)
-        if _pool.size() < MAX_POOL_SIZE:
-            _pool.append(el)
-        # else: let GC handle it
-```
+- **ADR-0001 preserved**: protocol-driven custom node element model, speculative detached element trees, SyncLayer bridge.
+- **Grab semantics**: `DragInitContext.anchor_pos` is pointer grab point in dragged element local space; ops compute grab via `global_transform * ctx.anchor_pos`.
+- **BetweenOp**: Delaunay convex-hull projection weights for 3-way parity; 2-point visual rubberband overshoot.
+- **Transitions**: drop transition in `DragController`; branch transition blends preview/grab_pos in `WithBranchTransitionOp`.
+- **Interpolation**: id-based child pairing; typed-field sync; global transform update after lerp.
+- **Stacking/z-order**: sibling-index included in stacking path; SyncLayer clamps z_index to `CANVAS_ITEM_Z_MAX` and relies on `move_child` ordering for relative paths.
+- **Optimization deviation**: full COBYLA linear approximation not implemented; current penalty-based Nelder-Mead + DistanceMinimizer passes 13/13 ported optimization tests. Upstream Cassini oval remains todo upstream.
+- **Transform system**: implemented in `renderer/transform_utils.gd` (not a separate top-level module); edge-case serialization audit still pending.
 
 ---
 
-## Verification Plan
+## Verification
 
-1. **Headless plugin load**: `godot --headless --path . --editor --quit`
-2. **Unit tests**: `tests/unit/` covering each module
-3. **Integration test**: Run all 8 built-in elements through render → layer → interpolate → sync pipeline
-4. **COBYLA test**: Simple quadratic convergence
-5. **Performance baseline**: Measure init/frame time for 100-element tree
+- `python harness/run.py` passes: P0+P1 13, optimization 13, transform 13, interpolation 14, paths 25, P2 21, examples 6.
+- User visual parity acceptance against upstream demos: completed 2026-11-29.
+- Remaining verification gaps: Beckett screenshot+odiff baselines in main repo; performance profiling for micro-stutter; additional upstream test ports.

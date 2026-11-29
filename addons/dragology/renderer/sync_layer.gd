@@ -99,6 +99,15 @@ func _create_builtin_node(p_element: DragElement) -> Node:
 		var sprite = Sprite2D.new()
 		sprite.texture = p_element.props.get("texture", null)
 		return sprite
+	elif p_element is PathElement:
+		var container = Node2D.new()
+		var fill_poly = Polygon2D.new()
+		fill_poly.name = "fill"
+		container.add_child(fill_poly)
+		var stroke_line = Line2D.new()
+		stroke_line.name = "stroke"
+		container.add_child(stroke_line)
+		return container
 	elif p_element is GroupElement:
 		return Node2D.new()
 	return null
@@ -212,6 +221,38 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 		p_node.scale = t.get_scale()
 		if p_element.texture:
 			p_node.texture = p_element.texture
+	elif p_element is PathElement and p_node is Node2D:
+		p_node.transform = t
+		var parsed = _parse_simple_path(p_element.path_data)
+		var pts: PackedVector2Array = parsed.get("points", PackedVector2Array())
+		var closed: bool = parsed.get("closed", false)
+		var op = float(p_element.props.get("opacity", p_element.opacity))
+		var fill_c = p_element.fill
+		fill_c.a *= op
+		var stroke_c = p_element.stroke
+		stroke_c.a *= op
+		var fill_node = p_node.get_node_or_null("fill")
+		if fill_node is Polygon2D:
+			if closed and pts.size() >= 3 and fill_c.a > 0.0:
+				fill_node.polygon = pts
+				fill_node.color = fill_c
+				fill_node.visible = true
+			else:
+				fill_node.visible = false
+		var stroke_node = p_node.get_node_or_null("stroke")
+		if stroke_node is Line2D:
+			var sw = float(p_element.props.get("stroke_width", p_element.stroke_width))
+			if pts.size() >= 2 and sw > 0.0 and stroke_c.a > 0.0:
+				var line_pts = pts.duplicate()
+				if closed and line_pts.size() > 0 and line_pts[0] != line_pts[line_pts.size() - 1]:
+					line_pts.append(line_pts[0])
+				stroke_node.points = line_pts
+				stroke_node.default_color = stroke_c
+				stroke_node.width = sw
+				stroke_node.closed = closed
+				stroke_node.visible = true
+			else:
+				stroke_node.visible = false
 	elif p_node is Node2D:
 		p_node.transform = t
 	elif p_node is Control:
@@ -284,3 +325,93 @@ func _compare_stacking_paths(p_a: Array, p_b: Array) -> bool:
 		return p_a[len] < 0
 	# b is deeper; if extra z >= 0, parent a comes before child b
 	return p_b[len] >= 0
+
+func _parse_simple_path(p_d: String) -> Dictionary:
+	var points := PackedVector2Array()
+	var closed := false
+	if p_d == null or p_d.strip_edges() == "":
+		return {"points": points, "closed": closed}
+	var tokens := _tokenize_path(p_d)
+	var i := 0
+	var cmd := ""
+	var cur := Vector2.ZERO
+	var start := Vector2.ZERO
+	while i < tokens.size():
+		var tkn = tokens[i]
+		if tkn is String and tkn.length() == 1 and ((tkn >= "A" and tkn <= "Z") or (tkn >= "a" and tkn <= "z")):
+			cmd = tkn
+			i += 1
+			if cmd == "Z" or cmd == "z":
+				closed = true
+				if points.size() > 0:
+					cur = start
+			continue
+		# Implicit command repeat: M->L, m->l
+		var effective_cmd = cmd
+		if cmd == "":
+			i += 1
+			continue
+		if cmd == "M":
+			if i + 1 < tokens.size():
+				cur = Vector2(float(tokens[i]), float(tokens[i + 1]))
+				points.append(cur)
+				start = cur
+				cmd = "L"
+				i += 2
+			else:
+				i += 1
+		elif cmd == "m":
+			if i + 1 < tokens.size():
+				cur = cur + Vector2(float(tokens[i]), float(tokens[i + 1]))
+				points.append(cur)
+				start = cur
+				cmd = "l"
+				i += 2
+			else:
+				i += 1
+		elif cmd == "L":
+			if i + 1 < tokens.size():
+				cur = Vector2(float(tokens[i]), float(tokens[i + 1]))
+				points.append(cur)
+				i += 2
+			else:
+				i += 1
+		elif cmd == "l":
+			if i + 1 < tokens.size():
+				cur = cur + Vector2(float(tokens[i]), float(tokens[i + 1]))
+				points.append(cur)
+				i += 2
+			else:
+				i += 1
+		elif cmd == "H":
+			cur.x = float(tokens[i])
+			points.append(cur)
+			i += 1
+		elif cmd == "h":
+			cur.x += float(tokens[i])
+			points.append(cur)
+			i += 1
+		elif cmd == "V":
+			cur.y = float(tokens[i])
+			points.append(cur)
+			i += 1
+		elif cmd == "v":
+			cur.y += float(tokens[i])
+			points.append(cur)
+			i += 1
+		else:
+			# Unsupported command - skip token to avoid infinite loop
+			i += 1
+	return {"points": points, "closed": closed}
+
+func _tokenize_path(p_d: String) -> Array:
+	var tokens: Array = []
+	var regex = RegEx.new()
+	regex.compile("[A-Za-z]|-?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?")
+	for m in regex.search_all(p_d):
+		var s = m.get_string()
+		if s.length() == 1 and ((s >= "A" and s <= "Z") or (s >= "a" and s <= "z")):
+			tokens.append(s)
+		else:
+			tokens.append(float(s))
+	return tokens
