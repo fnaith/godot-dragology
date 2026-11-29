@@ -52,7 +52,7 @@
 - [x] **T3.1**: Transform parse/serialize/combine utilities implemented
 - [x] **T3.2**: Transform lerp / shortest-path angle handling
 - [x] **T3.3**: Local/global transform helpers; global transform updates in ops/interpolation paths
-- [~] **T3.4**: Transform serialization edge cases (remaining audit/polish)
+- [x] **T3.4**: Transform serialization edge cases audited/fixed (serialize T*R*S order, rotate-around-point composition, near-zero noise, singular global_to_local; transform tests 13→24)
 - [x] **Verify**: Transform tests pass (13/13)
 
 ## Phase 4: Optimization (P4) — Partial
@@ -114,6 +114,6 @@
 
 ## Verification Evidence (current)
 
-- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 13, interpolation 14, paths 25, P2 21, examples 6)
+- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 14, paths 25, P2 21, examples 6)
 - User visual parity acceptance against upstream demos: completed (2026-11-29)
 - Known deviations: COBYLA full linear approximation not implemented; Beckett visual regression pending in main repo

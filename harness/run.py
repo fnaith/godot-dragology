@@ -117,8 +117,10 @@ def main():
         sys.exit(1)
 
     tf_log = (OUT / "test_transform.out.log").read_text(encoding="utf-8", errors="replace")
-    if "13/13 Transform Tests Passed" in tf_log:
-        print("PASS: All 13 transform tests passed")
+    import re
+    m = re.search(r"(\d+)/(\d+) Transform Tests Passed", tf_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} transform tests passed")
     else:
         print("FAIL: transform test output missing success marker")
         sys.exit(1)

@@ -64,5 +64,49 @@ func _ready() -> void:
 	# global_to_local
 	var pt2 = TransformUtils.global_to_local(Transform2D(0, Vector2(10, 20)), Vector2(15, 25))
 	check(pt2.is_equal_approx(Vector2(5, 5)), "global_to_local")
-	
+
+	# serialize: identity -> empty
+	check(TransformUtils.serialize_transform(Transform2D.IDENTITY) == "", "serialize: identity empty")
+
+	# serialize: near-zero noise omitted
+	var near_id = Transform2D(0.0000001, Vector2(0.0000001, -0.0000001)).scaled(Vector2(1.0000001, 1.0000001))
+	check(TransformUtils.serialize_transform(near_id) == "", "serialize: near-zero noise omitted")
+
+	# round-trip: translate+rotate+scale (T*R*S canonical form)
+	var rt_src = Transform2D(deg_to_rad(30), Vector2(12, -5)).scaled_local(Vector2(2, 3))
+	var rt_str = TransformUtils.serialize_transform(rt_src)
+	var rt_back = TransformUtils.parse_transform(rt_str)
+	check(rt_back.origin.is_equal_approx(rt_src.origin), "round-trip: origin")
+	check(absf(rt_back.get_rotation() - rt_src.get_rotation()) < 0.001, "round-trip: rotation")
+	check(rt_back.get_scale().is_equal_approx(rt_src.get_scale()), "round-trip: scale")
+
+	# parse: comma+space args (SVG order: translate then scale => S*T)
+	var tc = TransformUtils.parse_transform("translate(10,20) scale(2, 3)")
+	check(tc.origin.is_equal_approx(Vector2(20, 60)), "parse: comma args translate+scale origin")
+	check(tc.get_scale().is_equal_approx(Vector2(2, 3)), "parse: comma args scale")
+
+	# parse: rotate around point
+	var rp = TransformUtils.parse_transform("rotate(90, 10, 10)")
+	var rp_pt = rp * Vector2(20, 10)
+	check(rp_pt.is_equal_approx(Vector2(10, 20)), "parse: rotate around point")
+
+	# lerp: shortest path rotation
+	var ra = Transform2D(deg_to_rad(350), Vector2.ZERO)
+	var rb = Transform2D(deg_to_rad(10), Vector2.ZERO)
+	var rmid = TransformUtils.lerp_transform(ra, rb, 0.5)
+	var rmid_deg = rad_to_deg(rmid.get_rotation())
+	check(absf(fmod(rmid_deg + 360.0, 360.0)) < 1.0 or absf(rmid_deg - 360.0) < 1.0, "lerp: shortest path rotation")
+
+	# global_to_local: singular transform fallback
+	var singular = Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(5, 5))
+	var sg = TransformUtils.global_to_local(singular, Vector2(7, 8))
+	check(sg.is_equal_approx(Vector2(7, 8)), "global_to_local: singular fallback")
+
+	# serialize/round-trip: reflected transform (mathematical equivalence)
+	var neg = Transform2D(0, Vector2.ZERO).scaled(Vector2(-1, 1))
+	var neg_s = TransformUtils.serialize_transform(neg)
+	var neg_back = TransformUtils.parse_transform(neg_s)
+	var p_in = Vector2(3, 4)
+	check((neg * p_in).is_equal_approx(neg_back * p_in), "serialize: reflected transform round-trip")
+
 	print("=== %d/%d Transform Tests Passed ===" % [passed, total])

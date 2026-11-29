@@ -31,9 +31,9 @@ static func parse_transform(p_str: String) -> Transform2D:
                 var cx = nums[1] if nums.size() > 1 else 0.0
                 var cy = nums[2] if nums.size() > 2 else 0.0
                 if cx != 0 or cy != 0:
-                    result = result.translated(Vector2(cx, cy))
-                    result = result.rotated(deg_to_rad(deg))
                     result = result.translated(Vector2(-cx, -cy))
+                    result = result.rotated(deg_to_rad(deg))
+                    result = result.translated(Vector2(cx, cy))
                 else:
                     result = result.rotated(deg_to_rad(deg))
             "scale":
@@ -44,22 +44,23 @@ static func parse_transform(p_str: String) -> Transform2D:
     return result
 
 ## Serialize Transform2D to SVG transform string
+## Emits scale, rotate, translate order so that SVG-semantics parse
+## (pre-multiply in attribute order) reconstructs T(origin)*R(rotation)*S(scale).
 static func serialize_transform(p_transform: Transform2D) -> String:
     var parts: Array[String] = []
-    # Decompose: translate + rotate + scale
     var origin = p_transform.origin
     var rotation = p_transform.get_rotation()
     var scale = p_transform.get_scale()
 
-    if origin != Vector2.ZERO:
-        parts.append("translate(%s, %s)" % [origin.x, origin.y])
-    if abs(rotation) > 0.0001:
-        parts.append("rotate(%s)" % rad_to_deg(rotation))
-    if scale != Vector2.ONE:
+    if not scale.is_equal_approx(Vector2.ONE):
         if is_equal_approx(scale.x, scale.y):
             parts.append("scale(%s)" % scale.x)
         else:
             parts.append("scale(%s, %s)" % [scale.x, scale.y])
+    if absf(rotation) > 0.0001:
+        parts.append("rotate(%s)" % rad_to_deg(rotation))
+    if not origin.is_equal_approx(Vector2.ZERO):
+        parts.append("translate(%s, %s)" % [origin.x, origin.y])
 
     return " ".join(parts)
 
@@ -99,4 +100,6 @@ static func local_to_global(p_transforms: Transform2D, p_point: Vector2) -> Vect
 
 ## Global to local point transformation
 static func global_to_local(p_transforms: Transform2D, p_point: Vector2) -> Vector2:
+    if absf(p_transforms.determinant()) < 0.000001:
+        return p_point
     return p_transforms.affine_inverse() * p_point
