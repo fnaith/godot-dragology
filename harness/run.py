@@ -106,6 +106,13 @@ def main():
         print(f"FAIL: test_user_ops exited with code {code}")
         sys.exit(code)
 
+    # 4h. Run path-semantics tests (adapted from svgx/path.test.tsx)
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_path_semantics.tscn", "--quit"],
+                     "test_path_semantics")
+    if code != 0:
+        print(f"FAIL: test_path_semantics exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -223,7 +230,15 @@ def main():
         print("FAIL: user-ops test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + P5 examples)")
+    ps_log = (OUT / "test_path_semantics.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Path Semantics Tests Passed", ps_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} path-semantics tests passed")
+    else:
+        print("FAIL: path-semantics test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples)")
 
 if __name__ == "__main__":
     main()

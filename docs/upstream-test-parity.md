@@ -44,7 +44,7 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `svgx/index.test.tsx` | 84 | Not portable | — | SVG/React `findElement`/children key semantics. DragElement tree has different traversal/path model. |
 | `svgx/layers.test.tsx` | 1122 | Adapted/Partial | `tests/test_bounds_layers.gd` (layers section) | Ported feasible semantics: ID extraction, transform/opacity accumulation, nested IDs/descendents, absolute z-index, compareStackingPaths, duplicate-id/invalid-z warnings. Not ported: JSX snapshots, Fragment/data-path, drawLayered/layeredExtract/merge/transform React API shape. |
 | `svgx/lerp.test.tsx` | 703 | Adapted/Partial | `tests/test_interpolation.gd` (22/22) | Core numeric/transform/color/children interpolation covered. SVG-node-specific prop shapes, mismatch-throw semantics, and full SVGX API not 1:1. |
-| `svgx/path.test.tsx` | 544 | Feasible / Adapted? | Partial coverage via element IDs/paths in renderer | `assignPaths`/`dragologyKey`/data-path are SVGX tree concerns. Evaluate against DragElement id/path conventions and SyncLayer lookup needs before porting. |
+| `svgx/path.test.tsx` | 544 | Adapted/Partial | `tests/test_path_semantics.gd` (11/11) | Adapted feasible semantics: ID-based lookup, nested ID lookup, accumulated transform via SpeculativeRenderer, duplicate-id safe behavior. Not portable: numerical data-path assignment (`/0/1/`), `dragologyKey`, component elements, foreignObject, SVGX `assignPaths/findByPath/getPath` API. |
 | `svgx/transform.test.ts` | 243 | Ported | `tests/test_transform.gd` (24/24) | SVG-semantics parse/serialize/compose adapted to Transform2D/TransformUtils. |
 | `userOps.test.tsx` | 106 | Ported | `tests/test_user_ops.gd` (6/6) | Adapted: DragSpecBuilder.custom() + DragSpec.with_modifier() + FrameworkComposedOp active_path composition (upstream opBehavior semantics). GDScript inner classes instead of TS class+operator()/modifier() wrappers. |
 | `ValueView.test.tsx` | 62 | Not portable | — | React inspection UI component. |
@@ -64,11 +64,12 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `tests/test_bounds_layers.gd` | 58 | Bounds/layers feasible subset |
 | `tests/test_delaunay.gd` | 11 | Delaunay coincident/find_triangle parity |
 | `tests/test_user_ops.gd` | 6 | User-defined operator/modifier extension |
+| `tests/test_path_semantics.gd` | 11 | ID/path/accumulated-transform semantics (svgx/path subset) |
 | `tests/test_examples.gd` | 6 | 6 acceptance examples load |
 
 ## Recommended next parity targets
 
-1. **`svgx/path.test.tsx` / `svgx/index.test.tsx`** - evaluate only ID/path semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
+1. **`svgx/index.test.tsx`** - evaluate only ID/path/transform-find semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
 2. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
 
 ## Known unsupported/intentional gaps
