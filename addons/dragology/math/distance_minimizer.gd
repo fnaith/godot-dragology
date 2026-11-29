@@ -60,7 +60,7 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
     var opt = COBYLAOptimizer.new()
     opt.rho_begin = rhobeg
     opt.rho_end = rhoend
-    opt.max_iterations = 200
+    opt.max_iterations = 120
     
     var scaled_constraints: Array = []
     if constraints != null:

@@ -24,7 +24,8 @@ static func _extract_id_nodes(
     p_ancestor_id: String,
     p_accumulated_transform: Transform2D,
     p_accumulated_opacity: float,
-    p_stacking_path: Array
+    p_stacking_path: Array,
+    p_sibling_index: int = 0
 ) -> DragElement:
     var current_id = p_element.id
     var new_ancestor_id = current_id if current_id != "" else p_ancestor_id
@@ -42,14 +43,15 @@ static func _extract_id_nodes(
             # Absolute path
             new_stacking_path = [int(z_index.substr(1))]
         else:
-            new_stacking_path = p_stacking_path + [int(z_index) if z_index is int else 0]
+            new_stacking_path = p_stacking_path + [int(z_index) if z_index is int else 0, p_sibling_index]
 
     # Process children
     var new_children: Array[DragElement] = []
-    for child in p_element.children:
+    for i in range(p_element.children.size()):
+        var child = p_element.children[i]
         var result = _extract_id_nodes(
             child, p_by_id, p_descendents, new_ancestor_id,
-            new_accumulated, new_opacity, new_stacking_path as Array[int]
+            new_accumulated, new_opacity, new_stacking_path as Array[int], i
         )
         if result:
             new_children.append(result)

@@ -100,12 +100,44 @@ static func _lerp_value(p_key: String, p_val_a, p_val_b, p_t: float):
 
 static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float, p_unblended_from: String) -> Array:
     var result: Array = []
-    # Simple pairing by index (upstream uses id/slot pairing)
+    # Pair by id when available, fallback to index
+    var b_by_id: Dictionary = {}
+    var b_used: Dictionary = {}
+    var has_ids = false
+    for b in p_children_b:
+        if b.id != "":
+            b_by_id[b.id] = b
+            has_ids = true
+
+    if has_ids:
+        # Pair A children by id
+        for a in p_children_a:
+            var b = b_by_id.get(a.id, null) if a.id != "" else null
+            if b != null:
+                b_used[b.id] = true
+                result.append(lerp_element(a, b, p_t, p_unblended_from))
+            else:
+                var faded = fade_element(a, 1.0 - p_t)
+                if faded:
+                    result.append(faded)
+        # Append B children not in A
+        for b in p_children_b:
+            if b.id != "" and not b_used.has(b.id):
+                var faded = fade_element(b, p_t)
+                if faded:
+                    result.append(faded)
+            elif b.id == "":
+                # No id - try to pair by index position is ambiguous; append as fade-in
+                var faded = fade_element(b, p_t)
+                if faded:
+                    result.append(faded)
+        return result
+
+    # Fallback: index pairing
     var max_len = max(p_children_a.size(), p_children_b.size())
     for i in range(max_len):
         var child_a = p_children_a[i] if i < p_children_a.size() else null
         var child_b = p_children_b[i] if i < p_children_b.size() else null
-
         if child_a and child_b:
             result.append(lerp_element(child_a, child_b, p_t, p_unblended_from))
         elif child_a:
@@ -116,7 +148,6 @@ static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float,
             var faded = fade_element(child_b, p_t)
             if faded:
                 result.append(faded)
-
     return result
 
 static func _lerp_component_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unblended_from: String) -> DragElement:
