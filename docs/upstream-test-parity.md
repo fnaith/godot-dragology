@@ -33,7 +33,7 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `demos/twisted-trees/trees.test.ts` | 310 | Out of scope | — | Demo-internal morph/tree logic. |
 | `fuzz/demos.fuzz.test.tsx` | 139 | Not portable | — | Randomized browser/SVG fuzz harness; not applicable to current headless Godot harness. |
 | `grabPos.test.tsx` | 69 | Adapted/Partial | `tests/test_p2.gd` grabPos rendered-preview cases | Ported feasible subset: fixed/between/closest/withSnapRadius/between(sharpness)/between(natural-neighbor), changeResult preview-replace grabPos behavior. SVG/React rendering assertions adapted to DragElement protocol. |
-| `math/delaunay.test.ts` | 87 | Feasible | `addons/dragology/utils/delaunay.gd` exists; no dedicated parity test yet | Adapt to `DragDelaunay` API: coincident-point handling, findTriangle/collinear cases. Define Godot-expected error/return semantics before porting. |
+| `math/delaunay.test.ts` | 87 | Ported | `tests/test_delaunay.gd` (11/11) | Adapted: coincident detection via `find_coincident_points`/`coincident_pair` (GDScript has no throw), `find_triangle()` for collinear/containment. |
 | `math/natural-neighbor.test.ts` | 276 | Ported | `tests/test_natural_neighbor.gd` (10/10) | Sibson/Tinfour behavior adapted to Godot arrays/vectors; includes projectOutside case. |
 | `math/optimization.test.ts` | 334 | Ported | `tests/test_optimization.gd` (13/13) | DistanceMinimizer/warm-start/constraints covered. Full COBYLA linear-approx parity still separate (T4.5). |
 | `op/loadOrder.test.ts` | 10 | Not portable | — | JS module load-order concern; GDScript class loading differs. |
@@ -62,15 +62,15 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `tests/test_p2.gd` | 47 | grabPos/lockPast/overlay/sharpness/natural-neighbor/changeResult |
 | `tests/test_natural_neighbor.gd` | 10 | Sibson weights |
 | `tests/test_bounds_layers.gd` | 58 | Bounds/layers feasible subset |
+| `tests/test_delaunay.gd` | 11 | Delaunay coincident/find_triangle parity |
 | `tests/test_examples.gd` | 6 | 6 acceptance examples load |
 
 ## Recommended next parity targets
 
-1. **`math/delaunay.test.ts`** - feasible, small, strengthens NN/between foundation. Define API parity (error vs null/empty) first.
-2. **`userOps.test.tsx`** - feasible, validates extensibility protocol (custom operator/modifier).
-3. **`withOverlay.test.tsx`** - feasible, tiny; confirm dedicated parity case.
-4. **`svgx/path.test.tsx` / `svgx/index.test.tsx`** - evaluate only the ID/path semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
-5. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
+1. **`userOps.test.tsx`** - feasible, validates extensibility protocol (custom operator/modifier).
+2. **`withOverlay.test.tsx`** - feasible, tiny; confirm dedicated parity case.
+3. **`svgx/path.test.tsx` / `svgx/index.test.tsx`** - evaluate only ID/path semantics that matter to DragElement/SyncLayer; ignore React tree specifics.
+4. **Do not port** demo/fuzz/React UI/harness tests as core parity; track demo-internal tests only alongside demo ports.
 
 ## Known unsupported/intentional gaps
 

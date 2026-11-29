@@ -6,11 +6,25 @@ var _triangles: PackedInt32Array  # triplets of point indices
 var _halfedges: PackedInt32Array  # delaunator-style halfedge opposites
 var _hull: PackedInt32Array  # point indices in hull order
 
+var coincident_pair: Variant = null  # {indexA, indexB} or null
+
 func _init(p_points: Array) -> void:
 	points = PackedVector2Array()
 	for p in p_points:
 		points.append(Vector2(p))
+	coincident_pair = find_coincident_points(p_points)
 	_build()
+
+static func find_coincident_points(p_points: Array) -> Variant:
+	# Returns {"indexA": int, "indexB": int} for first coincident pair found, or null.
+	# Matches upstream CoincidentPointsError semantics (exact coordinate equality).
+	for i in range(p_points.size()):
+		var pi = Vector2(p_points[i])
+		for j in range(i + 1, p_points.size()):
+			var pj = Vector2(p_points[j])
+			if pi.x == pj.x and pi.y == pj.y:
+				return {"indexA": i, "indexB": j}
+	return null
 
 func _build() -> void:
 	_triangles = PackedInt32Array()
@@ -131,6 +145,19 @@ func _map_hull(hull_pts: PackedVector2Array) -> PackedInt32Array:
 
 func num_points() -> int:
 	return points.size()
+
+func find_triangle(pt: Vector2) -> int:
+	# Returns triangle index (0-based among triangles) containing pt, or -1.
+	if _triangles.size() < 3:
+		return -1
+	for t in range(0, _triangles.size(), 3):
+		var i0 = _triangles[t]
+		var i1 = _triangles[t + 1]
+		var i2 = _triangles[t + 2]
+		var bc = _barycentric(pt, points[i0], points[i1], points[i2])
+		if bc != null and bc.l0 >= -1e-9 and bc.l1 >= -1e-9 and bc.l2 >= -1e-9:
+			return int(t / 3)
+	return -1
 
 func project_onto_convex_hull(pt: Vector2) -> Dictionary:
 	var n = points.size()

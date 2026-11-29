@@ -92,6 +92,13 @@ def main():
         print(f"FAIL: test_bounds_layers exited with code {code}")
         sys.exit(code)
 
+    # 4f. Run delaunay tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_delaunay.tscn", "--quit"],
+                     "test_delaunay")
+    if code != 0:
+        print(f"FAIL: test_delaunay exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -193,7 +200,15 @@ def main():
         print("FAIL: bounds/layers test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + P5 examples)")
+    de_log = (OUT / "test_delaunay.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Delaunay Tests Passed", de_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} delaunay tests passed")
+    else:
+        print("FAIL: delaunay test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + P5 examples)")
 
 if __name__ == "__main__":
     main()
