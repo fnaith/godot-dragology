@@ -18,4 +18,5 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.drop_state = inner_result.drop_state
     result.gap = inner_result.gap
     result.active_path = inner_result.active_path
+    result.grab_pos = inner_result.grab_pos
     return result

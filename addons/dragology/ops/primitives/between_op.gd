@@ -72,6 +72,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.drop_state = drop_state
     result.gap = _min_gap(results)
     result.active_path = "between"
+    result.grab_pos = _compute_grab_pos(result.preview)
     return result
 
 func _compute_weights(p_pointer: Vector2, p_targets: Array[Vector2]) -> Dictionary:

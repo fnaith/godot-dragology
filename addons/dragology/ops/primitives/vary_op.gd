@@ -51,7 +51,7 @@ func frame(p_frame: DragFrame) -> DragResult:
         var trial_state = _state.duplicate(true)
         for i in range(_params.size()):
             COBYLAOptimizer.set_param(trial_state, _params[i], params[i])
-        var preview = ctx.draggable.call(trial_state)
+        var preview = ctx.draggable.call(trial_state, ctx.dragged_id)
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
             return elem.global_transform.origin
@@ -68,14 +68,14 @@ func frame(p_frame: DragFrame) -> DragResult:
     for i in range(_params.size()):
         COBYLAOptimizer.set_param(optimized_state, _params[i], result_params[i])
     
-    var preview = ctx.draggable.call(optimized_state)
+    var preview = ctx.draggable.call(optimized_state, ctx.dragged_id)
     var drag_result = DragResult.new()
     drag_result.preview = preview
     drag_result.drop_state = optimized_state
-    # Compute gap
     var elem = _find_element_by_id(preview, ctx.dragged_id)
     if elem:
         drag_result.gap = p_frame.pointer.distance_to(elem.global_transform.origin)
+        drag_result.grab_pos = elem.global_transform.origin
     else:
         drag_result.gap = INF
     drag_result.active_path = "vary"

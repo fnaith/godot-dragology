@@ -17,6 +17,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.drop_state = inner_result.drop_state
     result.gap = inner_result.gap
     result.active_path = inner_result.active_path
+    result.grab_pos = inner_result.grab_pos
     if result.preview:
         result.preview.props["_drop_transition"] = _mode
     return result

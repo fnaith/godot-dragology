@@ -1,9 +1,12 @@
 class_name DragSpecToBehavior
 extends RefCounted
 
-static func compile(p_spec: DragSpec, p_ctx: DragInitContext) -> Operator:
+static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
     if p_spec == null:
         return null
+    # Allow raw state dicts as shorthand for fixed()
+    if p_spec is Dictionary:
+        return FixedOp.new(p_ctx, p_spec)
 
     var result: Operator = null
 

@@ -10,7 +10,7 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
     var m = p_constraints.size()
     
     # Constraint penalty coefficient
-    var penalty_coeff = 1e3
+    var penalty_coeff = 1e5
     
     # Combined objective: f(x) + penalty * sum(violations)
     var combined_obj = func(x: PackedFloat64Array) -> float:

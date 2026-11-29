@@ -20,6 +20,7 @@ func frame(p_frame: DragFrame) -> DragResult:
         var new_result = inner.frame(p_frame)
         if new_result:
             new_result.active_path = inner_result.active_path + "/chained"
+            new_result.grab_pos = inner_result.grab_pos
             return new_result
 
     var result = DragResult.new()
@@ -27,4 +28,5 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.drop_state = inner_result.drop_state
     result.gap = inner_result.gap
     result.active_path = inner_result.active_path
+    result.grab_pos = inner_result.grab_pos
     return result

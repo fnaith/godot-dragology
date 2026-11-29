@@ -64,6 +64,20 @@ def main():
         print(f"FAIL: test_interpolation exited with code {code}")
         sys.exit(code)
 
+    # 4b. Run paths tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_paths.tscn", "--quit"],
+                     "test_paths")
+    if code != 0:
+        print(f"FAIL: test_paths exited with code {code}")
+        sys.exit(code)
+
+    # 4c. Run P2 tests (grabPos, lockPast)
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_p2.tscn", "--quit"],
+                     "test_p2")
+    if code != 0:
+        print(f"FAIL: test_p2 exited with code {code}")
+        sys.exit(code)
+
     # 5. Run examples loading tests (P5)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_examples.tscn", "--quit"],
                      "test_examples")
@@ -123,7 +137,21 @@ def main():
         print("FAIL: interpolation test output missing success marker")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + P5 examples)")
+    pa_log = (OUT / "test_paths.out.log").read_text(encoding="utf-8", errors="replace")
+    if "25/25 Paths Tests Passed" in pa_log:
+        print("PASS: All 25 paths tests passed")
+    else:
+        print("FAIL: paths test output missing success marker")
+        sys.exit(1)
+
+    p2_log = (OUT / "test_p2.out.log").read_text(encoding="utf-8", errors="replace")
+    if "P2 Tests Passed" in p2_log:
+        print("PASS: All P2 tests passed")
+    else:
+        print("FAIL: p2 test output missing success marker")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + P5 examples)")
 
 if __name__ == "__main__":
     main()

@@ -6,6 +6,8 @@ var _opts: Dictionary
 var _children: Array[Operator] = []
 var _stickiness: float = 0.0
 var _current_branch: int = -1
+var _lock_past: float = -1.0
+var _locked: bool = false
 
 func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -15,6 +17,7 @@ func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> v
         _children.append(DragSpecToBehavior.compile(spec, p_ctx))
     name = "closest"
     _stickiness = p_opts.get("stickiness", 0.0)
+    _lock_past = p_opts.get("lockPast", -1.0)
 
 func frame(p_frame: DragFrame) -> DragResult:
     var results: Array[DragResult] = []
@@ -24,19 +27,41 @@ func frame(p_frame: DragFrame) -> DragResult:
         else:
             results.append(null)
 
-    # Find closest (smallest gap), with stickiness preference
-    var best_idx = _find_closest(results)
+    # lockPast: if locked, check if returned home
+    if _lock_past > 0 and _locked and _current_branch >= 0 and _current_branch < results.size():
+        var cur = results[_current_branch]
+        if cur:
+            var grab = cur.grab_pos if cur.grab_pos != Vector2(INF, INF) else _compute_grab_pos(cur.preview)
+            if grab.distance_to(ctx.anchor_pos) < _lock_past:
+                _locked = false
+
+    var best_idx: int
+    if _locked and _current_branch >= 0 and _current_branch < results.size() and results[_current_branch] != null:
+        best_idx = _current_branch
+    else:
+        best_idx = _find_closest(results)
+
     if best_idx < 0 or best_idx >= results.size() or results[best_idx] == null:
         var fallback = DragResult.new()
-        fallback.preview = ctx.draggable.call(ctx.start_state)
+        fallback.preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
         fallback.drop_state = ctx.start_state
         fallback.gap = INF
         fallback.active_path = "closest:none"
+        fallback.grab_pos = _compute_grab_pos(fallback.preview)
         return fallback
 
     var best = results[best_idx]
     best.active_path = "closest:" + str(best_idx)
     _current_branch = best_idx
+    if best.grab_pos == Vector2(INF, INF):
+        best.grab_pos = _compute_grab_pos(best.preview)
+
+    # lockPast: lock if moved past threshold
+    if _lock_past > 0 and not _locked:
+        var grab = best.grab_pos
+        if grab != Vector2(INF, INF) and grab.distance_to(ctx.anchor_pos) > _lock_past:
+            _locked = true
+
     return best
 
 func _find_closest(p_results: Array[DragResult]) -> int:

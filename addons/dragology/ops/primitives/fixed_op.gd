@@ -9,9 +9,13 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary) -> void:
     name = "fixed"
 
 func frame(p_frame: DragFrame) -> DragResult:
-    # Render at fixed state (need render func from ctx - placeholder)
+    var preview = ctx.draggable.call(_state, ctx.dragged_id) if ctx and ctx.draggable.is_valid() else null
+    if preview:
+        preview.update_global_transforms()
     var result = DragResult.new()
+    result.preview = preview
     result.drop_state = _state.duplicate(true)
     result.gap = 0.0
     result.active_path = "fixed"
+    result.grab_pos = _compute_grab_pos(preview)
     return result

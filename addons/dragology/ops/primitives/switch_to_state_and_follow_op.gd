@@ -29,10 +29,11 @@ func frame(p_frame: DragFrame) -> DragResult:
             return op.frame(p_frame)
 
     var result = DragResult.new()
-    result.preview = ctx.draggable.call(ctx.start_state)
+    result.preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
     result.drop_state = ctx.start_state.duplicate(true)
     result.gap = INF
     result.active_path = "switchToStateAndFollow"
+    result.grab_pos = _compute_grab_pos(result.preview)
     return result
 
 func tree_view(p_props: Dictionary = {}) -> Dictionary:
