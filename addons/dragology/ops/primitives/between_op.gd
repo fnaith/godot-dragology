@@ -1,0 +1,146 @@
+class_name BetweenOp
+extends Primitive
+
+var _specs: Array
+var _opts: Dictionary
+var _children: Array[Operator] = []
+
+func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> void:
+    super._init(p_ctx)
+    _specs = p_specs.duplicate()
+    _opts = p_opts.duplicate(true)
+    for spec in _specs:
+        _children.append(DragSpecToBehavior.compile(spec, p_ctx))
+    name = "between"
+
+func frame(p_frame: DragFrame) -> DragResult:
+    var results: Array[DragResult] = []
+    for child in _children:
+        if child:
+            results.append(child.frame(p_frame))
+        else:
+            results.append(null)
+
+    # Collect layered items from each result
+    var layered_items: Array = []
+    var target_positions: Array[Vector2] = []
+    for r in results:
+        if r == null or r.preview == null:
+            layered_items.append(null)
+            target_positions.append(Vector2.ZERO)
+            continue
+        layered_items.append(SpeculativeRenderer.layer_elements(r.preview))
+        var elem = _find_element_by_id(r.preview, ctx.dragged_id)
+        if elem:
+            target_positions.append(elem.global_transform.origin)
+        else:
+            target_positions.append(Vector2.ZERO)
+
+    # Compute Delaunay weights (simplified: barycentric for 2-3 targets)
+    var weights = _compute_weights(p_frame.pointer, target_positions)
+
+    # Weighted interpolation of preview views
+    var valid_items: Array = []
+    var valid_weights: Dictionary = {}
+    var idx_map: Array[int] = []
+    for i in range(layered_items.size()):
+        if layered_items[i] != null:
+            valid_items.append(layered_items[i])
+            idx_map.append(i)
+
+    for i in range(valid_items.size()):
+        var orig_idx = idx_map[i]
+        valid_weights[i] = weights.get(orig_idx, 0.0)
+
+    var interpolated = null
+    if valid_items.size() > 0:
+        interpolated = InterpolationEngine.lerp_layered_weighted(valid_items, valid_weights)
+
+    # Build preview from interpolated layers (unlayer)
+    var preview = null
+    if interpolated:
+        preview = _unlayer(interpolated)
+
+    # Find nearest result for drop_state
+    var nearest_idx = _nearest_index(weights)
+    var drop_state = ctx.start_state
+    if nearest_idx >= 0 and nearest_idx < results.size() and results[nearest_idx]:
+        drop_state = results[nearest_idx].drop_state
+
+    var result = DragResult.new()
+    result.preview = preview
+    result.drop_state = drop_state
+    result.gap = _min_gap(results)
+    result.active_path = "between"
+    return result
+
+func _compute_weights(p_pointer: Vector2, p_targets: Array[Vector2]) -> Dictionary:
+    # Simplified: inverse distance weighting
+    var weights: Dictionary = {}
+    var total = 0.0
+    for i in range(p_targets.size()):
+        var dist = p_pointer.distance_to(p_targets[i])
+        var w = 1.0 / max(dist, 1.0)
+        weights[i] = w
+        total += w
+    # Normalize
+    if total > 0:
+        for i in weights:
+            weights[i] /= total
+    return weights
+
+func _nearest_index(p_weights: Dictionary) -> int:
+    var best_idx = -1
+    var best_w = -1.0
+    for idx in p_weights:
+        if p_weights[idx] > best_w:
+            best_w = p_weights[idx]
+            best_idx = idx
+    return best_idx
+
+func _min_gap(p_results: Array) -> float:
+    var min_g = INF
+    for r in p_results:
+        if r and r.gap < min_g:
+            min_g = r.gap
+    return min_g
+
+func _find_element_by_id(p_element: DragElement, p_id: String) -> DragElement:
+    if p_element == null:
+        return null
+    if p_element.id == p_id:
+        return p_element
+    for child in p_element.children:
+        var found = _find_element_by_id(child, p_id)
+        if found:
+            return found
+    return null
+
+func _unlayer(p_layered: Dictionary) -> DragElement:
+    # Reconstruct element tree from layered dict
+    # Simplified: take first layer as root
+    var by_id = p_layered.by_id if p_layered.has("by_id") else p_layered
+    if by_id.is_empty():
+        return null
+    # Find root (key "")
+    if by_id.has(""):
+        return by_id[""].element
+    # Otherwise take first
+    return by_id.values()[0].element
+
+func tree_view(p_props: Dictionary = {}) -> Dictionary:
+    var children_views: Array = []
+    for child in _children:
+        if child:
+            children_views.append(child.tree_view(p_props))
+    var result = super.tree_view(p_props)
+    result["label"] = "between"
+    result["children"] = children_views
+    return result
+
+func overlay_vis(p_props: Dictionary = {}) -> Array:
+    var marks: Array = []
+    for child in _children:
+        if child:
+            marks.append_array(child.overlay_vis(p_props))
+    return marks
