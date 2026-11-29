@@ -2,5 +2,10 @@
 .godot/
 /android/
 
+# Harness output (generated)
+harness/out/*.log
+harness/out/*.json
+harness/out/state/
+
 # Godot MCP - Beckett by beckettlabs
 /addons/beckett/
