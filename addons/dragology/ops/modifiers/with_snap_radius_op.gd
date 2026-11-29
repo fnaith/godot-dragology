@@ -12,16 +12,23 @@ func frame(p_frame: DragFrame) -> DragResult:
     var inner_result = inner.frame(p_frame) if inner else null
     if inner_result == null:
         return null
-    if inner_result.gap > _radius:
-        return inner_result
-    # Within radius: snap preview toward drop state
-    var t = 1.0 - (inner_result.gap / _radius)
+    var grab_pos = inner_result.grab_pos if inner_result.grab_pos != Vector2(INF, INF) else _compute_grab_pos(inner_result.preview)
     var drop_preview = ctx.draggable.call(inner_result.drop_state, ctx.dragged_id)
-    var blended = InterpolationEngine.lerp_element(inner_result.preview, drop_preview, t, "a")
-    var result = DragResult.new()
-    result.preview = blended
-    result.drop_state = inner_result.drop_state
-    result.gap = inner_result.gap
-    result.active_path = inner_result.active_path
-    result.grab_pos = inner_result.grab_pos
-    return result
+    var drop_grab_pos = _compute_grab_pos(drop_preview)
+    var snapped = false
+    if grab_pos != Vector2(INF, INF) and drop_grab_pos != Vector2(INF, INF):
+        snapped = grab_pos.distance_squared_to(drop_grab_pos) <= _radius * _radius
+    else:
+        snapped = inner_result.gap <= _radius
+
+    if snapped:
+        var result = DragResult.new()
+        result.preview = drop_preview
+        result.drop_state = inner_result.drop_state
+        result.gap = inner_result.gap
+        result.active_path = inner_result.active_path
+        result.grab_pos = drop_grab_pos
+        return result
+
+    inner_result.grab_pos = grab_pos
+    return inner_result

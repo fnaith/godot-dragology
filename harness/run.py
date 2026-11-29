@@ -1,6 +1,6 @@
 # harness/run.py — P0+P1 addon skeleton test runner
 # exit: 0 pass / 1 engine error or failed assertion / 2 setup problem
-import os, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 
 GODOT = os.environ.get("GODOT_PATH", r"C:\Program Files\Godot\Godot.exe")
@@ -103,21 +103,28 @@ def main():
 
     # 6. Check for error markers in output
     out_log = (OUT / "test_scene.out.log").read_text(encoding="utf-8", errors="replace")
-    if "All 13 Tests Passed" in out_log:
-        print("PASS: All 13 P0+P1 tests passed")
+    m = re.search(r"(\d+)/(\d+) (?:P0\+P1 )?Tests Passed|All (\d+) Tests Passed", out_log)
+    if m:
+        a = m.group(1) or m.group(3)
+        b = m.group(2) or m.group(3)
+        if a == b:
+            print(f"PASS: All {a} P0+P1 tests passed")
+        else:
+            print(f"FAIL: P0+P1 tests {a}/{b}")
+            sys.exit(1)
     else:
         print("FAIL: test output missing success marker")
         sys.exit(1)
 
     opt_log = (OUT / "test_optimization.out.log").read_text(encoding="utf-8", errors="replace")
-    if "13/13 Optimization Tests Passed" in opt_log:
-        print("PASS: All 13 optimization tests passed")
+    m = re.search(r"(\d+)/(\d+) Optimization Tests Passed", opt_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} optimization tests passed")
     else:
         print("FAIL: optimization test output missing success marker")
         sys.exit(1)
 
     tf_log = (OUT / "test_transform.out.log").read_text(encoding="utf-8", errors="replace")
-    import re
     m = re.search(r"(\d+)/(\d+) Transform Tests Passed", tf_log)
     if m and m.group(1) == m.group(2):
         print(f"PASS: All {m.group(1)} transform tests passed")
@@ -141,17 +148,19 @@ def main():
         sys.exit(1)
 
     pa_log = (OUT / "test_paths.out.log").read_text(encoding="utf-8", errors="replace")
-    if "25/25 Paths Tests Passed" in pa_log:
-        print("PASS: All 25 paths tests passed")
+    m = re.search(r"(\d+)/(\d+) Paths Tests Passed", pa_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} paths tests passed")
     else:
         print("FAIL: paths test output missing success marker")
         sys.exit(1)
 
     p2_log = (OUT / "test_p2.out.log").read_text(encoding="utf-8", errors="replace")
-    if "P2 Tests Passed" in p2_log:
-        print("PASS: All P2 tests passed")
+    m = re.search(r"(\d+)/(\d+) P2 Tests Passed", p2_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} P2 tests passed")
     else:
-        print("FAIL: p2 test output missing success marker")
+        print("FAIL: p2 test output missing success marker or failures")
         sys.exit(1)
 
     print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + P5 examples)")

@@ -15,9 +15,10 @@ func make_draggable() -> Callable:
 	return func(state: Dictionary, _dragged_id: String) -> DragElement:
 		var group = GroupElement.new("root")
 		var circle = CircleElement.new("dot", {
-			"cx": state.get("x", 0), "cy": state.get("y", 0), "r": 5,
+			"cx": 0, "cy": 0, "r": 5,
 			"fill": Color.RED
 		})
+		circle.transform = Transform2D(0, Vector2(state.get("x", 0), state.get("y", 0)))
 		circle.drag_spec_callback = func() -> DragSpec:
 			return DragSpecBuilder.fixed(state)
 		group.add_child(circle)
@@ -143,11 +144,9 @@ func _ready() -> void:
 		if gr != null and gr.preview != null and gr.grab_pos != Vector2(INF, INF):
 			var dot = _find_dot(gr.preview)
 			if dot:
-				var bounds = dot._dragology_get_bounds()
-				if bounds.size != Vector2.ZERO:
-					var center = bounds.position + bounds.size / 2.0
-					var rendered = dot.global_transform * center
-					ok = gr.grab_pos.distance_to(rendered) < 0.5
+				dot.update_global_transforms()
+				var rendered = dot.global_transform * gctx.anchor_pos
+				ok = gr.grab_pos.distance_to(rendered) < 0.5
 		check(ok, "grabPos: " + case[0])
 
 	# --- withOverlay (ported, adapted) ---
@@ -172,6 +171,43 @@ func _ready() -> void:
 			overlay_ids.append(id)
 	check(overlay_ids.size() > 0, "withOverlay: overlay ids present")
 	check(ov_r.drop_state.get("x", -999) == 10.0, "withOverlay: drop state unaffected")
+
+	# --- grabPos matches rendered preview (upstream grabPos.test.tsx, feasible cases) ---
+	var g_start = {"x": 0.0, "y": 0.0}
+	var g_anchor = Vector2(2, 3)
+	var g_ctx = DragInitContext.new()
+	g_ctx.draggable = make_draggable()
+	g_ctx.dragged_id = "dot"
+	g_ctx.dragged_path = "dot"
+	g_ctx.start_state = g_start.duplicate(true)
+	g_ctx.pointer_start = Vector2.ZERO
+	g_ctx.anchor_pos = g_anchor
+
+	var g_triangle = [g_start, {"x": 100.0, "y": 0.0}, {"x": 0.0, "y": 100.0}]
+	var g_cases = [
+		["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
+		["between", DragSpecBuilder.between(g_triangle.duplicate(true))],
+		["closest", DragSpecBuilder.closest([DragSpecBuilder.fixed(g_start), DragSpecBuilder.fixed({"x": 100.0, "y": 0.0}), DragSpecBuilder.fixed({"x": 0.0, "y": 100.0})])],
+		["withSnapRadius (unsnapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(5.0)],
+		["withSnapRadius (snapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(50.0)],
+	]
+	for g_case in g_cases:
+		var g_name = g_case[0]
+		var g_spec = g_case[1]
+		var g_op = DragSpecToBehavior.compile(g_spec, g_ctx)
+		var g_frame = DragFrame.new(Vector2(30, 25))
+		var g_res = g_op.frame(g_frame)
+		check(g_res != null, "grabPos match %s: result" % g_name)
+		check(g_res.grab_pos != Vector2(INF, INF), "grabPos match %s: has grab_pos" % g_name)
+		var g_preview = g_res.preview
+		if g_preview:
+			g_preview.update_global_transforms()
+		var g_found = _find_dot(g_preview)
+		if g_found != null:
+			var g_rendered = g_found.global_transform * g_anchor
+			check(g_res.grab_pos.distance_to(g_rendered) < 0.01, "grabPos match %s: matches rendered preview" % g_name)
+		else:
+			check(false, "grabPos match %s: found dot" % g_name)
 
 	print("=== %d/%d P2 Tests Passed ===" % [passed, total])
 
