@@ -65,10 +65,11 @@ Chosen option: **"Single custom node element model with component protocol"**, b
 
 ## Implementation Plan
 
-### Affected paths (to be created in `godot-dragology/addons/dragology/`)
+### Affected paths
 
+**Addon code (published to Asset Library):**
 ```
-addons/dragology/
+godot-dragology/addons/dragology/
 ├── plugin.cfg
 ├── plugin.gd
 ├── elements/
@@ -91,17 +92,22 @@ addons/dragology/
 │   ├── speculative_renderer.gd  # Runs render function on multiple states, builds element trees
 │   ├── interpolation_engine.gd  # lerpViews equivalent: interpolates element trees by ID
 │   └── sync_layer.gd            # Pushes blended attributes to real SceneTree by ID
-├── examples/                    # Acceptance test scenes (6 from paper Appendix D)
-│   ├── switch/
-│   ├── three_way_switch/
-│   ├── reorderable_list/
-│   ├── slider/
-│   ├── rotary_dial/
-│   └── timeline/
-└── tests/
-    ├── headless_plugin_load.tscn
-    ├── acceptance_runner.gd
-    └── beckett_regression/
+└── examples/                    # Demo scenes for users (6 from paper Appendix D)
+    ├── switch/
+    ├── three_way_switch/
+    ├── reorderable_list/
+    ├── slider/
+    ├── rotary_dial/
+    └── timeline/
+```
+
+**Test suite (NOT published):**
+```
+godot-dragology/tests/
+├── unit/                        # Unit tests (element protocol, interpolation, COBYLA, etc.)
+├── integration/                 # Integration tests (headless runs 6 examples)
+├── beckett_regression/          # Beckett screenshot regression baselines & runner
+└── acceptance_runner.gd         # Orchestrates all acceptance tests
 ```
 
 ### Dependencies
