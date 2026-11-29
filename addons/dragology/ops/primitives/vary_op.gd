@@ -56,11 +56,7 @@ func frame(p_frame: DragFrame) -> DragResult:
             preview.update_global_transforms()
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
-            var bounds = elem._dragology_get_bounds()
-            if bounds.size != Vector2.ZERO:
-                var center = bounds.position + bounds.size / 2.0
-                return elem.global_transform * center
-            return elem.global_transform.origin
+            return elem.global_transform * ctx.anchor_pos
         return Vector2(INF, INF)
     
     var options: Dictionary = {}
@@ -80,9 +76,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     drag_result.drop_state = optimized_state
     var elem = _find_element_by_id(preview, ctx.dragged_id)
     if elem:
-        var bounds = elem._dragology_get_bounds()
-        var center = bounds.position + bounds.size / 2.0 if bounds.size != Vector2.ZERO else elem.global_transform.origin
-        var grab = elem.global_transform * center if bounds.size != Vector2.ZERO else elem.global_transform.origin
+        var grab = elem.global_transform * ctx.anchor_pos
         drag_result.gap = p_frame.pointer.distance_to(grab)
         drag_result.grab_pos = grab
     else:

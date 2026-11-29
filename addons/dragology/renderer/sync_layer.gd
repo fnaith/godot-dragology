@@ -191,10 +191,17 @@ func _remove_node(p_id: String) -> void:
 
 func _reorder_nodes(p_by_id: Dictionary) -> void:
     var sorted_ids = p_by_id.keys()
+    var order: Dictionary = {}
+    for i in range(sorted_ids.size()):
+        order[sorted_ids[i]] = i
     sorted_ids.sort_custom(func(a, b):
         var pa = p_by_id[a].get("stacking_path", [])
         var pb = p_by_id[b].get("stacking_path", [])
-        return _compare_stacking_paths(pa, pb)
+        if _compare_stacking_paths(pa, pb):
+            return true
+        if _compare_stacking_paths(pb, pa):
+            return false
+        return order.get(a, 0) < order.get(b, 0)
     )
     for i in range(sorted_ids.size()):
         var node = node_pool.get(sorted_ids[i], null)
@@ -209,6 +216,7 @@ func _compare_stacking_paths(p_a: Array, p_b: Array) -> bool:
     if p_a.size() == p_b.size():
         return false
     if p_a.size() > p_b.size():
-        return p_a[len] >= 0
-    else:
-        return p_b[len] < 0
+        # a is deeper; if extra z < 0, a is behind parent
+        return p_a[len] < 0
+    # b is deeper; if extra z >= 0, parent a comes before child b
+    return p_b[len] >= 0

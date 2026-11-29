@@ -32,12 +32,7 @@ func frame(p_frame: DragFrame) -> DragResult:
         layered_items.append(SpeculativeRenderer.layer_elements(r.preview))
         var elem = _find_element_by_id(r.preview, ctx.dragged_id)
         if elem:
-            var bounds = elem._dragology_get_bounds()
-            if bounds.size != Vector2.ZERO:
-                var center = bounds.position + bounds.size / 2.0
-                target_positions.append(elem.global_transform * center)
-            else:
-                target_positions.append(elem.global_transform.origin)
+            target_positions.append(elem.global_transform * ctx.anchor_pos)
         else:
             target_positions.append(Vector2.ZERO)
 
@@ -135,16 +130,72 @@ func _find_element_by_id(p_element: DragElement, p_id: String) -> DragElement:
     return null
 
 func _unlayer(p_layered: Dictionary) -> DragElement:
-    # Reconstruct element tree from layered dict
-    # Simplified: take first layer as root
     var by_id = p_layered.by_id if p_layered.has("by_id") else p_layered
+    var descendents = p_layered.descendents if p_layered.has("descendents") else {}
     if by_id.is_empty():
         return null
-    # Find root (key "")
     if by_id.has(""):
         return by_id[""].element
-    # Otherwise take first
-    return by_id.values()[0].element
+
+    # Find root: node not a descendent of any other node
+    var all_ids: Array = by_id.keys()
+    var is_descendent: Dictionary = {}
+    for anc in descendents:
+        for desc in descendents[anc]:
+            is_descendent[desc] = true
+    var root_id = ""
+    for id in all_ids:
+        if not is_descendent.has(id):
+            root_id = id
+            break
+    if root_id == "":
+        root_id = all_ids[0]
+
+    # Build direct children map
+    var direct_children: Dictionary = {} # parent_id -> [child_id]
+    for id in all_ids:
+        if id == root_id:
+            continue
+        # Find closest ancestor among all_ids
+        var best_anc = ""
+        for anc in all_ids:
+            if anc == id:
+                continue
+            if descendents.has(anc) and descendents[anc].has(id):
+                var is_closest = true
+                for mid in all_ids:
+                    if mid == anc or mid == id:
+                        continue
+                    if descendents.has(anc) and descendents[anc].has(mid) and descendents.has(mid) and descendents[mid].has(id):
+                        is_closest = false
+                        break
+                if is_closest:
+                    best_anc = anc
+                    break
+        if best_anc != "":
+            if not direct_children.has(best_anc):
+                direct_children[best_anc] = []
+            direct_children[best_anc].append(id)
+
+    return _rebuild_node(root_id, by_id, direct_children, Transform2D.IDENTITY, true)
+
+func _rebuild_node(p_id: String, p_by_id: Dictionary, p_direct_children: Dictionary, p_parent_baked: Transform2D, p_is_root: bool) -> DragElement:
+    var entry = p_by_id.get(p_id, null)
+    if entry == null:
+        return null
+    var el = entry.element._clone()
+    var baked = entry.element.transform
+    if p_is_root:
+        el.transform = baked
+    else:
+        el.transform = p_parent_baked.affine_inverse() * baked
+    # Append extracted children
+    var children_ids = p_direct_children.get(p_id, [])
+    for cid in children_ids:
+        var child = _rebuild_node(cid, p_by_id, p_direct_children, baked, false)
+        if child:
+            el.add_child(child)
+    return el
 
 func tree_view(p_props: Dictionary = {}) -> Dictionary:
     var children_views: Array = []

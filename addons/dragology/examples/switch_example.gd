@@ -22,9 +22,10 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	# Knob
 	var knob_x = 90.0 if p_state.status == "on" else 30.0
 	var knob = CircleElement.new("knob", {
-		"cx": knob_x, "cy": 30, "r": 26,
+		"cx": 0, "cy": 0, "r": 26,
 		"fill": Color.WHITE, "stroke": Color("#e5e7eb"), "stroke_width": 1.0,
 	})
+	knob.transform = Transform2D(0, Vector2(knob_x, 30))
 	knob.drag_spec_callback = func() -> DragSpec:
 		return DragSpecBuilder.between([
 			{"status": "off"},

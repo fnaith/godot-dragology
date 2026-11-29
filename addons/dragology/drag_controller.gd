@@ -109,12 +109,7 @@ func _on_pointer_down(p_pos: Vector2) -> void:
     ctx.dragged_path = dragged_id
     ctx.start_state = start_state.duplicate(true)
     ctx.pointer_start = pointer_start
-    var bounds = elem._dragology_get_bounds()
-    if bounds.size != Vector2.ZERO:
-        var center = bounds.position + bounds.size / 2.0
-        ctx.anchor_pos = elem.global_transform * center
-    else:
-        ctx.anchor_pos = elem.global_transform.origin
+    ctx.anchor_pos = elem.global_transform.affine_inverse() * p_pos
     current_operator = DragSpecToBehavior.compile(current_spec, ctx)
     if current_operator == null:
         dragged_id = ""

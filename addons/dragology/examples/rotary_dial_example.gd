@@ -15,30 +15,24 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	var group = GroupElement.new("dial_root")
 	group.transform = Transform2D(0, Vector2(576, 324))
 
-	# Dial
+	# Rotated dial group (matches upstream structure)
+	var rot_group = GroupElement.new("dial_rot")
+	rot_group.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
+
 	var dial = CircleElement.new("dial", {
 		"cx": 0, "cy": 0, "r": R,
 		"fill": Color("#f9fafb"), "stroke": Color("#d1d5db"), "stroke_width": 2.0,
 	})
-	group.add_child(dial)
+	dial.drag_spec_callback = func() -> DragSpec:
+		return DragSpecBuilder.vary(p_state, [["angle"]])
+	rot_group.add_child(dial)
 
-	# Needle (line from center)
 	var needle = LineElement.new("needle", {
 		"x1": 0, "y1": 0, "x2": R - 14, "y2": 0,
 		"stroke": Color("#374151"), "stroke_width": 3.0,
 	})
-	needle.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
-	group.add_child(needle)
-
-	# Handle at needle tip (draggable)
-	var handle = CircleElement.new("handle", {
-		"cx": R - 14, "cy": 0, "r": 8,
-		"fill": Color("#3b82f6"), "stroke": Color.WHITE, "stroke_width": 2.0,
-	})
-	handle.transform = Transform2D(deg_to_rad(p_state.angle - 90), Vector2.ZERO)
-	handle.drag_spec_callback = func() -> DragSpec:
-		return DragSpecBuilder.vary(p_state, [["angle"]])
-	group.add_child(handle)
+	rot_group.add_child(needle)
+	group.add_child(rot_group)
 
 	# Tick marks
 	for i in range(TICKS):

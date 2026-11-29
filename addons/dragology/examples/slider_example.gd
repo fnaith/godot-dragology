@@ -32,9 +32,10 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 
 	# Thumb
 	var thumb = CircleElement.new("thumb", {
-		"cx": p_state.value, "cy": 0, "r": R,
+		"cx": 0, "cy": 0, "r": R,
 		"fill": Color.WHITE, "stroke": Color("#d1d5db"), "stroke_width": 1.5,
 	})
+	thumb.transform = Transform2D(0, Vector2(p_state.value, 0))
 	thumb.drag_spec_callback = func() -> DragSpec:
 		return DragSpecBuilder.vary(p_state, [["value"]], {
 			"constraint": func(s: Dictionary):
