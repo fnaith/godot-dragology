@@ -101,24 +101,56 @@ func _update_node(p_id: String, p_layer: Dictionary) -> void:
     _apply_stacking_path(node, stacking_path)
 
 func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
-    # Apply transform
-    if p_node is Node2D:
-        p_node.transform = p_element.transform
-    elif p_node is Control:
-        p_node.position = p_element.transform.origin
-        p_node.rotation = p_element.transform.get_rotation()
-        p_node.scale = p_element.transform.get_scale()
+    # SpeculativeRenderer bakes accumulated transform into element.transform.
+    # Props like x/y/cx/cy are local offsets within that baked transform.
+    var t = p_element.transform
 
-    # Apply props based on type
-    if p_element is RectElement:
-        if p_node is ColorRect:
-            p_node.color = p_element.props.get("fill", Color.WHITE)
-            p_node.size = Vector2(p_element.props.get("width", 100), p_element.props.get("height", 100))
-            p_node.position = Vector2(p_element.props.get("x", 0), p_element.props.get("y", 0))
-    elif p_element is TextElement:
-        if p_node is Label:
-            p_node.text = p_element.props.get("text", "")
-    # ... other types
+    if p_element is RectElement and p_node is ColorRect:
+        p_node.position = t * Vector2(p_element.x, p_element.y)
+        p_node.rotation = t.get_rotation()
+        p_node.scale = t.get_scale()
+        p_node.size = Vector2(p_element.width, p_element.height)
+        p_node.color = p_element.fill
+    elif p_element is CircleElement and p_node is Polygon2D:
+        p_node.position = t * Vector2(p_element.cx, p_element.cy)
+        p_node.rotation = t.get_rotation()
+        p_node.scale = t.get_scale()
+        var points = PackedVector2Array()
+        var r = p_element.r
+        for i in range(32):
+            var angle = TAU * i / 32.0
+            points.append(Vector2(cos(angle) * r, sin(angle) * r))
+        p_node.polygon = points
+        p_node.color = p_element.fill
+    elif p_element is LineElement and p_node is Line2D:
+        p_node.transform = t
+        p_node.points = PackedVector2Array([Vector2(p_element.x1, p_element.y1), Vector2(p_element.x2, p_element.y2)])
+        p_node.default_color = p_element.stroke
+        p_node.width = p_element.stroke_width
+    elif p_element is PolygonElement and p_node is Polygon2D:
+        p_node.transform = t
+        p_node.polygon = p_element.points
+        p_node.color = p_element.fill
+    elif p_element is TextElement and p_node is Label:
+        p_node.position = t * Vector2(p_element.x, p_element.y)
+        p_node.rotation = t.get_rotation()
+        p_node.scale = t.get_scale()
+        p_node.text = p_element.text
+        p_node.add_theme_font_size_override("font_size", p_element.font_size)
+        var fc = p_element.fill
+        p_node.add_theme_color_override("font_color", fc)
+    elif p_element is ImageElement and p_node is Sprite2D:
+        p_node.position = t * Vector2(p_element.x, p_element.y)
+        p_node.rotation = t.get_rotation()
+        p_node.scale = t.get_scale()
+        if p_element.texture:
+            p_node.texture = p_element.texture
+    elif p_node is Node2D:
+        p_node.transform = t
+    elif p_node is Control:
+        p_node.position = t.origin
+        p_node.rotation = t.get_rotation()
+        p_node.scale = t.get_scale()
 
 func _update_custom_node(p_node: Node, p_element: CustomElementWrapper) -> void:
     var props = p_element._dragology_get_interpolatable_props()
