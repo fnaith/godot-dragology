@@ -4,6 +4,7 @@ extends RefCounted
 var rho_begin: float = 0.5
 var rho_end: float = 1e-6
 var max_iterations: int = 2000
+var good_enough: float = -1.0  # if >=0, stop when best objective <= this
 
 func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Array = [], p_bounds: Array = []) -> Dictionary:
     var n = p_x0.size()
@@ -63,7 +64,14 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
     var rho = rho_begin
     var converged = false
     
-    while rho > rho_end and iterations < max_iterations:
+    # Early exit if initial simplex is already good enough
+    var _init_best = 0
+    for i in range(1, f_values.size()):
+        if f_values[i] < f_values[_init_best]:
+            _init_best = i
+    var _skip = good_enough >= 0.0 and f_values[_init_best] <= good_enough
+    
+    while not _skip and rho > rho_end and iterations < max_iterations:
         iterations += 1
         
         # Find best, worst, second worst
@@ -149,6 +157,9 @@ func optimize(p_x0: PackedFloat64Array, p_objective: Callable, p_constraints: Ar
                 max_diff = maxf(max_diff, absf(simplex[i][j] - simplex[best_idx][j]))
         if max_diff < rho_end:
             converged = true
+            break
+        # Early exit: good enough for interactive drag
+        if good_enough >= 0.0 and f_values[best_idx] <= good_enough:
             break
     
     # Find best

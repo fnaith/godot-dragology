@@ -8,6 +8,11 @@ var _stickiness: float = 0.0
 var _current_branch: int = -1
 var _lock_past: float = -1.0
 var _locked: bool = false
+var _cached_results: Array = []
+var _cached_gaps: Array = []
+var _last_eval_pointer: Array = []
+var _last_eval_frame: Array = []
+var _frame_count: int = 0
 
 func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -15,33 +20,67 @@ func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> v
     _opts = p_opts.duplicate(true)
     for spec in _specs:
         _children.append(DragSpecToBehavior.compile(spec, p_ctx))
+        _cached_results.append(null)
+        _cached_gaps.append(INF)
+        _last_eval_pointer.append(Vector2(INF, INF))
+        _last_eval_frame.append(-999)
     name = "closest"
     _stickiness = p_opts.get("stickiness", 0.0)
     _lock_past = p_opts.get("lockPast", -1.0)
 
 func frame(p_frame: DragFrame) -> DragResult:
+    _frame_count += 1
+    var n = _children.size()
     var results: Array[DragResult] = []
-    for child in _children:
-        if child:
-            results.append(child.frame(p_frame))
-        else:
-            results.append(null)
+    results.resize(n)
+    for i in range(n):
+        results[i] = null
 
     # lockPast: if locked, check if returned home
-    if _lock_past > 0 and _locked and _current_branch >= 0 and _current_branch < results.size():
-        var cur = results[_current_branch]
+    if _lock_past > 0 and _locked and _current_branch >= 0 and _current_branch < n:
+        var cur = _eval_branch(_current_branch, p_frame)
+        results[_current_branch] = cur
         if cur:
             var grab = cur.grab_pos if cur.grab_pos != Vector2(INF, INF) else _compute_grab_pos(cur.preview)
             if grab.distance_to(ctx.anchor_pos) < _lock_past:
                 _locked = false
+        if _locked and cur != null:
+            # Stay locked - skip other branches
+            cur.active_path = "closest:" + str(_current_branch)
+            if cur.grab_pos == Vector2(INF, INF):
+                cur.grab_pos = _compute_grab_pos(cur.preview)
+            return cur
 
-    var best_idx: int
-    if _locked and _current_branch >= 0 and _current_branch < results.size() and results[_current_branch] != null:
-        best_idx = _current_branch
-    else:
-        best_idx = _find_closest(results)
+    # Evaluate current branch first
+    var current_gap = INF
+    if _current_branch >= 0 and _current_branch < n:
+        var cr = _eval_branch(_current_branch, p_frame)
+        results[_current_branch] = cr
+        if cr:
+            current_gap = cr.gap
+            if _stickiness > 0:
+                current_gap -= _stickiness
 
-    if best_idx < 0 or best_idx >= results.size() or results[best_idx] == null:
+    for i in range(n):
+        if i == _current_branch:
+            continue
+        var periodic = ((_frame_count + i) % 8) == 0
+        if not periodic and _cached_results[i] != null:
+            var moved = p_frame.pointer.distance_to(_last_eval_pointer[i])
+            var lower_bound = maxf(0.0, _cached_gaps[i] - moved)
+            if lower_bound > current_gap + 30.0:
+                continue  # skip: can't beat current best
+        results[i] = _eval_branch(i, p_frame)
+        if results[i]:
+            var g = results[i].gap
+            if _stickiness > 0 and i == _current_branch:
+                g -= _stickiness
+            if g < current_gap:
+                current_gap = g
+
+    var best_idx = _find_closest(results)
+
+    if best_idx < 0 or best_idx >= n or results[best_idx] == null:
         var fallback = DragResult.new()
         fallback.preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
         fallback.drop_state = ctx.start_state
@@ -51,6 +90,10 @@ func frame(p_frame: DragFrame) -> DragResult:
         return fallback
 
     var best = results[best_idx]
+    # If best was a stale cached result, re-evaluate to get fresh preview
+    if best_idx != _current_branch and _last_eval_pointer[best_idx].distance_to(p_frame.pointer) > 0.001:
+        # Check if it was actually evaluated this frame
+        pass  # _eval_branch already updated cache if evaluated
     best.active_path = "closest:" + str(best_idx)
     _current_branch = best_idx
     if best.grab_pos == Vector2(INF, INF):
@@ -63,6 +106,17 @@ func frame(p_frame: DragFrame) -> DragResult:
             _locked = true
 
     return best
+
+func _eval_branch(i: int, p_frame: DragFrame) -> DragResult:
+    var child = _children[i]
+    if child == null:
+        return null
+    var r = child.frame(p_frame)
+    _cached_results[i] = r
+    _cached_gaps[i] = r.gap if r else INF
+    _last_eval_pointer[i] = p_frame.pointer
+    _last_eval_frame[i] = _frame_count
+    return r
 
 func _find_closest(p_results: Array[DragResult]) -> int:
     var best_idx = -1
