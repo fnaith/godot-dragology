@@ -30,6 +30,11 @@ Upstream uses React + SVG DOM trees for this. Godot has a SceneTree with Nodes�
 * **Developers must be able to bring custom Godot Node/Scene elements**, and the addon **shall define a unified protocol for interpolation & measurement** (this is a deliberate deviation from upstream's opaque React components)
 * Upstream paper §9: platforms without element trees (WebGL, Canvas) are unsuitable; Godot's SceneTree satisfies the three requirements
 * Performance risk (§9 footnote 8): speculative rendering init cost scales quadratically with state count (512 states → >1500ms init); per-frame <15ms. Protocol's measurement/interpolation must stay cheap.
+* **State space reasoning is "brain-twisting" (§8.3)** — API must lower cognitive load for enumerating reachable states; `DragSpecBuilder` should provide helpers (reinsertAt, moveItem, etc.)
+* **Composition reduces friction (§8.2)** — operator chaining must be ergonomic (`spec.withFloating().whenFar(...)` one-liner); avoid over-nested builder patterns
+* **Automatic interpolation of non-dragged props is a feature (§8.4)** — `interpolation_engine` defaults to interpolating ALL interpolatable props (position, color, scale, path, etc.), not just dragged element
+* **Exploration cheapness (§8.5)** — small code changes → big behavior changes; API surface must be small, composable; `d.*` builder is primary entry point
+* **Spatial ambiguity throws error (§9)** — `DragResult` must detect coincident drop targets; protocol `get_bounds` must be precise
 * Phase 1 scope: **core operators + representative acceptance examples**; NOT all 157 demos, NOT Godot-specific extensions (physics/3D/multiplayer), NOT fuzz/bench/CI port
 * Only writing this ADR now; no code skeleton yet
 
@@ -121,6 +126,11 @@ addons/dragology/
   func _dragology_interpolate_props(start_props: Dictionary, end_props: Dictionary, t: float) -> void:
   ```
 * **Operator classes mirror upstream hierarchy**: `Operator` (base), `Modifier` (wraps inner), `Primitive` (leaf). Each has `frame(frame: DragFrame) → DragResult`, `name`, `tree_view()`, `overlay_vis()`.
+* **DragSpecBuilder ergonomics (§8.2, §8.3)** — provide state-space helpers: `reinsert_at(list, from_idx, to_idx)`, `move_item(list, from_idx, to_idx)`, `swap_items(list, i, j)`, `insert_item(list, idx, item)`, `remove_item(list, idx)`; enable one-liner compositions like `d.closest(states).withFloating().whenFar(free).withSnapRadius(20)`
+* **Interpolation engine defaults (§8.4)** — interpolate ALL props returned by `_dragology_get_interpolatable_props()` (position, rotation, scale, color, opacity, path data, stroke width, etc.), not just dragged element; non-numeric props (colors, paths) use upstream lerp logic ported to GDScript
+* **Visualizers per operator (§8.3, Fig 3)** — every operator implements `tree_view()` (spec tree node) and `overlay_vis()` (drop zones, pointer-target distances, active branch highlights) for Beckett/editor debug panels
+* **Spatial ambiguity detection (§9)** — `interpolation_engine` / `sync_layer` must detect coincident bounds in drop state; raise error with actionable message (element IDs, positions)
+* **State immutability discipline** — render function receives deep-cloned state; use `duplicate(true)` or `structuredClone()` equivalent; never mutate input state (GDScript dicts are reference types)
 
 ### Patterns to avoid
 
@@ -149,6 +159,7 @@ N/A (greenfield addon)
 - [ ] **Timeline** example: `d.closest([d.vary(...)])` + `withBranchTransition` combines discrete track switching + continuous position
 - [ ] Custom Godot Node/Scene implementing `_dragology_get_interpolatable_props`, `_dragology_get_bounds`, `_dragology_interpolate_props` participates in interpolation & measurement correctly (dedicated test scene)
 - [ ] Beckett MCP: screenshot regression on 6 examples (no visual diff vs baseline)
+- [ ] **Debug visualizers**: each operator's `tree_view()` and `overlay_vis()` render correctly in debug panel (spec tree, drop zones, active branch highlights — matches paper Fig 3)
 - [ ] Performance spot-check: 100-state reorderable list init <500ms, frame <16ms (headless)
 
 ## Pros and Cons of the Options
@@ -192,3 +203,11 @@ N/A (greenfield addon)
 * **Upstream core types**: Paper Figure 5 (Draggable, DragBehavior, DragFrame, DragResult, DragSpec, DragInitContext)
 * **Deviation rationale**: Upstream treats React components as opaque (§5, AGENTS.md §React Components Inside a Draggable). This addon makes custom elements *transparent* via protocol — enables Godot-native composition while keeping the same mental model.
 * **Revisit triggers**: If speculative init cost >2s for typical demos, revisit pooling/architecture. If protocol surface proves too burdensome, consider optional fallback (opaque mode). When Godot-specific extensions (physics, 3D, multiplayer) are designed, they may require protocol extensions.
+
+## Design Implications from Paper (Future Work / Phase 2+)
+
+* **State construction friction (§8.3, §9)** — biggest adoption barrier. Future: port Immer `produce` pattern + `amb` nondeterministic choice operator to GDScript for declarative state-set generation
+* **Niche: animating abstractions (§8.6)** — add 1-2 math/logic structure examples (e.g., Twisted Trees order-preserving map, Animate Algebra expression rewriting) beyond UI widgets
+* **Limitations (§9)** — no velocity/path-dependent effects; single touch only; spatial ambiguity errors. Phase 2+ may add `dragologyOnDrag` velocity/path args, multi-touch, Prolog-style relational state spec
+* **Beyond SVG (§9)** — Godot's SceneTree + CanvasItem satisfies D2's three requirements; 3D (Viewport/World3D) is a natural extension path
+* **Agent-assisted development (§6.1, Appendix C)** — upstream's AGENTS.md + one-shot agent eval (80% success vs 0-40% for others) validates our Beckett MCP workflow; keep AGENTS.md in sync for agent onboarding
