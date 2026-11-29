@@ -133,8 +133,9 @@ def main():
         sys.exit(1)
 
     ip_log = (OUT / "test_interpolation.out.log").read_text(encoding="utf-8", errors="replace")
-    if "14/14 Interpolation Tests Passed" in ip_log:
-        print("PASS: All 14 interpolation tests passed")
+    m = re.search(r"(\d+)/(\d+) Interpolation Tests Passed", ip_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} interpolation tests passed")
     else:
         print("FAIL: interpolation test output missing success marker")
         sys.exit(1)

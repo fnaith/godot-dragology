@@ -43,8 +43,8 @@
 - [x] **T2.5**: Create `renderer/sync_layer.gd` — sync/create/update/remove/reorder, node pool
 - [x] **T2.6**: Built-in Node mapping/rendering (Circle stroke/opacity, centered text box, line/polygon/rect/image/group/path handling; PathElement M/L/H/V/Z baseline)
 - [x] **T2.7**: Stacking path comparison + absolute z-index handling; sibling-index stacking fix; clamp z_index to CANVAS_ITEM_Z_MAX
-- [~] **T2.8**: Emerge/fade behavior polish (basic fade exists; full parity polish pending)
-- [~] **T2.9**: SyncLayer node reuse/props diff optimization (functional; perf/churn tuning pending)
+- [x] **T2.8**: Emerge/fade behavior polish (bidirectional augment in lerp_layered, fade typed-opacity sync, synthetic emerge clone/scale fallback; interpolation tests 14→22)
+- [x] **T2.9**: SyncLayer node reuse/props diff optimization (equality guards on hot props, reorder skip when index unchanged)
 - [x] **Verify**: Render/layer/interpolate/sync exercised by P0+P1/interpolation/examples smoke suites
 
 ## Phase 3: Transform System — Mostly Done
@@ -114,6 +114,6 @@
 
 ## Verification Evidence (current)
 
-- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 14, paths 25, P2 21, examples 6)
+- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 21, examples 6)
 - User visual parity acceptance against upstream demos: completed (2026-11-29)
 - Known deviations: COBYLA full linear approximation not implemented; Beckett visual regression pending in main repo

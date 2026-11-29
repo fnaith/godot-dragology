@@ -133,11 +133,20 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 	var t = p_element.transform
 
 	if p_element is RectElement and p_node is ColorRect:
-		p_node.position = t * Vector2(p_element.x, p_element.y)
-		p_node.rotation = t.get_rotation()
-		p_node.scale = t.get_scale()
-		p_node.size = Vector2(p_element.width, p_element.height)
-		p_node.color = p_element.fill
+		var pos = t * Vector2(p_element.x, p_element.y)
+		if p_node.position != pos:
+			p_node.position = pos
+		var rot = t.get_rotation()
+		if p_node.rotation != rot:
+			p_node.rotation = rot
+		var scl = t.get_scale()
+		if p_node.scale != scl:
+			p_node.scale = scl
+		var sz = Vector2(p_element.width, p_element.height)
+		if p_node.size != sz:
+			p_node.size = sz
+		if p_node.color != p_element.fill:
+			p_node.color = p_element.fill
 	elif p_element is CircleElement:
 		var container: Node2D = null
 		if p_node is Node2D:
@@ -178,51 +187,89 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 		elif stroke_node != null:
 			stroke_node.visible = false
 	elif p_element is LineElement and p_node is Line2D:
-		p_node.transform = t
-		p_node.points = PackedVector2Array([Vector2(p_element.x1, p_element.y1), Vector2(p_element.x2, p_element.y2)])
-		p_node.default_color = p_element.stroke
-		p_node.width = p_element.stroke_width
+		if p_node.transform != t:
+			p_node.transform = t
+		var pts = PackedVector2Array([Vector2(p_element.x1, p_element.y1), Vector2(p_element.x2, p_element.y2)])
+		if p_node.points != pts:
+			p_node.points = pts
+		if p_node.default_color != p_element.stroke:
+			p_node.default_color = p_element.stroke
+		if p_node.width != p_element.stroke_width:
+			p_node.width = p_element.stroke_width
 	elif p_element is PolygonElement and p_node is Polygon2D:
-		p_node.transform = t
-		p_node.polygon = p_element.points
-		p_node.color = p_element.fill
+		if p_node.transform != t:
+			p_node.transform = t
+		if p_node.polygon != p_element.points:
+			p_node.polygon = p_element.points
+		if p_node.color != p_element.fill:
+			p_node.color = p_element.fill
 	elif p_element is TextElement and p_node is Label:
 		var pos = t * Vector2(p_element.x, p_element.y)
-		p_node.rotation = t.get_rotation()
-		p_node.scale = t.get_scale()
-		p_node.text = p_element.text
-		p_node.add_theme_font_size_override("font_size", p_element.font_size)
+		var rot = t.get_rotation()
+		if p_node.rotation != rot:
+			p_node.rotation = rot
+		var scl = t.get_scale()
+		if p_node.scale != scl:
+			p_node.scale = scl
+		if p_node.text != p_element.text:
+			p_node.text = p_element.text
+		if p_node.get_theme_font_size("font_size") != p_element.font_size:
+			p_node.add_theme_font_size_override("font_size", p_element.font_size)
 		var fc = p_element.fill
-		p_node.add_theme_color_override("font_color", fc)
+		if p_node.get_theme_color("font_color") != fc:
+			p_node.add_theme_color_override("font_color", fc)
 		var anchor = p_element.props.get("text_anchor", p_element.props.get("textAnchor", "start"))
 		var baseline = p_element.props.get("dominant_baseline", p_element.props.get("dominantBaseline", "auto"))
 		if anchor == "middle" and (baseline == "central" or baseline == "middle"):
-			p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			p_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			if p_node.horizontal_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+				p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if p_node.vertical_alignment != VERTICAL_ALIGNMENT_CENTER:
+				p_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			var box = Vector2(400, 100)
-			p_node.size = box
-			p_node.position = pos - box / 2.0
+			if p_node.size != box:
+				p_node.size = box
+			var target_pos = pos - box / 2.0
+			if p_node.position != target_pos:
+				p_node.position = target_pos
 		elif anchor == "middle":
-			p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			if p_node.horizontal_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+				p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if p_node.vertical_alignment != VERTICAL_ALIGNMENT_TOP:
+				p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 			var box = Vector2(400, 100)
-			p_node.size = box
-			p_node.position = Vector2(pos.x - box.x / 2.0, pos.y)
+			if p_node.size != box:
+				p_node.size = box
+			var target_pos = Vector2(pos.x - box.x / 2.0, pos.y)
+			if p_node.position != target_pos:
+				p_node.position = target_pos
 		else:
-			p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-			p_node.size = Vector2(0, 0)
-			p_node.grow_horizontal = Control.GROW_DIRECTION_END
-			p_node.grow_vertical = Control.GROW_DIRECTION_END
-			p_node.position = pos
+			if p_node.horizontal_alignment != HORIZONTAL_ALIGNMENT_LEFT:
+				p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if p_node.vertical_alignment != VERTICAL_ALIGNMENT_TOP:
+				p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			if p_node.size != Vector2(0, 0):
+				p_node.size = Vector2(0, 0)
+			if p_node.grow_horizontal != Control.GROW_DIRECTION_END:
+				p_node.grow_horizontal = Control.GROW_DIRECTION_END
+			if p_node.grow_vertical != Control.GROW_DIRECTION_END:
+				p_node.grow_vertical = Control.GROW_DIRECTION_END
+			if p_node.position != pos:
+				p_node.position = pos
 	elif p_element is ImageElement and p_node is Sprite2D:
-		p_node.position = t * Vector2(p_element.x, p_element.y)
-		p_node.rotation = t.get_rotation()
-		p_node.scale = t.get_scale()
-		if p_element.texture:
+		var pos = t * Vector2(p_element.x, p_element.y)
+		if p_node.position != pos:
+			p_node.position = pos
+		var rot = t.get_rotation()
+		if p_node.rotation != rot:
+			p_node.rotation = rot
+		var scl = t.get_scale()
+		if p_node.scale != scl:
+			p_node.scale = scl
+		if p_element.texture and p_node.texture != p_element.texture:
 			p_node.texture = p_element.texture
 	elif p_element is PathElement and p_node is Node2D:
-		p_node.transform = t
+		if p_node.transform != t:
+			p_node.transform = t
 		var parsed = _parse_simple_path(p_element.path_data)
 		var pts: PackedVector2Array = parsed.get("points", PackedVector2Array())
 		var closed: bool = parsed.get("closed", false)
@@ -254,11 +301,17 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 			else:
 				stroke_node.visible = false
 	elif p_node is Node2D:
-		p_node.transform = t
+		if p_node.transform != t:
+			p_node.transform = t
 	elif p_node is Control:
-		p_node.position = t.origin
-		p_node.rotation = t.get_rotation()
-		p_node.scale = t.get_scale()
+		if p_node.position != t.origin:
+			p_node.position = t.origin
+		var rot = t.get_rotation()
+		if p_node.rotation != rot:
+			p_node.rotation = rot
+		var scl = t.get_scale()
+		if p_node.scale != scl:
+			p_node.scale = scl
 
 func _update_custom_node(p_node: Node, p_element: CustomElementWrapper) -> void:
 	var props = p_element._dragology_get_interpolatable_props()
@@ -310,8 +363,9 @@ func _reorder_nodes(p_by_id: Dictionary) -> void:
 	)
 	for i in range(sorted_ids.size()):
 		var node = node_pool.get(sorted_ids[i], null)
-		if node and canvas:
-			canvas.move_child(node, i)
+		if node and canvas and node.get_parent() == canvas:
+			if node.get_index() != i:
+				canvas.move_child(node, i)
 
 func _compare_stacking_paths(p_a: Array, p_b: Array) -> bool:
 	var len = min(p_a.size(), p_b.size())

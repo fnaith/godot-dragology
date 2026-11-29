@@ -3,11 +3,16 @@ extends RefCounted
 
 ## Binary interpolation between two LayeredDragElements
 static func lerp_layered(p_a: Dictionary, p_b: Dictionary, p_t: float, p_unblended_from: String = "a") -> Dictionary:
-    var result_by_id: Dictionary = {}
-    var all_keys = _union_keys(p_a.by_id if p_a.has("by_id") else p_a, p_b.by_id if p_b.has("by_id") else p_b)
+    var a_src = p_a.by_id if p_a.has("by_id") else p_a
+    var b_src = p_b.by_id if p_b.has("by_id") else p_b
+    # Bidirectional emerge augmentation (matches upstream lerpLayered)
+    var a_by_id: Dictionary = a_src.duplicate()
+    var b_by_id: Dictionary = b_src.duplicate()
+    augment_with_emerging(a_by_id, b_src, a_src)
+    augment_with_emerging(b_by_id, a_src, b_src)
 
-    var a_by_id = p_a.by_id if p_a.has("by_id") else p_a
-    var b_by_id = p_b.by_id if p_b.has("by_id") else p_b
+    var result_by_id: Dictionary = {}
+    var all_keys = _union_keys(a_by_id, b_by_id)
 
     for key in all_keys:
         var a_val = a_by_id.get(key, null)
@@ -197,11 +202,14 @@ static func lerp_layered_weighted(p_items: Array, p_weights: Dictionary) -> Dict
 static func fade_element(p_element: DragElement, p_factor: float) -> DragElement:
     if p_element is CustomElementWrapper:
         return p_element if p_factor >= 0.5 else null
-    var opacity = p_element.props.get("opacity", 1.0) * p_factor
+    var base_opacity = float(p_element.props.get("opacity", p_element.opacity if "opacity" in p_element else 1.0))
+    var opacity = base_opacity * p_factor
     if opacity <= 0.001:
         return null
     var result = p_element._clone()
     result.props["opacity"] = opacity
+    if "opacity" in result:
+        result.opacity = opacity
     return result
 
 ## Augment with emerging
@@ -221,8 +229,16 @@ static func augment_with_emerging(p_target: Dictionary, p_source: Dictionary, p_
 
 static func _create_synthetic_before(p_new: DragElement, p_origin: DragElement) -> DragElement:
     var result = p_new._clone()
+    var emerge_mode = str(p_new.props.get("dragologyEmergeMode", ""))
     result.transform = p_origin.transform
+    if emerge_mode == "clone":
+        # Split/merge: appear at origin position with current opacity
+        return result
+    # Fallback: fade from origin with near-zero scale to avoid singular transforms
+    result.transform = p_origin.transform.scaled_local(Vector2(0.001, 0.001))
     result.props["opacity"] = 0.0
+    if "opacity" in result:
+        result.opacity = 0.0
     return result
 
 static func _sync_props_to_fields(p_element: DragElement) -> void:

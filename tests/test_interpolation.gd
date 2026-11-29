@@ -60,5 +60,27 @@ func _ready() -> void:
 	var tb = Transform2D(0, Vector2(100, 100))
 	var tmid = TransformUtils.lerp_transform(ta, tb, 0.5)
 	check(tmid.origin.is_equal_approx(Vector2(50, 50)), "lerp transform: midpoint")
+
+	# fade_element: scales opacity and syncs typed field
+	var fade_src = RectElement.new("f1", {"x": 0, "y": 0, "width": 10, "height": 10, "fill": Color.WHITE, "opacity": 0.8})
+	var faded_half = InterpolationEngine.fade_element(fade_src, 0.5)
+	check(faded_half != null, "fade: half visible")
+	check(absf(float(faded_half.props.get("opacity", 0)) - 0.4) < 0.01, "fade: opacity scaled")
+	check(absf(faded_half.opacity - 0.4) < 0.01, "fade: typed opacity synced")
+	var faded_out = InterpolationEngine.fade_element(fade_src, 0.0)
+	check(faded_out == null, "fade: zero disappears")
+
+	# emerge: augment_with_emerging used by lerp_layered
+	var origin_el = RectElement.new("origin", {"x": 10, "y": 20, "width": 30, "height": 40, "fill": Color.RED})
+	var new_el = RectElement.new("new", {"x": 100, "y": 200, "width": 30, "height": 40, "fill": Color.RED, "dragologyEmergeFrom": "origin"})
+	var a_map = {"by_id": {"origin": {"element": origin_el, "stacking_path": [0]}}, "descendents": {}}
+	var b_map = {"by_id": {"origin": {"element": origin_el, "stacking_path": [0]}, "new": {"element": new_el, "stacking_path": [1]}}, "descendents": {}}
+	var emerge_mid = InterpolationEngine.lerp_layered(a_map, b_map, 0.5)
+	check(emerge_mid.by_id.has("new"), "emerge: new element present at t=0.5")
+	var emerged = emerge_mid.by_id["new"].element
+	check(absf(emerged.opacity - 0.5) < 0.05, "emerge: opacity interpolated")
+	var emerge_t0 = InterpolationEngine.lerp_layered(a_map, b_map, 0.0)
+	check(emerge_t0.by_id.has("new"), "emerge: synthetic present at t=0")
+	check(emerge_t0.by_id["new"].element.opacity < 0.01, "emerge: t=0 opacity near zero")
 	
 	print("=== %d/%d Interpolation Tests Passed ===" % [passed, total])
