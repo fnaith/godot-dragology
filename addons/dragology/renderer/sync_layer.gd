@@ -51,16 +51,34 @@ func _create_builtin_node(p_element: DragElement) -> Node:
         cr.color = p_element.props.get("fill", Color.WHITE)
         return cr
     elif p_element is CircleElement:
+        var container = Node2D.new()
         var poly = Polygon2D.new()
-        # Approximate circle with 32 segments
+        poly.name = "fill"
         var points = PackedVector2Array()
         var r = p_element.props.get("r", 50.0)
         for i in range(32):
             var angle = TAU * i / 32.0
             points.append(Vector2(cos(angle) * r, sin(angle) * r))
         poly.polygon = points
-        poly.color = p_element.props.get("fill", Color.WHITE)
-        return poly
+        var fill_c = p_element.props.get("fill", Color.WHITE)
+        var op = float(p_element.props.get("opacity", 1.0))
+        fill_c.a *= op
+        poly.color = fill_c
+        container.add_child(poly)
+        var stroke_w = float(p_element.props.get("stroke_width", 0.0))
+        var stroke_c = p_element.props.get("stroke", Color.TRANSPARENT)
+        if stroke_w > 0 and stroke_c.a > 0:
+            var line = Line2D.new()
+            line.name = "stroke"
+            var lp = points.duplicate()
+            lp.append(points[0])
+            line.points = lp
+            stroke_c.a *= op
+            line.default_color = stroke_c
+            line.width = stroke_w
+            line.closed = true
+            container.add_child(line)
+        return container
     elif p_element is LineElement:
         var line = Line2D.new()
         line.points = PackedVector2Array([Vector2(p_element.x1, p_element.y1), Vector2(p_element.x2, p_element.y2)])
@@ -111,17 +129,45 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
         p_node.scale = t.get_scale()
         p_node.size = Vector2(p_element.width, p_element.height)
         p_node.color = p_element.fill
-    elif p_element is CircleElement and p_node is Polygon2D:
-        p_node.position = t * Vector2(p_element.cx, p_element.cy)
-        p_node.rotation = t.get_rotation()
-        p_node.scale = t.get_scale()
+    elif p_element is CircleElement:
+        var container: Node2D = null
+        if p_node is Node2D:
+            container = p_node as Node2D
+        container.position = t * Vector2(p_element.cx, p_element.cy)
+        container.rotation = t.get_rotation()
+        container.scale = t.get_scale()
         var points = PackedVector2Array()
         var r = p_element.r
         for i in range(32):
             var angle = TAU * i / 32.0
             points.append(Vector2(cos(angle) * r, sin(angle) * r))
-        p_node.polygon = points
-        p_node.color = p_element.fill
+        var op = float(p_element.props.get("opacity", p_element.opacity))
+        var fill_c = p_element.fill
+        fill_c.a *= op
+        var fill_node = container.get_node_or_null("fill")
+        if fill_node == null and container is Polygon2D:
+            fill_node = container
+        if fill_node is Polygon2D:
+            (fill_node as Polygon2D).polygon = points
+            (fill_node as Polygon2D).color = fill_c
+        var stroke_w = float(p_element.props.get("stroke_width", p_element.stroke_width))
+        var stroke_c = p_element.stroke
+        stroke_c.a *= op
+        var stroke_node = container.get_node_or_null("stroke")
+        if stroke_w > 0 and stroke_c.a > 0:
+            if stroke_node == null:
+                stroke_node = Line2D.new()
+                stroke_node.name = "stroke"
+                container.add_child(stroke_node)
+            var lp = points.duplicate()
+            lp.append(points[0])
+            (stroke_node as Line2D).points = lp
+            (stroke_node as Line2D).default_color = stroke_c
+            (stroke_node as Line2D).width = stroke_w
+            (stroke_node as Line2D).closed = true
+            (stroke_node as Line2D).visible = true
+        elif stroke_node != null:
+            stroke_node.visible = false
     elif p_element is LineElement and p_node is Line2D:
         p_node.transform = t
         p_node.points = PackedVector2Array([Vector2(p_element.x1, p_element.y1), Vector2(p_element.x2, p_element.y2)])
@@ -132,13 +178,32 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
         p_node.polygon = p_element.points
         p_node.color = p_element.fill
     elif p_element is TextElement and p_node is Label:
-        p_node.position = t * Vector2(p_element.x, p_element.y)
+        var pos = t * Vector2(p_element.x, p_element.y)
         p_node.rotation = t.get_rotation()
         p_node.scale = t.get_scale()
         p_node.text = p_element.text
         p_node.add_theme_font_size_override("font_size", p_element.font_size)
         var fc = p_element.fill
         p_node.add_theme_color_override("font_color", fc)
+        var anchor = p_element.props.get("text_anchor", p_element.props.get("textAnchor", "start"))
+        var baseline = p_element.props.get("dominant_baseline", p_element.props.get("dominantBaseline", "auto"))
+        if anchor == "middle":
+            p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+            p_node.grow_horizontal = Control.GROW_DIRECTION_BOTH
+            p_node.size.x = 0
+        else:
+            p_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+            p_node.grow_horizontal = Control.GROW_DIRECTION_END
+            p_node.size.x = 0
+        if baseline == "central" or baseline == "middle":
+            p_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+            p_node.grow_vertical = Control.GROW_DIRECTION_BOTH
+            p_node.size.y = 0
+        else:
+            p_node.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+            p_node.grow_vertical = Control.GROW_DIRECTION_END
+            p_node.size.y = 0
+        p_node.position = pos
     elif p_element is ImageElement and p_node is Sprite2D:
         p_node.position = t * Vector2(p_element.x, p_element.y)
         p_node.rotation = t.get_rotation()

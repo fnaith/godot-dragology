@@ -30,18 +30,23 @@ func frame(p_frame: DragFrame) -> DragResult:
             target_positions.append(Vector2.ZERO)
             continue
         layered_items.append(SpeculativeRenderer.layer_elements(r.preview))
+        r.preview.update_global_transforms()
         var elem = _find_element_by_id(r.preview, ctx.dragged_id)
         if elem:
             target_positions.append(elem.global_transform * ctx.anchor_pos)
         else:
             target_positions.append(Vector2.ZERO)
 
-    # Compute weights
+    # Compute weights (Delaunay projection, matches upstream)
     var weights: Dictionary = {}
-    if target_positions.size() == 2:
-        weights = _compute_segment_weights(p_frame.pointer, target_positions[0], target_positions[1])
+    if target_positions.size() == 0:
+        pass
+    elif target_positions.size() == 1:
+        weights[0] = 1.0
     else:
-        weights = _compute_weights(p_frame.pointer, target_positions)
+        var del = DragDelaunay.new(target_positions)
+        var proj = del.project_onto_convex_hull(p_frame.pointer)
+        weights = DragDelaunay.weights_from_projection(proj)
 
     # Weighted interpolation of preview views
     var valid_items: Array = []

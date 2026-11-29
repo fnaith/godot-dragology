@@ -73,6 +73,7 @@ static func lerp_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unble
     for child in _lerp_children(p_a.children, p_b.children, p_t, p_unblended_from):
         result.children.append(child)
 
+    result.update_global_transforms()
     return result
 
 static func _lerp_value(p_key: String, p_val_a, p_val_b, p_t: float):

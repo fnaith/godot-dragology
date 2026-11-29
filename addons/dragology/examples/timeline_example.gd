@@ -52,6 +52,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		var label = TextElement.new("label_" + block.id, {
 			"text": block.id, "x": BLOCK_W / 2, "y": TRACK_H / 2,
 			"font_size": 13, "fill": Color.WHITE,
+			"text_anchor": "middle", "dominant_baseline": "central",
 		})
 		block_group.add_child(label)
 

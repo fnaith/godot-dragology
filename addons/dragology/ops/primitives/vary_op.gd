@@ -54,6 +54,7 @@ func frame(p_frame: DragFrame) -> DragResult:
         var preview = ctx.draggable.call(trial_state, ctx.dragged_id)
         if preview:
             preview.update_global_transforms()
+        preview.update_global_transforms()
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
             return elem.global_transform * ctx.anchor_pos
@@ -74,6 +75,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     var drag_result = DragResult.new()
     drag_result.preview = preview
     drag_result.drop_state = optimized_state
+    preview.update_global_transforms()
     var elem = _find_element_by_id(preview, ctx.dragged_id)
     if elem:
         var grab = elem.global_transform * ctx.anchor_pos

@@ -44,4 +44,13 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		})
 	group.add_child(thumb)
 
+	# Value readout
+	var readout = TextElement.new("readout", {
+		"text": str(int(round(p_state.value))),
+		"x": p_state.value, "y": 28,
+		"font_size": 13, "fill": Color("#374151"),
+		"text_anchor": "middle", "dominant_baseline": "central",
+	})
+	group.add_child(readout)
+
 	return group

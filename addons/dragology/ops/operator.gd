@@ -14,6 +14,7 @@ func frame(p_frame: DragFrame) -> DragResult:
 func _compute_grab_pos(p_preview: DragElement) -> Vector2:
     if p_preview == null or ctx == null or ctx.dragged_id == "":
         return Vector2(INF, INF)
+    p_preview.update_global_transforms()
     var elem = _find_element_by_id(p_preview, ctx.dragged_id)
     if elem:
         return elem.global_transform * ctx.anchor_pos

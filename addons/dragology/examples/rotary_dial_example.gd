@@ -47,6 +47,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	var readout = TextElement.new("readout", {
 		"text": "%d°" % int(round(p_state.angle)), "x": 0, "y": R + 40,
 		"font_size": 13, "fill": Color("#374151"),
+		"text_anchor": "middle", "dominant_baseline": "central",
 	})
 	group.add_child(readout)
 
