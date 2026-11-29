@@ -172,6 +172,15 @@ func _ready() -> void:
 		if str(id).begins_with("overlay-"):
 			overlay_ids.append(id)
 	check(overlay_ids.size() > 0, "withOverlay: overlay ids present")
+	# upstream: overlay draws on top of preview (adapted to Godot stacking path format)
+	var ov_layered = SpeculativeRenderer.layer_elements(ov_r.preview)
+	var dot_sp: Array = ov_layered.by_id.get("dot", {}).get("stacking_path", [])
+	var overlay_on_top = true
+	for oid in overlay_ids:
+		var osp: Array = ov_layered.by_id.get(oid, {}).get("stacking_path", [])
+		if not _stacking_greater(osp, dot_sp):
+			overlay_on_top = false
+	check(overlay_on_top, "withOverlay: overlay stacking on top of dot")
 	check(ov_r.drop_state.get("x", -999) == 10.0, "withOverlay: drop state unaffected")
 
 	# --- grabPos matches rendered preview (upstream grabPos.test.tsx, feasible cases) ---
@@ -253,3 +262,15 @@ func _collect_ids(p_element: DragElement, p_out: Array) -> void:
 		p_out.append(p_element.id)
 	for child in p_element.children:
 		_collect_ids(child, p_out)
+
+func _stacking_greater(a: Array, b: Array) -> bool:
+	var n = min(a.size(), b.size())
+	for i in range(n):
+		if int(a[i]) != int(b[i]):
+			return int(a[i]) > int(b[i])
+	if a.size() == b.size():
+		return false
+	# one is prefix of other: longer is greater if extra element >= 0
+	if a.size() > b.size():
+		return int(a[n]) >= 0
+	return int(b[n]) < 0

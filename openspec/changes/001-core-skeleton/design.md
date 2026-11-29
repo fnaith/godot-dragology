@@ -141,6 +141,6 @@ Tests live in repo `tests/`; harness in `harness/cli.gd` + `harness/run.py`.
 
 ## Verification
 
-- `python harness/run.py` passes: P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 47, natural-neighbor 10, examples 6.
+- `python harness/run.py` passes: P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 48, natural-neighbor 10, examples 6.
 - User visual parity acceptance against upstream demos: completed 2026-11-29.
 - Remaining verification gaps: Beckett screenshot+odiff baselines in main repo; performance profiling for micro-stutter; additional upstream test ports.
