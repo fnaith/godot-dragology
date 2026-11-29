@@ -95,7 +95,7 @@
 - [x] **T7.5**: Paths tests (25/25)
 - [x] **T7.6**: P2 feasible grabPos/lockPast/withOverlay tests (21/21)
 - [x] **T7.7**: Harness runs all suites via `python harness/run.py`
-- [~] **T7.8**: Port more feasible upstream tests (grabPos sharpness/natural-neighbor/changeResult-wrapper, bounds/layers adaptations) — done: grabPos rendered-preview match for fixed/between/closest/withSnapRadius (upstream grabPos.test.tsx feasible subset); harness made strict (N/N required) and 6 pre-existing P2 failures fixed (make_draggable transform convention, withSnapRadius binary snap grab_pos). Remaining: sharpness/natural-neighbor/changeResult-wrapper unsupported; bounds/layers adaptations not yet ported.
+- [~] **T7.8**: Port more feasible upstream tests (grabPos sharpness/natural-neighbor/changeResult-wrapper, bounds/layers adaptations) — done: grabPos rendered-preview match for fixed/between/closest/withSnapRadius/between(sharpness) (upstream grabPos.test.tsx feasible subset); BetweenOp sharpness supported; harness made strict (N/N required) and 6 pre-existing P2 failures fixed (make_draggable transform convention, withSnapRadius binary snap grab_pos). Remaining: natural-neighbor/changeResult-wrapper unsupported; bounds/layers adaptations not yet ported.
 - [ ] **T7.9**: Decide/document Godot-protocol equivalents for non-portable SVG/React upstream tests
 
 ## Phase 8: Visual Regression / CI Polish — Pending
@@ -114,6 +114,6 @@
 
 ## Verification Evidence (current)
 
-- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 36, examples 6)
+- `python harness/run.py` → PASS all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 40, examples 6)
 - User visual parity acceptance against upstream demos: completed (2026-11-29)
 - Known deviations: COBYLA full linear approximation not implemented; Beckett visual regression pending in main repo

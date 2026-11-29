@@ -126,6 +126,7 @@ func _ready() -> void:
 	var gp_cases = [
 		["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
 		["between", DragSpecBuilder.between(tri)],
+		["between (sharpness)", DragSpecBuilder.between(tri.duplicate(true), {"sharpness": 3.0})],
 		["closest", DragSpecBuilder.closest(tri)],
 		["withSnapRadius unsnapped", DragSpecBuilder.between(tri).with_snap_radius(5.0)],
 		["withSnapRadius snapped", DragSpecBuilder.between(tri).with_snap_radius(200.0)],
@@ -187,6 +188,7 @@ func _ready() -> void:
 	var g_cases = [
 		["fixed", DragSpecBuilder.fixed({"x": 30.0, "y": 40.0})],
 		["between", DragSpecBuilder.between(g_triangle.duplicate(true))],
+		["between (sharpness)", DragSpecBuilder.between(g_triangle.duplicate(true), {"sharpness": 3.0})],
 		["closest", DragSpecBuilder.closest([DragSpecBuilder.fixed(g_start), DragSpecBuilder.fixed({"x": 100.0, "y": 0.0}), DragSpecBuilder.fixed({"x": 0.0, "y": 100.0})])],
 		["withSnapRadius (unsnapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(5.0)],
 		["withSnapRadius (snapped)", DragSpecBuilder.between(g_triangle.duplicate(true)).with_snap_radius(50.0)],

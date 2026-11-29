@@ -62,6 +62,28 @@ func frame(p_frame: DragFrame) -> DragResult:
                     weights[0] = 1.0 - t_vis
                     weights[1] = t_vis
 
+    # Apply sharpness (upstream: pow(weight, sharpness) then normalize)
+    var sharpness = _opts.get("sharpness", null)
+    if sharpness != null:
+        var sh = float(sharpness)
+        if absf(sh - 1.0) > 0.0001:
+            var has_overshoot = false
+            for k in weights.keys():
+                var w = float(weights[k])
+                if w < -0.0001 or w > 1.0001:
+                    has_overshoot = true
+                    break
+            if not has_overshoot:
+                var total_w = 0.0
+                for k in weights.keys():
+                    var w = maxf(float(weights[k]), 0.0)
+                    var nw = pow(w, sh)
+                    weights[k] = nw
+                    total_w += nw
+                if total_w > 0.000001:
+                    for k in weights.keys():
+                        weights[k] = float(weights[k]) / total_w
+
     # Weighted interpolation of preview views
     var valid_items: Array = []
     var valid_weights: Dictionary = {}

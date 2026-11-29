@@ -19,7 +19,7 @@ ADR-0001 defines the Godot port architecture. This change established the founda
 3. **Renderer pipeline**: `SpeculativeRenderer`, `InterpolationEngine`, `SyncLayer`, transform utils; id-based child pairing, stacking-path sibling index, z_index clamp, drop/branch transitions.
 4. **Operators**: 15 operators + base classes; BetweenOp Delaunay projection/rubberband; ClosestOp lockPast; WithBranchTransitionOp blend; VaryOp winding normalization.
 5. **Optimization**: `DistanceMinimizer` + penalty-based Nelder-Mead `COBYLAOptimizer` path (warm-start, per-param scaling).
-6. **Tests/examples**: `python harness/run.py` passes all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 36, examples 6). Six acceptance examples load and user visual parity acceptance completed 2026-11-29.
+6. **Tests/examples**: `python harness/run.py` passes all suites (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 40, examples 6). Six acceptance examples load and user visual parity acceptance completed 2026-11-29.
 
 ### Remaining / Out of Scope
 
