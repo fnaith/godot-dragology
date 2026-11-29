@@ -11,17 +11,9 @@ config_version=5
 [application]
 
 config/name="godot-dragology"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://tests/test_scene.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
-
-[autoload]
-
-BeckettRuntime="*uid://do68dqybesb7r"
-
-[beckett]
-
-effort_schema=2
-dock_revealed=true
 
 [display]
 
@@ -30,7 +22,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/beckett/plugin.cfg")
+enabled=PackedStringArray("res://addons/dragology/plugin.cfg")
 
 [physics]
 

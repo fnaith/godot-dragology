@@ -15,13 +15,13 @@ static func vary(p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) 
     spec.vary_opts = p_opts.duplicate(true)
     return spec
 
-static func closest(p_specs: Array[DragSpec], p_opts: Dictionary = {}) -> DragSpec:
+static func closest(p_specs: Array, p_opts: Dictionary = {}) -> DragSpec:
     var spec = DragSpec.new(DragSpec.Type.CLOSEST)
     spec.specs = p_specs.duplicate()
     spec.opts = p_opts.duplicate(true)
     return spec
 
-static func between(p_specs: Array[DragSpec], p_opts: Dictionary = {}) -> DragSpec:
+static func between(p_specs: Array, p_opts: Dictionary = {}) -> DragSpec:
     var spec = DragSpec.new(DragSpec.Type.BETWEEN)
     spec.specs = p_specs.duplicate()
     spec.opts = p_opts.duplicate(true)
@@ -33,7 +33,7 @@ static func drop_target(p_target_id: String, p_state: Dictionary) -> DragSpec:
     spec.state = p_state.duplicate(true)
     return spec
 
-static func switch_to_state_and_follow(p_state: Dictionary, p_id: String, p_spec: DragSpec = null) -> DragSpec:
+static func switch_to_state_and_follow(p_state: Dictionary, p_id: String, p_spec = null) -> DragSpec:
     var spec = DragSpec.new(DragSpec.Type.SWITCH_TO_STATE_AND_FOLLOW)
     spec.state = p_state.duplicate(true)
     spec.opts["id"] = p_id

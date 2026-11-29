@@ -1,7 +1,7 @@
 class_name SyncLayer
 extends Node
 
-var canvas: Control = null
+var canvas: Node = null
 var node_pool: Dictionary = {}       # { id: Node }
 var _managed_ids: Array[String] = []
 var _free_pool: Array[Node] = []    # Reusable nodes

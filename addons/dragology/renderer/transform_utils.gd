@@ -15,7 +15,7 @@ static func parse_transform(p_str: String) -> Transform2D:
     for m in matches:
         var type_name = m.get_string(1)
         var args_str = m.get_string(2)
-        var args = args_str.split_regex(RegEx.new().compile("[\\s,]+"))
+        var args = args_str.replace(",", " ").split(" ")
         var nums: Array[float] = []
         for a in args:
             if a.strip_edges() != "":

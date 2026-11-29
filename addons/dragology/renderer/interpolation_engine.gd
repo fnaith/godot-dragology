@@ -66,7 +66,9 @@ static func lerp_element(p_a: DragElement, p_b: DragElement, p_t: float, p_unble
         result.props[key] = _lerp_value(key, val_a, val_b, p_t)
 
     # Lerp children
-    result.children = _lerp_children(p_a.children, p_b.children, p_t, p_unblended_from)
+    result.children.clear()
+    for child in _lerp_children(p_a.children, p_b.children, p_t, p_unblended_from):
+        result.children.append(child)
 
     return result
 
