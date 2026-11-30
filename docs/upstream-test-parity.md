@@ -35,7 +35,7 @@ Godot: `tests/` + `harness/run.py` (strict N/N)
 | `grabPos.test.tsx` | 69 | Adapted/Partial | `tests/test_p2.gd` grabPos rendered-preview cases | Ported feasible subset: fixed/between/closest/withSnapRadius/between(sharpness)/between(natural-neighbor), changeResult preview-replace grabPos behavior. SVG/React rendering assertions adapted to DragElement protocol. |
 | `math/delaunay.test.ts` | 87 | Ported | `tests/test_delaunay.gd` (11/11) | Adapted: coincident detection via `find_coincident_points`/`coincident_pair` (GDScript has no throw), `find_triangle()` for collinear/containment. |
 | `math/natural-neighbor.test.ts` | 276 | Ported | `tests/test_natural_neighbor.gd` (10/10) | Sibson/Tinfour behavior adapted to Godot arrays/vectors; includes projectOutside case. |
-| `math/optimization.test.ts` | 334 | Ported | `tests/test_optimization.gd` (13/13) | DistanceMinimizer/warm-start/constraints covered. Full COBYLA linear-approx parity still separate (T4.5). |
+| `math/optimization.test.ts` | 334 | Ported | `tests/test_optimization.gd` (13/13) | DistanceMinimizer/warm-start/constraints covered. COBYLA linear-approximation ported (T4.5, Powell/JSXGraph-style _cobylb/_trstlp). |
 | `op/loadOrder.test.ts` | 10 | Not portable | — | JS module load-order concern; GDScript class loading differs. |
 | `paths.test.ts` | 308 | Ported | `tests/test_paths.gd` (25/25) | Path get/set/immutability semantics adapted to GDScript Dictionary/Array. |
 | `svgx/bounds.test.tsx` | 50 | Adapted/Partial | `tests/test_bounds_layers.gd` (bounds section) | Ported polygon/polyline/empty/group-transformed/empty-group + rect/circle/line. `foreignObject` not portable. |

@@ -69,14 +69,15 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
     
     var scaled_constraints: Array = []
     if constraints != null:
-        scaled_constraints.append(func(x_scaled: PackedFloat64Array) -> float:
+        scaled_constraints.append(func(x_scaled: PackedFloat64Array):
             var params = from_scaled.call(x_scaled)
             var gs = constraints.call(params)
             if gs is Array:
-                var max_v = 0.0
-                for v in gs:
-                    max_v = maxf(max_v, float(v))
-                return max_v
+                var out: Array = []
+                out.resize(gs.size())
+                for i in range(gs.size()):
+                    out[i] = float(gs[i])
+                return out
             return float(gs)
         )
     

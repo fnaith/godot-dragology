@@ -61,7 +61,7 @@
 - [x] **T4.2**: Implement penalty-based Nelder-Mead / COBYLAOptimizer path (passes ported tests)
 - [x] **T4.3**: Integrate VaryOp with DistanceMinimizer; anchor_pos grab point semantics; 360° winding normalization
 - [x] **T4.4**: Port upstream optimization tests
-- [~] **T4.5**: Full COBYLA linear-approximation parity (not implemented; current approach passes 13/13 ported tests)
+- [x] **T4.5**: Full COBYLA linear-approximation parity ??ported Powell COBYLA (JSXGraph/jcobyla) to GDScript (`cobyla_optimizer.gd`: _cobylb/_trstlp/_find_minimum, con>=0 convention, good_enough early exit); DistanceMinimizer passes split constraints to COBYLA; all 13/13 optimization tests pass, full harness green.
 - [x] **T4.6**: Profile/caching for Vary/Closest-heavy drags ??profiled timeline/three-way/slider/rotary; optimized DistanceMinimizer (good-enough early exit, stability, no explored allocs, constraint-aware fast path) and ClosestOp (staggered periodic eval + lower-bound branch skipping). Timeline drag avg 20.0ms??.4ms, p95 21.3ms??.1ms (60-frame headless profile).
 - [x] **Verify**: Optimization tests pass (13/13)
 
