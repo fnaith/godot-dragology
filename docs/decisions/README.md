@@ -7,6 +7,7 @@ This directory contains Architecture Decision Records for the Dragology Godot ad
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
 | [0001](0001-adopt-protocol-driven-element-model-for-dragology-port.md) | Adopt a protocol-driven custom node element model for the Dragology Godot addon port | Accepted | 2026-11-29 |
+| [0002](0002-godot-native-interaction-and-embedding-strategy.md) | Adopt a Godot-native interaction and embedding strategy with dual controllers sharing a core engine | Accepted | 2026-11-30 |
 
 ## Conventions
 
