@@ -1,7 +1,7 @@
 # Spec: COBYLA Optimizer (for d.vary)
 
-**Status**: Active  
-**Related**: `primitives.md` (VaryOp), ADR-0001  
+**Status**: Active
+**Related**: `primitives.md` (VaryOp), ADR-0001
 **Upstream**: `src/math/cobyla.js` (extracted from JSXGraph), `src/math/optimization.ts`
 
 ---
@@ -146,7 +146,7 @@ func frame(frame: DragFrame) -> DragResult:
     var x0 = PackedFloat64Array()
     for p in params:
         x0.append(COBYLA.resolve_param(_state, p))
-    
+
     var objective = func(x: PackedFloat64Array) -> float:
         var trial_state = _state.duplicate(true)
         for i in range(params.size()):
@@ -156,7 +156,7 @@ func frame(frame: DragFrame) -> DragResult:
         if elem:
             return frame.pointer.distance_to(elem.global_transform.origin)
         return INF
-    
+
     var constraints = []
     if _opts.has("constraint"):
         var constraint_func = _opts["constraint"]
@@ -166,13 +166,13 @@ func frame(frame: DragFrame) -> DragResult:
                 COBYLA.set_param(trial_state, params[i], x[i])
             return constraint_func.call(trial_state)
         )
-    
+
     var result = _optimizer.optimize(x0, objective, constraints)
-    
+
     var optimized_state = _state.duplicate(true)
     for i in range(params.size()):
         COBYLA.set_param(optimized_state, params[i], result.x[i])
-    
+
     var preview = ctx.draggable.call(optimized_state)
     var drag_result = DragResult.new()
     drag_result.preview = preview

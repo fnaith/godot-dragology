@@ -1,7 +1,7 @@
 # Spec: Combinator Operators
 
-**Status**: Active  
-**Related**: `drag_spec.md`, `primitives.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_spec.md`, `primitives.md`, ADR-0001
 **Upstream**: `ops/whenFar.tsx`
 
 ---
@@ -31,13 +31,13 @@ func _init(ctx: DragInitContext, foreground: Operator, background: Operator, opt
 
 func frame(frame: DragFrame) -> DragResult:
     var fg_result = _foreground.frame(frame)
-    
+
     if fg_result.gap > _gap_threshold:
         # Far from foreground targets - switch to background
         var bg_result = _background.frame(frame)
         bg_result.active_path = "whenFar:bg"
         return bg_result
-    
+
     fg_result.active_path = "whenFar:fg"
     return fg_result
 ```

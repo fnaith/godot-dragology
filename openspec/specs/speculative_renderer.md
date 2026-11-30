@@ -1,7 +1,7 @@
 # Spec: Speculative Renderer
 
-**Status**: Active  
-**Related**: `drag_element.md`, `drag_spec.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_element.md`, `drag_spec.md`, ADR-0001
 **Upstream**: `DraggableRenderer.tsx` (rendering engine), `svgx/layers.ts` (layerSvg)
 
 ---

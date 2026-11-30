@@ -1,7 +1,7 @@
 # Spec: Acceptance Examples (6 Study Examples)
 
-**Status**: Active  
-**Related**: ADR-0001, `primitives.md`, `builtin_elements.md`  
+**Status**: Active
+**Related**: ADR-0001, `primitives.md`, `builtin_elements.md`
 **Upstream**: Paper Appendix D (study examples), Figure 7, Figure 8
 
 ---
@@ -14,8 +14,8 @@ Six acceptance test examples from the upstream paper's study (Appendix D). Each 
 
 ## 1. Switch
 
-**Operators**: `between`  
-**LOC (upstream)**: 44  
+**Operators**: `between`
+**LOC (upstream)**: 44
 **Description**: Two-state toggle. Knob slides between two positions, background transitions from grey to green.
 
 ### State
@@ -48,8 +48,8 @@ func render(state: Dictionary) -> DragElement:
 
 ## 2. Three-Way Switch
 
-**Operators**: `between`, `withFloating`, `withSnapRadius`  
-**LOC (upstream)**: 101  
+**Operators**: `between`, `withFloating`, `withSnapRadius`
+**LOC (upstream)**: 101
 **Description**: Three states in a triangle. Knob can go anywhere in triangle between them. Clockwise-only movement challenge variant.
 
 ### Verification
@@ -62,8 +62,8 @@ func render(state: Dictionary) -> DragElement:
 
 ## 3. Reorderable List
 
-**Operators**: `between`, `closest`, `withFloating`, `withSnapRadius`  
-**LOC (upstream)**: 116  
+**Operators**: `between`, `closest`, `withFloating`, `withSnapRadius`
+**LOC (upstream)**: 116
 **Description**: List items can be reordered by dragging. Items float freely while others rearrange.
 
 ### State
@@ -95,8 +95,8 @@ func drag_spec_for_item(i: int, state: Dictionary) -> DragSpec:
 
 ## 4. Slider
 
-**Operators**: `vary`  
-**LOC (upstream)**: 60  
+**Operators**: `vary`
+**LOC (upstream)**: 60
 **Description**: Continuous value slider. Knob moves along a track, value varies continuously.
 
 ### State
@@ -122,8 +122,8 @@ func drag_spec_for_slider(state: Dictionary) -> DragSpec:
 
 ## 5. Rotary Dial
 
-**Operators**: `vary`  
-**LOC (upstream)**: 75  
+**Operators**: `vary`
+**LOC (upstream)**: 75
 **Description**: Angle-based slider. Knob rotates around a center point, angle varies continuously.
 
 ### State
@@ -147,8 +147,8 @@ func drag_spec_for_dial(state: Dictionary) -> DragSpec:
 
 ## 6. Timeline
 
-**Operators**: `closest`, `vary`, `withBranchTransition`  
-**LOC (upstream)**: 104  
+**Operators**: `closest`, `vary`, `withBranchTransition`
+**LOC (upstream)**: 104
 **Description**: Multi-track timeline. Clips move along tracks (continuous) and between tracks (discrete).
 
 ### State

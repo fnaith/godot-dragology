@@ -15,11 +15,11 @@ func _init(p_initial_params: Array, p_num_constraints: int) -> void:
 func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Dictionary = {}) -> PackedFloat64Array:
     var n = cur_params.size()
     var constraints = p_options.get("constraints", null)
-    
+
     # Estimate scales on first call
     if scales.size() == 0:
         scales = _estimate_scales(p_params_to_point, cur_params)
-    
+
     # Convert to scaled space
     var to_scaled = func(params: PackedFloat64Array) -> PackedFloat64Array:
         var sp = PackedFloat64Array()
@@ -27,17 +27,17 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
         for i in range(n):
             sp[i] = params[i] * scales[i]
         return sp
-    
+
     var from_scaled = func(scaled: PackedFloat64Array) -> PackedFloat64Array:
         var params = PackedFloat64Array()
         params.resize(n)
         for i in range(n):
             params[i] = scaled[i] / scales[i]
         return params
-    
+
     var old_params = cur_params.duplicate()
     var sx = to_scaled.call(cur_params)
-    
+
     # Avoid degenerate all-zero start (Nelder-Mead step scales by abs(x[i]))
     var all_zero = true
     for i in range(n):
@@ -46,12 +46,12 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
             break
     if all_zero and n > 0:
         sx[0] = 1.0
-    
+
     var rhoend = 1e-3
     # In scaled space, pixel distance is a natural rhobeg
     var base_pos = p_params_to_point.call(from_scaled.call(sx))
     var rhobeg = minf(20.0, maxf(1.0, base_pos.distance_to(p_target)))
-    
+
     # Fast path: already close enough
     var base_dist_sq = base_pos.distance_squared_to(p_target)
     if base_dist_sq <= 0.25:
@@ -59,14 +59,14 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
             return cur_params.duplicate()
         if _max_violation(cur_params, constraints) <= 0.0:
             return cur_params.duplicate()
-    
+
     # Optimization in scaled space
     var opt = COBYLAOptimizer.new()
     opt.rho_begin = rhobeg
     opt.rho_end = maxf(rhoend, 0.01)
     opt.max_iterations = 80
     opt.good_enough = 0.25  # 0.5px distance squared
-    
+
     var scaled_constraints: Array = []
     if constraints != null:
         scaled_constraints.append(func(x_scaled: PackedFloat64Array):
@@ -80,17 +80,17 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
                 return out
             return float(gs)
         )
-    
+
     # Objective in scaled space
     var scaled_objective = func(x_scaled: PackedFloat64Array) -> float:
         var params = from_scaled.call(x_scaled)
         var point = p_params_to_point.call(params)
         return point.distance_squared_to(p_target)
-    
+
     var result = opt.optimize(sx, scaled_objective, scaled_constraints, [])
     var scaled_result = result.x
     cur_params = from_scaled.call(scaled_result)
-    
+
     # Warm-start stability: if no meaningful improvement, keep old params
     var new_pos = p_params_to_point.call(cur_params)
     var new_dist_sq = new_pos.distance_squared_to(p_target)
@@ -103,7 +103,7 @@ func minimize(p_target: Vector2, p_params_to_point: Callable, p_options: Diction
                 keep_old = false
         if keep_old:
             cur_params = old_params
-    
+
     return cur_params.duplicate()
 
 func _max_violation(p_params: PackedFloat64Array, p_constraints: Callable) -> float:

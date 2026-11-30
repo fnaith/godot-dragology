@@ -1,7 +1,7 @@
 # Spec: DragElement & Component Protocol
 
-**Status**: Active  
-**Related ADR**: 0001 (rendering model: single custom node element model with component protocol)  
+**Status**: Active
+**Related ADR**: 0001 (rendering model: single custom node element model with component protocol)
 **Upstream**: `svgx/index.ts` (Svgx, Layer), `svgx/layers.ts` (Layer, LayeredSvgx), `svgx/bounds.ts` (Bounds), `svgx/transform.ts` (Transform)
 
 ---
@@ -91,11 +91,11 @@ func _dragology_interpolate_props(start_props: Dictionary, end_props: Dictionary
     var end_rot = end_props.get("rotation", 0.0)
     var start_scale = start_props.get("scale", Vector2.ONE)
     var end_scale = end_props.get("scale", Vector2.ONE)
-    
+
     var interp_pos = start_pos.lerp(end_pos, t)
     var interp_rot = lerp_angle(start_rot, end_rot, t)
     var interp_scale = start_scale.lerp(end_scale, t)
-    
+
     transform = Transform2D(interp_rot, interp_pos).scaled(interp_scale)
 
 # --- Pool Support ---

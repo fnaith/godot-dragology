@@ -1,7 +1,7 @@
 # Upstream Test Parity (Dragology TS → Godot addon)
 
-Snapshot date: 2026-11-29  
-Upstream: `C:\Users\fnaith\Documents\dragology\dragology\src` (32 test files)  
+Snapshot date: 2026-11-29
+Upstream: `C:\Users\fnaith\Documents\dragology\dragology\src` (32 test files)
 Godot: `tests/` + `harness/run.py` (strict N/N)
 
 ## Status legend

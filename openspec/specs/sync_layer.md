@@ -1,7 +1,7 @@
 # Spec: Sync Layer (Display Bridge)
 
-**Status**: Active  
-**Related**: `speculative_renderer.md`, `interpolation_engine.md`, `drag_element.md`  
+**Status**: Active
+**Related**: `speculative_renderer.md`, `interpolation_engine.md`, `drag_element.md`
 **Upstream**: `DraggableRenderer.tsx` (React DOM rendering of interpolated views)
 
 ---
@@ -35,19 +35,19 @@ func sync(layered: LayeredDragElements) -> void:
     - Reorders by stacking_path
     """
     var current_ids = layered.by_id.keys()
-    
+
     # 1. Remove stale nodes
     for id in _managed_ids.duplicate():
         if id not in current_ids:
             _remove_node(id)
-    
+
     # 2. Create/update nodes
     for id in current_ids:
         var layer = layered.by_id[id]
         if not node_pool.has(id):
             _create_node(id, layer)
         _update_node(id, layer)
-    
+
     # 3. Reorder by stacking_path
     _reorder_nodes(layered)
 

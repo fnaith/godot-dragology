@@ -1,7 +1,7 @@
 # Tasks: Core Skeleton (001-core-skeleton)
 
-**Related**: proposal.md, design.md, specs/  
-**Status**: In progress (P0-P1 complete, P2/P3/P4/P5 partially complete)  
+**Related**: proposal.md, design.md, specs/
+**Status**: In progress (P0-P1 complete, P2/P3/P4/P5 partially complete)
 **Last synced**: 2026-11-29
 
 > Scope note: Original proposal scoped P0+P1 only. Implementation has progressed into P2-P5; this task file tracks actual delivered work and remaining gaps. Proposal/design scope text may need a separate reconciliation if desired.

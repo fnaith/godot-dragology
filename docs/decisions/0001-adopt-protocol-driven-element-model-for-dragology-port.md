@@ -124,10 +124,10 @@ godot-dragology/tests/
   ```gdscript
   # Returns Dict of interpolatable props { "position": Vector2, "color": Color, "scale": float, ... }
   func _dragology_get_interpolatable_props() -> Dictionary:
-  
+
   # Returns Rect2 in canvas space
   func _dragology_get_bounds() -> Rect2:
-  
+
   # Mutates self to interpolated state given start_props, end_props, t (0..1)
   func _dragology_interpolate_props(start_props: Dictionary, end_props: Dictionary, t: float) -> void:
   ```

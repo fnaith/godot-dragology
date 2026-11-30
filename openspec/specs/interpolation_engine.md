@@ -1,7 +1,7 @@
 # Spec: Interpolation Engine
 
-**Status**: Active  
-**Related**: `drag_element.md`, `speculative_renderer.md`, `builtin_elements.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_element.md`, `speculative_renderer.md`, `builtin_elements.md`, ADR-0001
 **Upstream**: `svgx/lerp.tsx` (lerpSvgx, lerpLayered, lerpLayeredWeighted), `svgx/transform.ts` (lerpTransformString)
 
 ---

@@ -1,6 +1,6 @@
 # Design: Core Skeleton (001-core-skeleton)
 
-**Related**: ADR-0001, proposal.md, specs/  
+**Related**: ADR-0001, proposal.md, specs/
 **Status**: Implemented baseline with partial P2/P4 polish remaining (synced 2026-11-29)
 
 ---

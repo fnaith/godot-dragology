@@ -10,7 +10,7 @@ context: |
   - Test suite: godot-dragology/tests/
   - Upstream reference: ../dragology (read-only)
   - Core ADR: docs/decisions/0001-adopt-protocol-driven-element-model-for-dragology-port.md
-  
+
   Key architectural decisions (from ADR-0001):
   - Single custom node element model with component protocol (Option D)
   - Speculative rendering via detached DragElement trees (object pooled)
@@ -18,7 +18,7 @@ context: |
   - Built-in elements: Rect, Circle, Line, Polygon, Path, Text, Group, Image
   - Operators: 6 primitives, 1 combinator, 15 modifiers (mirror upstream Figure 4)
   - Acceptance: 6 study examples from paper Appendix D
-  
+
   Performance constraints:
   - Speculative init scales quadratically (512 states >1500ms upstream)
   - Target: 100-state init <500ms, frame <16ms headless

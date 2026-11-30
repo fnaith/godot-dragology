@@ -13,12 +13,12 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts:
     _state = p_state.duplicate(true)
     _params = p_params.duplicate(true)
     _opts = p_opts.duplicate(true)
-    
+
     # Build initial params
     var init_params: Array = []
     for p in _params:
         init_params.append(COBYLAOptimizer.resolve_param(_state, p))
-    
+
     # Count constraints
     var num_constraints = 0
     if _opts.has("constraint"):
@@ -27,10 +27,10 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts:
             num_constraints = cs.size()
         else:
             num_constraints = 1
-    
+
     _minimizer = DistanceMinimizer.new(init_params, num_constraints)
     _last_result_params = init_params.duplicate()
-    
+
     # Constraint function: takes params array, returns constraint values
     if _opts.has("constraint"):
         var constraint_func = _opts["constraint"]
@@ -44,7 +44,7 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts:
             return [float(result)]
     else:
         _constraints_fn = Callable()
-    
+
     name = "vary"
 
 func frame(p_frame: DragFrame) -> DragResult:
@@ -60,12 +60,12 @@ func frame(p_frame: DragFrame) -> DragResult:
         if elem:
             return elem.global_transform * ctx.anchor_pos
         return Vector2(INF, INF)
-    
+
     var options: Dictionary = {}
     if _constraints_fn.is_valid():
         options["constraints"] = func(params: PackedFloat64Array) -> Array:
             return _constraints_fn.call(params)
-    
+
     var result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
     # Normalize angles/periodic params to avoid winding jumps
     for i in range(result_params.size()):
@@ -84,11 +84,11 @@ func frame(p_frame: DragFrame) -> DragResult:
     if _minimizer and _minimizer.cur_params.size() == result_params.size():
         for i in range(result_params.size()):
             _minimizer.cur_params[i] = result_params[i]
-    
+
     var optimized_state = _state.duplicate(true)
     for i in range(_params.size()):
         COBYLAOptimizer.set_param(optimized_state, _params[i], result_params[i])
-    
+
     var preview = ctx.draggable.call(optimized_state, ctx.dragged_id)
     var drag_result = DragResult.new()
     drag_result.preview = preview

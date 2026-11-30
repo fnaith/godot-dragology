@@ -1,7 +1,7 @@
 # Spec: Modifier Operators
 
-**Status**: Active  
-**Related**: `drag_spec.md`, `primitives.md`, `combinators.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_spec.md`, `primitives.md`, `combinators.md`, ADR-0001
 **Upstream**: `ops/withFloating.tsx`, `ops/withSnapRadius.tsx`, `ops/onDrop.tsx`, `ops/during.tsx`, `ops/withOverlay.tsx`, `ops/withBranchTransition.tsx`, `ops/withDropTransition.tsx`, `ops/withChaining.tsx`, `ops/reactTo.tsx`, `ops/changeFrame.tsx`, `ops/changeGap.tsx`, `ops/changeResult.tsx`, `ops/substate.tsx`, `ops/switchToStateAndFollow.tsx`, `ops/withInitContext.tsx`, `ops/withSnapRadius.tsx`
 
 ---
@@ -185,7 +185,7 @@ func frame(frame: DragFrame) -> DragResult:
     if current_branch != _previous_branch and _previous_branch != "":
         # Branch changed - start transition
         _transition_start = Time.get_ticks_msec()
-    
+
     _previous_branch = current_branch
 
     # Compute transition progress
@@ -247,7 +247,7 @@ func _init(ctx, inner) -> void:
 
 func frame(frame: DragFrame) -> DragResult:
     var inner_result = inner.frame(frame)
-    
+
     # Check if within snap radius of a drop target
     if inner_result.gap < 20.0 and not _is_chained:
         # Snap! Chain to this state
@@ -258,7 +258,7 @@ func frame(frame: DragFrame) -> DragResult:
         var new_result = inner.frame(frame)
         new_result.active_path = inner_result.active_path + "/chained"
         return new_result
-    
+
     var result = DragResult.new()
     result.preview = inner_result.preview
     result.drop_state = inner_result.drop_state

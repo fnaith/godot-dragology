@@ -1,7 +1,7 @@
 # Spec: Primitive Operators
 
-**Status**: Active  
-**Related**: `drag_spec.md`, `drag_element.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_spec.md`, `drag_element.md`, ADR-0001
 **Upstream**: `ops/fixed.tsx`, `ops/vary.tsx`, `ops/closest.tsx` (closest is combinator, see combinators.md), `ops/dropTarget.tsx`, `ops/switchToStateAndFollow.tsx`, `ops/during.tsx`
 
 ---
@@ -62,7 +62,7 @@ func frame(frame: DragFrame) -> DragResult:
     # Objective: minimize distance between dragged element position and pointer
     # Starting from _state, vary params to minimize gap
     var optimized_state = _optimize(_state, frame.pointer)
-    
+
     var preview = ctx.draggable.call(optimized_state)
     var result = DragResult.new()
     result.preview = preview
@@ -110,7 +110,7 @@ func frame(frame: DragFrame) -> DragResult:
     var results: Array[DragResult] = []
     for child in _children:
         results.append(child.frame(frame))
-    
+
     # Find closest (smallest gap), with stickiness preference
     var best_idx = _find_closest(results, _stickiness)
     var best = results[best_idx]
@@ -142,27 +142,27 @@ func frame(frame: DragFrame) -> DragResult:
     var results: Array[DragResult] = []
     for child in _children:
         results.append(child.frame(frame))
-    
+
     # Compute target positions from each result's dragged element
     var target_positions: Array[Vector2] = []
     for r in results:
         var elem = _find_element_by_id(r.preview, ctx.dragged_id)
         if elem:
             target_positions.append(elem.global_transform.origin)
-    
+
     # Delaunay triangulation for pointer → barycentric weights
     var weights = _compute_delaunay_weights(frame.pointer, target_positions)
-    
+
     # Weighted interpolation of preview views
     var layered_items: Array[LayeredDragElements] = []
     for r in results:
         layered_items.append(_layer(r.preview))
-    
+
     var interpolated = InterpolationEngine.lerp_layered_weighted(layered_items, weights)
-    
+
     # Build preview from interpolated layers
     var preview = _unlayer(interpolated)
-    
+
     var result = DragResult.new()
     result.preview = preview
     result.drop_state = results[_nearest_index(weights)].drop_state
@@ -201,7 +201,7 @@ func frame(frame: DragFrame) -> DragResult:
             result.gap = 0.0
             result.active_path = "dropTarget"
             return result
-    
+
     # Not over target - return current state as preview
     var result = DragResult.new()
     result.preview = ctx.draggable.call(ctx.start_state)
@@ -240,12 +240,12 @@ func frame(frame: DragFrame) -> DragResult:
         if _follow_spec:
             var new_op = drag_spec_to_behavior(_follow_spec, ctx)
             return new_op.frame(frame)
-    
+
     # Subsequent frames: use follow spec
     if _follow_spec:
         var op = drag_spec_to_behavior(_follow_spec, ctx)
         return op.frame(frame)
-    
+
     # Fallback
     var result = DragResult.new()
     result.preview = ctx.draggable.call(ctx.start_state)

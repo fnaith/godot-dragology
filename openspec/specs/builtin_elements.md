@@ -1,7 +1,7 @@
 # Spec: Built-in SVG-like Elements
 
-**Status**: Active  
-**Related**: `drag_element.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_element.md`, ADR-0001
 **Upstream**: SVG elements in `src/demos/` — rect, circle, line, polygon, path, text, g, image
 
 ---

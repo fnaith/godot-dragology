@@ -1,7 +1,7 @@
 # Proposal: Core Skeleton (001-core-skeleton)
 
-**Status**: In Progress (P0-P1 complete; P2-P5 partially delivered)  
-**Related ADR**: 0001 (rendering model: single custom node element model with component protocol)  
+**Status**: In Progress (P0-P1 complete; P2-P5 partially delivered)
+**Related ADR**: 0001 (rendering model: single custom node element model with component protocol)
 **Related Specs**: `drag_element.md`, `builtin_elements.md`, `drag_spec.md`, `speculative_renderer.md`, `interpolation_engine.md`, `sync_layer.md`, `cobyla_optimizer.md`, `primitives.md`, `modifiers.md`, `combinators.md`, `acceptance_examples.md`
 
 ---

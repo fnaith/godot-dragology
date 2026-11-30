@@ -1,7 +1,7 @@
 # Spec: DragSpec AST & Builder (d.* API)
 
-**Status**: Active  
-**Related**: `drag_element.md`, ADR-0001  
+**Status**: Active
+**Related**: `drag_element.md`, ADR-0001
 **Upstream**: `DragSpec.tsx` (d.* builder), `op/index.tsx` (Operator base), `op/Modifier`, `ops/*.tsx`
 
 ---
@@ -244,7 +244,7 @@ func drag_spec_to_behavior(spec: DragSpec, ctx: DragInitContext) -> Operator:
         result = WithOverlayOp.new(ctx, result, spec.overlay)
     if spec.with_chaining:
         result = WithChainingOp.new(ctx, result)
-    
+
     return result
 ```
 
