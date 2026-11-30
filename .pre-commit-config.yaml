@@ -3,6 +3,4 @@ repos:
     rev: v2.3.0
     hooks:
     -   id: trailing-whitespace
-        exclude: .+addons.+
     -   id: end-of-file-fixer
-        exclude: .+addons.+
