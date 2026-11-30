@@ -6,7 +6,7 @@ This directory contains Architecture Decision Records for the Dragology Godot ad
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| [0001](0001-adopt-protocol-driven-element-model-for-dragology-port.md) | Adopt a protocol-driven custom node element model for the Dragology Godot addon port | Proposed | 2026-11-29 |
+| [0001](0001-adopt-protocol-driven-element-model-for-dragology-port.md) | Adopt a protocol-driven custom node element model for the Dragology Godot addon port | Accepted | 2026-11-29 |
 
 ## Conventions
 

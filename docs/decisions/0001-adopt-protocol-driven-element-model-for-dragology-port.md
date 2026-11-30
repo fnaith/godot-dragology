@@ -1,6 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
+accepted-date: 2026-11-30
 decision-makers: ["fnaith"]
 consulted: []
 informed: []
