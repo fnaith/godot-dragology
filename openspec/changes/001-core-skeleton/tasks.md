@@ -108,7 +108,7 @@
 - [x] **T9.1**: Sync `tasks.md` with actual delivered work (this update)
 - [x] **T9.2**: Reconcile `proposal.md`/`design.md` scope text to reflect actual P0-P5 delivery and remaining gaps
 - [x] **T9.3**: Decide handling for change-level `specs/**/*.md` artifact — **decision (2026-11-29, Option A)**: keep change open; intentionally omit change-level delta specs because canonical specs already live in `openspec/specs/` (11 files). `openspec status` will continue to show specs artifact incomplete; this is accepted bookkeeping debt until archive/restructure.
-- [ ] **T9.4**: On completion/archive: summarize implemented vs planned, note follow-ups, verify 6 acceptance examples still pass
+- [x] **T9.4**: Closeout summary (2026-11-30) ??harness green (P0+P1 13, optimization 13, transform 24, interpolation 22, paths 25, P2 48, natural-neighbor 10, bounds/layers 58, delaunay 11, user-ops 6, path-semantics 19, examples 6). Implemented: core skeleton, transform/paths/interpolation, P2 elements/render/sync/stacking/overlay, P3 ops, P4 COBYLA+DistanceMinimizer (T4.5 parity port), P5 6 examples, feasible upstream parity/adaptations, T4.6 perf, T8 visual baselines. Follow-ups: bounds-based emerge interpolation parity, PathElement curves/arcs beyond M/L/H/V/Z, Control first-class wrapper strategy, Cassini oval todo upstream, change-level delta-spec bookkeeping (Option A accepted).
 
 ---
 
