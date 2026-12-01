@@ -12,11 +12,14 @@ func frame(p_frame: DragFrame) -> DragResult:
     var inner_result = inner.frame(p_frame) if inner else null
     if inner_result == null:
         return null
-    # Detach dragged element: make it follow pointer directly
+    # Detach dragged element: make it follow pointer while preserving grab anchor.
     if inner_result.preview:
+        inner_result.preview.update_global_transforms()
         var dragged_elem = _find_element_by_id(inner_result.preview, _dragged_id)
         if dragged_elem:
-            dragged_elem.transform.origin = p_frame.pointer
+            var anchor_global = dragged_elem.global_transform * ctx.anchor_pos
+            var delta = p_frame.pointer - anchor_global
+            dragged_elem.transform.origin += delta
     var result = DragResult.new()
     result.preview = inner_result.preview
     result.drop_state = inner_result.drop_state

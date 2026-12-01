@@ -39,9 +39,15 @@ func _create_node(p_id: String, p_layer: Dictionary) -> void:
 		push_error("SyncLayer: cannot create node for element type %s" % element.get_class())
 		return
 
-	node.name = p_id
-	if canvas:
-		canvas.add_child(node)
+	if node is Control:
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var external = node.get_parent() != null and node.get_parent() != canvas
+	node.set_meta("_dragology_external", external)
+	if not external:
+		node.name = p_id
+		if canvas and node.get_parent() != canvas:
+			canvas.add_child(node)
 	node_pool[p_id] = node
 	_managed_ids.append(p_id)
 
@@ -142,6 +148,9 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 		var scl = t.get_scale()
 		if p_node.scale != scl:
 			p_node.scale = scl
+		var pivot = p_element.props.get("pivot_offset", Vector2.ZERO)
+		if p_node.pivot_offset != pivot:
+			p_node.pivot_offset = pivot
 		var sz = Vector2(p_element.width, p_element.height)
 		if p_node.size != sz:
 			p_node.size = sz
@@ -228,6 +237,9 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 			var box = Vector2(400, 100)
 			if p_node.size != box:
 				p_node.size = box
+			var pivot = box / 2.0
+			if p_node.pivot_offset != pivot:
+				p_node.pivot_offset = pivot
 			var target_pos = pos - box / 2.0
 			if p_node.position != target_pos:
 				p_node.position = target_pos
@@ -338,12 +350,16 @@ func _apply_stacking_path(p_node: Node, p_stacking_path: Array) -> void:
 func _remove_node(p_id: String) -> void:
 	if node_pool.has(p_id):
 		var node = node_pool[p_id]
-		if node.get_parent():
-			node.get_parent().remove_child(node)
-		if _free_pool.size() < MAX_FREE_POOL:
-			_free_pool.append(node)
-		else:
-			node.queue_free()
+		var external = node.has_meta("_dragology_external") and bool(node.get_meta("_dragology_external"))
+		if not external:
+			if node.get_parent():
+				node.get_parent().remove_child(node)
+			if _free_pool.size() < MAX_FREE_POOL:
+				_free_pool.append(node)
+			else:
+				node.queue_free()
+		if node.has_meta("_dragology_external"):
+			node.remove_meta("_dragology_external")
 		node_pool.erase(p_id)
 		_managed_ids.erase(p_id)
 

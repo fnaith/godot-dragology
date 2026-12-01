@@ -21,6 +21,13 @@ Constraints: GDScript only, Godot 4.7, GL Compatibility, Jolt Physics, addon in 
 - Full CanvasLayer/Camera2D/SubViewport support matrix (Phase 2).
 - Path curve/arc, bounds-based emerge parity, Cassini oval.
 
+## Phase 1 Support Boundary
+
+Matches ADR-0002 Phase 1 scope:
+- **Supported**: Node2D host (`DragController`) in normal 2D scene; Control host MVP in normal UI tree; mouse/pointer single-input drag lifecycle; shared DragSpec/operator/speculative semantics; Control wrapper/adaptor for common Control properties.
+- **Not supported in Phase 1**: Node2D+Control interleaved in one shared drag canvas; full multitouch/gesture; full Camera2D/CanvasLayer/SubViewport matrix; editor visual designer.
+- **Acceptance targets**: Node2D `Mini Inventory` mini-game, Control `Card Hand Manager` mini-game, existing Node2D examples/harness green.
+
 ## Decisions
 
 ### 1) Shared drag session core

@@ -19,10 +19,18 @@ def prepare():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / ".gdignore").touch(exist_ok=True)
 
-def run_godot(args, tag):
+def run_godot(args, tag, timeout=180):
     prepare()
-    p = subprocess.run([GODOT] + args, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+    try:
+        p = subprocess.run([GODOT] + args, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or "") if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
+        err = (e.stderr or "") if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
+        (OUT / f"{tag}.out.log").write_text(out, encoding="utf-8")
+        (OUT / f"{tag}.err.log").write_text(err, encoding="utf-8")
+        print(f"FAIL: {tag} timed out after {timeout}s")
+        sys.exit(1)
     (OUT / f"{tag}.out.log").write_text(p.stdout, encoding="utf-8")
     (OUT / f"{tag}.err.log").write_text(p.stderr, encoding="utf-8")
     combined = p.stdout + p.stderr
@@ -41,6 +49,27 @@ def main():
                      "test_scene")
     if code != 0:
         print(f"FAIL: test_scene exited with code {code}")
+        sys.exit(code)
+
+    # 1b. Run DragController characterization tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_drag_controller.tscn"],
+                     "test_drag_controller")
+    if code != 0:
+        print(f"FAIL: test_drag_controller exited with code {code}")
+        sys.exit(code)
+
+    # 1c. Run Control wrapper tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_control_wrapper.tscn"],
+                     "test_control_wrapper")
+    if code != 0:
+        print(f"FAIL: test_control_wrapper exited with code {code}")
+        sys.exit(code)
+
+    # 1d. Run Control host tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_control_host.tscn"],
+                     "test_control_host")
+    if code != 0:
+        print(f"FAIL: test_control_host exited with code {code}")
         sys.exit(code)
 
     # 2. Run optimization tests (P4)
@@ -120,6 +149,13 @@ def main():
         print(f"FAIL: test_examples exited with code {code}")
         sys.exit(code)
 
+    # 5b. Run mini-games smoke tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_mini_games.tscn"],
+                     "test_mini_games")
+    if code != 0:
+        print(f"FAIL: test_mini_games exited with code {code}")
+        sys.exit(code)
+
     # 4. Run CLI harness (JSON report)
     code = run_godot(["--headless", "--path", ".", "-s", "res://harness/cli.gd"],
                      "cli")
@@ -151,6 +187,30 @@ def main():
         print("FAIL: test output missing success marker")
         sys.exit(1)
 
+    dc_log = (OUT / "test_drag_controller.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) DragController Characterization Tests Passed", dc_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} drag-controller characterization tests passed")
+    else:
+        print("FAIL: drag-controller characterization test output missing success marker or failures")
+        sys.exit(1)
+
+    cw_log = (OUT / "test_control_wrapper.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Control Wrapper Tests Passed", cw_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} control-wrapper tests passed")
+    else:
+        print("FAIL: control-wrapper test output missing success marker or failures")
+        sys.exit(1)
+
+    ch_log = (OUT / "test_control_host.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Control Host Tests Passed", ch_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} control-host tests passed")
+    else:
+        print("FAIL: control-host test output missing success marker or failures")
+        sys.exit(1)
+
     opt_log = (OUT / "test_optimization.out.log").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"(\d+)/(\d+) Optimization Tests Passed", opt_log)
     if m and m.group(1) == m.group(2):
@@ -168,10 +228,19 @@ def main():
         sys.exit(1)
 
     ex_log = (OUT / "test_examples.out.log").read_text(encoding="utf-8", errors="replace")
-    if "6/6 Examples Loaded" in ex_log:
-        print("PASS: All 6 examples loaded")
+    m = re.search(r"(\d+)/(\d+) Examples Loaded", ex_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} examples loaded")
     else:
-        print("FAIL: examples test output missing success marker")
+        print("FAIL: examples test output missing success marker or failures")
+        sys.exit(1)
+
+    mg_log = (OUT / "test_mini_games.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Mini Games Smoke Tests Passed", mg_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} mini-games smoke tests passed")
+    else:
+        print("FAIL: mini-games smoke test output missing success marker or failures")
         sys.exit(1)
 
     ip_log = (OUT / "test_interpolation.out.log").read_text(encoding="utf-8", errors="replace")
@@ -238,7 +307,7 @@ def main():
         print("FAIL: path-semantics test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples)")
+    print("PASS: All tests verified (P0+P1 + drag-controller + control-wrapper + control-host + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples + mini-games)")
 
 if __name__ == "__main__":
     main()
