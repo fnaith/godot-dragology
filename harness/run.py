@@ -72,6 +72,41 @@ def main():
         print(f"FAIL: test_control_host exited with code {code}")
         sys.exit(code)
 
+    # 1e. Run embedding smoke tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_embedding_smoke.tscn"],
+                     "test_embedding_smoke")
+    if code != 0:
+        print(f"FAIL: test_embedding_smoke exited with code {code}")
+        sys.exit(code)
+
+    # 1f. Run embedding Camera2D tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_embedding_camera2d.tscn"],
+                     "test_embedding_camera2d")
+    if code != 0:
+        print(f"FAIL: test_embedding_camera2d exited with code {code}")
+        sys.exit(code)
+
+    # 1g. Run embedding CanvasLayer tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_embedding_canvaslayer.tscn"],
+                     "test_embedding_canvaslayer")
+    if code != 0:
+        print(f"FAIL: test_embedding_canvaslayer exited with code {code}")
+        sys.exit(code)
+
+    # 1h. Run embedding scaled control tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_embedding_scaled_control.tscn"],
+                     "test_embedding_scaled_control")
+    if code != 0:
+        print(f"FAIL: test_embedding_scaled_control exited with code {code}")
+        sys.exit(code)
+
+    # 1i. Run embedding SubViewport tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_embedding_subviewport.tscn"],
+                     "test_embedding_subviewport")
+    if code != 0:
+        print(f"FAIL: test_embedding_subviewport exited with code {code}")
+        sys.exit(code)
+
     # 2. Run optimization tests (P4)
     code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_optimization.tscn", "--quit"],
                      "test_optimization")
@@ -211,6 +246,46 @@ def main():
         print("FAIL: control-host test output missing success marker or failures")
         sys.exit(1)
 
+    es_log = (OUT / "test_embedding_smoke.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Embedding Smoke Tests Passed", es_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} embedding-smoke tests passed")
+    else:
+        print("FAIL: embedding-smoke test output missing success marker or failures")
+        sys.exit(1)
+
+    ec_log = (OUT / "test_embedding_camera2d.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Embedding Camera2D Tests Passed", ec_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} embedding-camera2d tests passed")
+    else:
+        print("FAIL: embedding-camera2d test output missing success marker or failures")
+        sys.exit(1)
+
+    ecl_log = (OUT / "test_embedding_canvaslayer.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Embedding CanvasLayer Tests Passed", ecl_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} embedding-canvaslayer tests passed")
+    else:
+        print("FAIL: embedding-canvaslayer test output missing success marker or failures")
+        sys.exit(1)
+
+    esc_log = (OUT / "test_embedding_scaled_control.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Embedding Scaled Control Tests Passed", esc_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} embedding-scaled-control tests passed")
+    else:
+        print("FAIL: embedding-scaled-control test output missing success marker or failures")
+        sys.exit(1)
+
+    esv_log = (OUT / "test_embedding_subviewport.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) Embedding SubViewport Tests Passed", esv_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} embedding-subviewport tests passed")
+    else:
+        print("FAIL: embedding-subviewport test output missing success marker or failures")
+        sys.exit(1)
+
     opt_log = (OUT / "test_optimization.out.log").read_text(encoding="utf-8", errors="replace")
     m = re.search(r"(\d+)/(\d+) Optimization Tests Passed", opt_log)
     if m and m.group(1) == m.group(2):
@@ -307,7 +382,7 @@ def main():
         print("FAIL: path-semantics test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + drag-controller + control-wrapper + control-host + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples + mini-games)")
+    print("PASS: All tests verified (P0+P1 + drag-controller + control-wrapper + control-host + embedding-smoke + embedding-camera2d + embedding-canvaslayer + embedding-scaled-control + embedding-subviewport + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples + mini-games)")
 
 if __name__ == "__main__":
     main()

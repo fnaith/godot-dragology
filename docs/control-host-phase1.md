@@ -37,6 +37,7 @@ Supported:
 - Single pointer mouse/GUI input lifecycle.
 - Shared DragSpec/operator/speculative semantics.
 - Control wrapper for common Control properties.
+- Scaled/transformed Control containers (Phase 2 embedding verification): `ControlDragController` maps GUI pointer via canvas global transform.
 
 Not supported in Phase 1:
 - Node2D+Control interleaved in one shared drag canvas.

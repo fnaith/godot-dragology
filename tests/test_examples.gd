@@ -11,6 +11,7 @@ func _ready() -> void:
 		"res://addons/dragology/examples/timeline_example.tscn",
 		"res://addons/dragology/examples/mini_inventory_example.tscn",
 		"res://addons/dragology/examples/card_hand_manager_example.tscn",
+		"res://addons/dragology/examples/embedding_showcase_example.tscn",
 	]
 	var passed = 0
 	for scene_path in scenes:

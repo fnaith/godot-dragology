@@ -39,14 +39,19 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			var pos = get_global_mouse_position()
+			var pos = _event_world_pos(event)
 			if event.pressed:
 				_on_pointer_down(pos)
 			else:
 				_on_pointer_up(pos)
 	elif event is InputEventMouseMotion:
-		var pos = get_global_mouse_position()
+		var pos = _event_world_pos(event)
 		_on_pointer_move(pos)
+
+func _event_world_pos(event: InputEvent) -> Vector2:
+	if event is InputEventMouse:
+		return get_canvas_transform().affine_inverse() * event.position
+	return get_global_mouse_position()
 
 func _process(_delta: float) -> void:
 	if status == Status.DRAGGING:

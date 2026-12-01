@@ -34,17 +34,21 @@ func _ready() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var pos = event.position
+		var pos = _event_local_pos(event)
 		if event.pressed:
 			_on_pointer_down(pos)
 		else:
 			_on_pointer_up(pos)
 		accept_event()
 	elif event is InputEventMouseMotion:
-		var pos = event.position
+		var pos = _event_local_pos(event)
 		_on_pointer_move(pos)
 		if status == Status.DRAGGING:
 			accept_event()
+
+func _event_local_pos(event: InputEventMouse) -> Vector2:
+	# Use global_position to be robust for scaled/transformed containers.
+	return get_global_transform_with_canvas().affine_inverse() * event.global_position
 
 func _process(_delta: float) -> void:
 	if status == Status.DRAGGING:
