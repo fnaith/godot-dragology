@@ -11,7 +11,7 @@ ADR-0001 delivered a Node2D-only Dragology core. Godot projects commonly separat
 - Add Control adaptor/wrapper path that produces `DragElement` snapshots for speculative rendering and writes accepted drag results back to Control properties.
 - Evolve pointer/frame/init context to carry host-aware pointer data while preserving existing `pointer`/`pointer_start` Vector2 behavior.
 - Extend sync/canvas abstraction so speculative previews can render in a Control host without duplicating operator/spec logic.
-- Add Control-focused tests and at least one Control acceptance example/smoke case.
+- Add Control-focused tests and two small acceptance mini-games: Node2D `Mini Inventory` and Control `Card Hand Manager`, with smoke coverage.
 
 ## Capabilities
 

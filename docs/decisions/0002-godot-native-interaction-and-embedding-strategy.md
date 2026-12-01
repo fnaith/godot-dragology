@@ -77,7 +77,7 @@ This ADR defines the target architecture and a phased implementation plan. Phase
   - `addons/dragology/renderer/sync_layer.gd` and/or new sync abstraction — support Control canvas updates or provide Control-specific sync path.
   - New files (recommended): `addons/dragology/core/drag_session.gd`, `addons/dragology/hosts/control_drag_controller.gd`, `addons/dragology/elements/control_element_wrapper.gd` (names may vary, but responsibilities must be separated).
   - `tests/` — add Control host/wrapper tests; keep existing Node2D tests unchanged.
-  - `addons/dragology/examples/` — add one Control example.
+  - `addons/dragology/examples/` — add two small acceptance games: Node2D `Mini Inventory` and Control `Card Hand Manager`.
 * **Dependencies**: No new external dependencies. GDScript/Godot built-ins only.
 * **Patterns to follow**:
   - ADR-0001 protocol-driven element model; wrapper/adaptor pattern like `CustomElementWrapper`.
@@ -113,7 +113,8 @@ This ADR defines the target architecture and a phased implementation plan. Phase
 - [ ] A custom Control can be dragged via default Control wrapper without changing its base class.
 - [ ] A custom Control with wrapper hook override can expose/apply at least one custom interpolatable property during speculative drag.
 - [ ] `DragFrame.pointer` remains backward-compatible for existing operators/tests; new pointer-context fields do not break existing callers.
-- [ ] At least one Control example is added and covered by harness/smoke test.
+- [ ] Node2D acceptance mini-game `Mini Inventory` is added and covered by harness/smoke test (drag item, slot drop target, valid/invalid drop, state commit).
+- [ ] Control acceptance mini-game `Card Hand Manager` is added and covered by harness/smoke test (drag card, reorder/play target, Control mapping/wrapper, z-order, state commit).
 - [ ] Docs include a support matrix stating Phase 1 supported/unsupported embedding cases.
 
 ## Pros and Cons of the Options

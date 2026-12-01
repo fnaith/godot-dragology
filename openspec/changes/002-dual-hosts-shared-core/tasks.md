@@ -17,11 +17,12 @@
 - [ ] 3.2 Add custom Control wrapper hook/override path for extract/apply (and optional hit-test/bounds override if needed) and verify with a test using a custom Control property.
 - [ ] 3.3 Implement Control host (recommended `addons/dragology/hosts/control_drag_controller.gd`) with Control input mapping, hit-test, drag lifecycle delegation to shared core, and drop-state commit; add headless tests for press/drag/release and miss cases.
 
-## 4. Control sync, example, and docs
+## 4. Sync, acceptance mini-games, and docs
 
 - [ ] 4.1 Extend `SyncLayer`/display abstraction to support Control host preview rendering/write-back boundaries without changing Node2D sync behavior; add/adjust tests covering Node2D sync regression and Control sync path.
-- [ ] 4.2 Add at least one Control acceptance/smoke example under `addons/dragology/examples/` and register it in harness/smoke coverage; verify the example passes headless smoke run.
-- [ ] 4.3 Document Control host usage, wrapper hook contract, and Phase 1 support matrix/limitations; verify docs reference ADR-0002 and match implemented API names.
+- [ ] 4.2 Add Node2D acceptance mini-game `Mini Inventory` under `addons/dragology/examples/` (minimal scope: drag items to inventory slots, valid/invalid drop, state commit) and register smoke coverage; verify it passes headless smoke run.
+- [ ] 4.3 Add Control acceptance mini-game `Card Hand Manager` under `addons/dragology/examples/` (minimal scope: drag/reorder/play card, Control mapping/wrapper, z-order, state commit) and register smoke coverage; verify it passes headless smoke run.
+- [ ] 4.4 Document Control host usage, wrapper hook contract, Phase 1 support matrix/limitations, and the two mini-game acceptance targets; verify docs reference ADR-0002 and match implemented API names.
 
 ## 5. Integration verification
 
