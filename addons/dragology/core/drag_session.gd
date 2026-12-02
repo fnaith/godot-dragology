@@ -45,7 +45,8 @@ func begin(p_pos: Vector2, p_draggable: Callable, p_state: Dictionary, p_idle_el
 	ctx.dragged_path = dragged_id
 	ctx.start_state = start_state.duplicate(true)
 	ctx.pointer_start = pointer_start
-	ctx.anchor_pos = elem.global_transform.affine_inverse() * p_pos
+	var local_off = elem._dragology_get_local_offset() if elem.has_method("_dragology_get_local_offset") else Vector2.ZERO
+	ctx.anchor_pos = elem.global_transform.affine_inverse() * p_pos - local_off
 	current_operator = DragSpecToBehavior.compile(current_spec, ctx)
 	if current_operator == null:
 		dragged_id = ""
@@ -98,7 +99,8 @@ func cancel() -> void:
 func _find_hit_element(p_element: DragElement, p_pointer: Vector2) -> String:
 	if p_element == null:
 		return ""
-	for child in p_element.children:
+	for i in range(p_element.children.size() - 1, -1, -1):
+		var child = p_element.children[i]
 		var found = _find_hit_element(child, p_pointer)
 		if found != "":
 			return found

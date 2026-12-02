@@ -58,7 +58,8 @@ func frame(p_frame: DragFrame) -> DragResult:
             preview.update_global_transforms()
         var elem = _find_element_by_id(preview, ctx.dragged_id)
         if elem:
-            return elem.global_transform * ctx.anchor_pos
+            var local_off = elem._dragology_get_local_offset() if elem.has_method("_dragology_get_local_offset") else Vector2.ZERO
+            return elem.global_transform * (local_off + ctx.anchor_pos)
         return Vector2(INF, INF)
 
     var options: Dictionary = {}
@@ -67,15 +68,18 @@ func frame(p_frame: DragFrame) -> DragResult:
             return _constraints_fn.call(params)
 
     var result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
-    # Normalize angles/periodic params to avoid winding jumps
+    # Normalize angle-like params to avoid winding jumps (e.g. rotary dial).
     for i in range(result_params.size()):
+        var param = _params[i] if i < _params.size() else null
+        var is_angle = _param_is_angle_like(param)
+        if not is_angle:
+            continue
         var prev = float(_last_result_params[i]) if i < _last_result_params.size() else float(result_params[i])
         var v = float(result_params[i])
-        if prev != 0.0 or v != 0.0:
-            while v - prev > 180.0:
-                v -= 360.0
-            while prev - v > 180.0:
-                v += 360.0
+        while v - prev > 180.0:
+            v -= 360.0
+        while prev - v > 180.0:
+            v += 360.0
         result_params[i] = v
     _last_result_params = []
     for i in range(result_params.size()):
@@ -96,13 +100,27 @@ func frame(p_frame: DragFrame) -> DragResult:
     preview.update_global_transforms()
     var elem = _find_element_by_id(preview, ctx.dragged_id)
     if elem:
-        var grab = elem.global_transform * ctx.anchor_pos
+        var local_off = elem._dragology_get_local_offset() if elem.has_method("_dragology_get_local_offset") else Vector2.ZERO
+        var grab = elem.global_transform * (local_off + ctx.anchor_pos)
         drag_result.gap = p_frame.pointer.distance_to(grab)
         drag_result.grab_pos = grab
     else:
         drag_result.gap = INF
     drag_result.active_path = "vary"
     return drag_result
+
+func _param_is_angle_like(p_param) -> bool:
+    var parts = []
+    if p_param is Array:
+        parts = p_param
+    else:
+        parts = [p_param]
+    for part in parts:
+        if part is String:
+            var s = part.to_lower()
+            if "angle" in s or "rotation" in s or "theta" in s or s == "rot" or s.begins_with("rot_") or s.ends_with("_deg"):
+                return true
+    return false
 
 func _find_element_by_id(p_element: DragElement, p_id: String) -> DragElement:
     if p_element == null:

@@ -242,6 +242,24 @@ func _ready() -> void:
 	var cr_r2 = cr_op2.frame(DragFrame.new(Vector2(0, 0)))
 	check(cr_r2.grab_pos != Vector2(INF, INF), "changeResult: explicit grabPos preserved")
 
+	# withInitContext: modifies ctx for inner compile
+	var wic_ctx = DragInitContext.new()
+	wic_ctx.draggable = draggable
+	wic_ctx.dragged_id = "dot"
+	wic_ctx.dragged_path = "dot"
+	wic_ctx.start_state = {"x": 0.0, "y": 0.0}
+	wic_ctx.pointer_start = Vector2.ZERO
+	wic_ctx.anchor_pos = Vector2(5, 6)
+	var captured = {"anchor": Vector2.INF}
+	var wic_spec = DragSpecBuilder.fixed({"x": 0.0, "y": 0.0}).with_init_context({"anchor_pos": Vector2.ZERO})
+	wic_spec = wic_spec.with_modifier(func(ctx, inner):
+		captured["anchor"] = ctx.anchor_pos
+		return inner
+	)
+	var wic_op = DragSpecToBehavior.compile(wic_spec, wic_ctx)
+	check(wic_op != null, "withInitContext: compiles")
+	check(captured["anchor"] == Vector2.ZERO, "withInitContext: anchor_pos patched for inner")
+
 	print("=== %d/%d P2 Tests Passed ===" % [passed, total])
 
 func _find_dot(p_element: DragElement) -> DragElement:

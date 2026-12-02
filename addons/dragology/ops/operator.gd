@@ -17,7 +17,8 @@ func _compute_grab_pos(p_preview: DragElement) -> Vector2:
     p_preview.update_global_transforms()
     var elem = _find_element_by_id(p_preview, ctx.dragged_id)
     if elem:
-        return elem.global_transform * ctx.anchor_pos
+        var local_off = elem._dragology_get_local_offset() if elem.has_method("_dragology_get_local_offset") else Vector2.ZERO
+        return elem.global_transform * (local_off + ctx.anchor_pos)
     return Vector2(INF, INF)
 
 func _find_element_by_id(p_element: DragElement, p_id: String) -> DragElement:

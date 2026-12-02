@@ -134,3 +134,21 @@ func _run_frame() -> void:
 		result.preview.update_global_transforms()
 		var layered = SpeculativeRenderer.layer_elements(result.preview)
 		sync_layer.sync(layered)
+
+func _exit_tree() -> void:
+	if _drop_tween and _drop_tween.is_valid():
+		_drop_tween.kill()
+	_drop_tween = null
+	draggable = Callable()
+	current_operator = null
+	current_spec = null
+	current_result = null
+	_idle_element = null
+	if session:
+		session.draggable = Callable()
+		session.current_operator = null
+		session.current_spec = null
+		session.current_result = null
+		session.state = {}
+		session.start_state = {}
+	sync_layer = null

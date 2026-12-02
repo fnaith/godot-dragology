@@ -12,6 +12,11 @@ func _ready() -> void:
 		"res://addons/dragology/examples/mini_inventory_example.tscn",
 		"res://addons/dragology/examples/card_hand_manager_example.tscn",
 		"res://addons/dragology/examples/embedding_showcase_example.tscn",
+		"res://addons/dragology/examples/card_piles_example.tscn",
+		"res://addons/dragology/examples/lists_in_lists_example.tscn",
+		"res://addons/dragology/examples/nodes_and_noodles_example.tscn",
+		"res://addons/dragology/examples/tactile_tessellations_example.tscn",
+		"res://addons/dragology/examples/perf_stress_example.tscn",
 	]
 	var passed = 0
 	for scene_path in scenes:

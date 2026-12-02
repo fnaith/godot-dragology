@@ -8,6 +8,9 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
     if p_spec is Dictionary:
         return FixedOp.new(p_ctx, p_spec)
 
+    if p_spec.init_context_patch != null:
+        p_ctx = _apply_init_context_patch(p_ctx, p_spec.init_context_patch)
+
     var result: Operator = null
 
     # Compile base primitive
@@ -68,3 +71,31 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
         result = WithChainingOp.new(p_ctx, result)
 
     return result
+
+static func _apply_init_context_patch(p_ctx: DragInitContext, p_patch) -> DragInitContext:
+    var patch: Dictionary = {}
+    if p_patch is Callable and p_patch.is_valid():
+        var v = p_patch.call(p_ctx)
+        patch = v if v is Dictionary else {}
+    elif p_patch is Dictionary:
+        patch = p_patch
+    var ctx = DragInitContext.new()
+    if p_ctx:
+        ctx.draggable = p_ctx.draggable
+        ctx.dragged_path = p_ctx.dragged_path
+        ctx.dragged_id = p_ctx.dragged_id
+        ctx.anchor_pos = p_ctx.anchor_pos
+        ctx.pointer_start = p_ctx.pointer_start
+        ctx.start_state = p_ctx.start_state.duplicate(true)
+        ctx.screen_pointer_start = p_ctx.screen_pointer_start
+        ctx.local_pointer_start = p_ctx.local_pointer_start
+        ctx.input_device = p_ctx.input_device
+        ctx.host_space = p_ctx.host_space
+    var key_map = {"anchorPos": "anchor_pos", "draggedId": "dragged_id", "draggedPath": "dragged_path", "pointerStart": "pointer_start", "startState": "start_state"}
+    for k in patch.keys():
+        var key = str(k)
+        if key_map.has(key):
+            key = key_map[key]
+        if key in ctx:
+            ctx.set(key, patch[key])
+    return ctx

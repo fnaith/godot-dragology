@@ -34,6 +34,9 @@ func _dragology_get_interpolatable_props() -> Dictionary:
 func _dragology_get_bounds() -> Rect2:
 	return Rect2(cx - r, cy - r, 2.0 * r, 2.0 * r)
 
+func _dragology_get_local_offset() -> Vector2:
+	return Vector2(cx, cy)
+
 func _dragology_interpolate_props(p_start: Dictionary, p_end: Dictionary, p_t: float) -> void:
 	cx = lerpf(p_start.get("cx", 0.0), p_end.get("cx", 0.0), p_t)
 	cy = lerpf(p_start.get("cy", 0.0), p_end.get("cy", 0.0), p_t)

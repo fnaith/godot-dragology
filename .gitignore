@@ -13,3 +13,5 @@ harness/out/state/
 harness/out/*.png
 harness/visual/current/
 harness/visual/diff/
+
+harness/perf_baselines/*.json

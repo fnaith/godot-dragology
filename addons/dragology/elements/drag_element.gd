@@ -57,6 +57,9 @@ func _dragology_get_bounds() -> Rect2:
     # Abstract - subclasses must override
     return Rect2(0, 0, 0, 0)
 
+func _dragology_get_local_offset() -> Vector2:
+    return Vector2.ZERO
+
 func _dragology_interpolate_props(start_props: Dictionary, end_props: Dictionary, t: float) -> void:
     var start_pos = start_props.get("position", Vector2.ZERO)
     var end_pos = end_props.get("position", Vector2.ZERO)

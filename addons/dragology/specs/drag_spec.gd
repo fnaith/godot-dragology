@@ -38,6 +38,7 @@ var change_result_func: Callable
 var has_chaining: bool = false
 var custom_factory: Callable
 var custom_modifiers: Array = []
+var init_context_patch = null # Callable(ctx)->Dictionary or Dictionary
 
 func _init(p_type: int = 0) -> void:
     type = p_type as Type
@@ -93,6 +94,10 @@ func with_chaining() -> DragSpec:
 func with_modifier(p_modifier_factory: Callable) -> DragSpec:
     # p_modifier_factory: func(ctx: DragInitContext, inner: Operator) -> Modifier
     custom_modifiers.append(p_modifier_factory)
+    return self
+
+func with_init_context(p_patch) -> DragSpec:
+    init_context_patch = p_patch
     return self
 
 func _to_string() -> String:
