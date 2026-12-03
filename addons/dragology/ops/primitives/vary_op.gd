@@ -67,7 +67,55 @@ func frame(p_frame: DragFrame) -> DragResult:
         options["constraints"] = func(params: PackedFloat64Array) -> Array:
             return _constraints_fn.call(params)
 
-    var result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+    var result_params: PackedFloat64Array
+    # Fast path: no constraints, 1-2 numeric params -> try direct linear solve (2 renders)
+    if not _constraints_fn.is_valid() and _params.size() <= 2 and _params.size() > 0:
+        var base_params = PackedFloat64Array()
+        base_params.resize(_params.size())
+        for i in range(_params.size()):
+            base_params[i] = COBYLAOptimizer.resolve_param(_state, _params[i])
+        var base_pos = params_to_point.call(base_params)
+        if base_pos != Vector2(INF, INF):
+            var err = p_frame.pointer - base_pos
+            var try_params = base_params.duplicate()
+            if _params.size() == 1:
+                # estimate 1D sensitivity
+                var p1 = base_params.duplicate()
+                p1[0] += 1.0
+                var pos1 = params_to_point.call(p1)
+                var j = pos1 - base_pos
+                var denom = j.dot(j)
+                if denom > 1e-8:
+                    try_params[0] = base_params[0] + j.dot(err) / denom
+                else:
+                    try_params[0] = base_params[0]
+                result_params = try_params
+            else:
+                var p1 = base_params.duplicate(); p1[0] += 1.0
+                var p2 = base_params.duplicate(); p2[1] += 1.0
+                var j0 = params_to_point.call(p1) - base_pos
+                var j1 = params_to_point.call(p2) - base_pos
+                var det = j0.x * j1.y - j0.y * j1.x
+                if absf(det) > 1e-8:
+                    var dx0 = (err.x * j1.y - err.y * j1.x) / det
+                    var dx1 = (j0.x * err.y - j0.y * err.x) / det
+                    try_params[0] = base_params[0] + dx0
+                    try_params[1] = base_params[1] + dx1
+                    var pred_pos = base_pos + j0 * dx0 + j1 * dx1
+                    if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
+                        result_params = try_params
+                    else:
+                        var try_pos = params_to_point.call(try_params)
+                        if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
+                            result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+                        else:
+                            result_params = try_params
+                else:
+                    result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+        else:
+            result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+    else:
+        result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
     # Normalize angle-like params to avoid winding jumps (e.g. rotary dial).
     for i in range(result_params.size()):
         var param = _params[i] if i < _params.size() else null

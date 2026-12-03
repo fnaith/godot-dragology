@@ -135,7 +135,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var ps_ctrl = ps_scene.controller
 	check(ps_ctrl != null, "perf_stress: controller exists")
-	check(ps_ctrl.state.get("items", []).size() == 40, "perf_stress: 40 tiles initial")
+	check(ps_ctrl.state.get("items", []).size() == 96, "perf_stress: 96 tiles initial")
 	# drag tile-0
 	ps_ctrl._on_pointer_down(Vector2(68, 78))
 	ps_ctrl._on_pointer_move(Vector2(200, 78))

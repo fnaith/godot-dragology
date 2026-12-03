@@ -119,3 +119,19 @@ Report: `harness/perf_baselines/baseline-full-004-sep.json` (gitignored, reprodu
 - [x] Capture full-suite baseline before optimization work (`baseline-full-004.json`).
 - [x] 4.2: SyncLayer fast paths attempted; before/after no significant idle-baseline change, no regression.
 - [x] 4.3: Separate-process perf baseline + SyncLayer/DragController cleanup eliminated cross-scenario accumulation spikes; clean baseline shows all 8 scenarios ~6.9ms avg/p95/max (see 4.3 section above).
+
+## Profiling (perf_stress, 2026-12-03)
+
+Scenario: `perf_stress_example` (12x8=96 tiles, 288 elements), vary drag, Godot 4.7.2 headless, `--disable-vsync`, 100-120 measured frames.
+
+| Stage | Avg ms/frame | Notes |
+|---|---:|---|
+| `draggable.call` (single render) | 2.06 | Build 288 elements |
+| `SpeculativeRenderer.layer_elements` | 7.89 | Layer/transform/stacking |
+| `SyncLayer.sync` | 7.95 | Node sync; unchanged-content frames still ~5.5-6.0ms due GDScript hash/loop overhead (hash-skip avoids update work) |
+| `session.frame()` incl. VaryOp | 16.44 | Includes **8 renders/frame** (DistanceMinimizer evals) |
+| End-to-end (frame+layer+sync) | 33.71 | ~30 FPS |
+
+Key finding: VaryOp unconstrained x/y drag causes 8 full renders/frame (dominant). Layer+sync are also significant due full-tree processing.
+
+Planned: P0 VaryOp fast path (no constraints, direct numeric params) -> target 1 render/frame; re-profile before/after.

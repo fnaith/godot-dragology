@@ -24,21 +24,29 @@ func _exit_tree() -> void:
 func sync(p_layered: Dictionary) -> void:
 	var by_id = p_layered.by_id if p_layered.has("by_id") else p_layered
 	var current_ids = by_id.keys()
+	var current_set = {}
+	for id in current_ids:
+		current_set[id] = true
+	var changed = false
 
 	# 1. Remove stale nodes
 	for id in _managed_ids.duplicate():
-		if id not in current_ids:
+		if not current_set.has(id):
 			_remove_node(id)
+			changed = true
 
 	# 2. Create or update nodes
 	for id in current_ids:
 		var layer = by_id[id]
 		if not node_pool.has(id):
 			_create_node(id, layer)
-		_update_node(id, layer)
+			changed = true
+		if _update_node(id, layer):
+			changed = true
 
 	# 3. Reorder by stacking_path
-	_reorder_nodes(by_id)
+	if changed:
+		_reorder_nodes(by_id)
 
 func _create_node(p_id: String, p_layer: Dictionary) -> void:
 	var element = p_layer.element
@@ -145,14 +153,14 @@ func _create_builtin_node(p_element: DragElement) -> Node:
 		return Node2D.new()
 	return null
 
-func _update_node(p_id: String, p_layer: Dictionary) -> void:
+func _update_node(p_id: String, p_layer: Dictionary) -> bool:
 	var node = node_pool.get(p_id, null)
 	if node == null:
-		return
+		return false
 	var element = p_layer.element
 	var sig = hash([element.get_class(), element.transform, element.props, p_layer.get("stacking_path", [])])
 	if _elem_sig.get(p_id, 0) == sig:
-		return
+		return false
 	_elem_sig[p_id] = sig
 
 	if element is CustomElementWrapper:
@@ -163,6 +171,7 @@ func _update_node(p_id: String, p_layer: Dictionary) -> void:
 	# Apply stacking path as z_index
 	var stacking_path = p_layer.get("stacking_path", [])
 	_apply_stacking_path(node, stacking_path)
+	return true
 
 func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 	# SpeculativeRenderer bakes accumulated transform into element.transform.

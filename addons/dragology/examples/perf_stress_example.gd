@@ -3,8 +3,8 @@ extends Node2D
 ## Large stress demo for showcasing Dragology performance.
 ## Grid of many draggable tiles (free drag) to stress render/sync.
 
-const COLS := 8
-const ROWS := 5
+const COLS := 12
+const ROWS := 8
 const TILE_W := 56.0
 const TILE_H := 36.0
 const GAP := 6.0
