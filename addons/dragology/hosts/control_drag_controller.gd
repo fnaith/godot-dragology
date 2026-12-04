@@ -22,6 +22,10 @@ var current_result: DragResult = null
 var _idle_element: DragElement = null
 var _drop_tween: Tween = null
 
+## Frame dedupe (pointer-driven operators)
+var _last_frame_pointer := Vector2(INF, INF)
+var _last_frame_dragged_id := ""
+
 var session: DragSession = DragSession.new()
 
 func _ready() -> void:
@@ -83,10 +87,12 @@ func _on_pointer_down(p_pos: Vector2) -> void:
 		return
 	_idle_element = draggable.call(state, "") if draggable.is_valid() else null
 	session.state = state
+	_last_frame_pointer = Vector2(INF, INF)
+	_last_frame_dragged_id = ""
 	var started = session.begin(p_pos, draggable, state, _idle_element)
 	_sync_from_session()
 	if started:
-		_run_frame()
+		_run_frame(true)
 
 func _on_pointer_move(p_pos: Vector2) -> void:
 	current_pointer = p_pos
@@ -99,6 +105,8 @@ func _on_pointer_up(p_pos: Vector2) -> void:
 	if status == Status.DRAGGING:
 		var ended = session.end(p_pos)
 		_sync_from_session()
+		_last_frame_pointer = Vector2(INF, INF)
+		_last_frame_dragged_id = ""
 		var from_preview = ended.get("from_preview", null)
 		var to_preview = draggable.call(state, "") if draggable.is_valid() else null
 		if to_preview:
@@ -123,8 +131,10 @@ func _start_drop_transition(p_from: DragElement, p_to: DragElement) -> void:
 		_render_idle()
 	)
 
-func _run_frame() -> void:
+func _run_frame(p_force: bool = false) -> void:
 	if status != Status.DRAGGING:
+		return
+	if not p_force and dragged_id == _last_frame_dragged_id and current_pointer == _last_frame_pointer:
 		return
 	session.current_pointer = current_pointer
 	session.state = state
@@ -134,6 +144,8 @@ func _run_frame() -> void:
 		result.preview.update_global_transforms()
 		var layered = SpeculativeRenderer.layer_elements(result.preview)
 		sync_layer.sync(layered)
+	_last_frame_pointer = current_pointer
+	_last_frame_dragged_id = dragged_id
 
 func _exit_tree() -> void:
 	if _drop_tween and _drop_tween.is_valid():

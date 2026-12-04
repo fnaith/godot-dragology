@@ -138,4 +138,5 @@ Scenario: `perf_stress_example` (12x8=96 tiles, 288 elements), vary drag, Godot 
 Key findings:
 - P0 (VaryOp/DistanceMinimizer linear fast path for unconstrained 1-2 params) reduced render work: ~33.71ms -> ~25.19ms.
 - P1 (SyncLayer content/stack sig split, skip reorder when only content changed, typed content signature) reduced sync heavily: 7.76ms -> 0.96ms; end-to-end ~25.19ms -> ~16.98ms.
-- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs per frame; next step is P1b/P2 (incremental/dirty preview or subtree reuse) and layer cost reduction.
+- P2a (dedupe duplicate pointer-driven frame in DragController/ControlDragController) reduced real move cost: `renders/move 8 -> 4`, `avg_move_total_ms 17.08 -> 13.36`.
+- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs per frame; next step is P2b (incremental/dirty preview or subtree reuse) and layer cost reduction.
