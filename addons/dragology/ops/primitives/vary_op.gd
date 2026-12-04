@@ -11,6 +11,9 @@ var _cached_preview: DragElement = null
 var _cached_grab := Vector2(INF, INF)
 var _cached_is_translation := false
 var _cached_j0 := Vector2(1, 0)
+var _cached_j1 := Vector2(0, 1)
+var _cached_j_count := 0
+var _cached_j_valid := false
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -105,63 +108,101 @@ func frame(p_frame: DragFrame) -> DragResult:
             if base_pos != Vector2(INF, INF):
                 var err = p_frame.pointer - base_pos
                 var try_params = base_params.duplicate()
-                if _params.size() == 1:
-                    var p1 = base_params.duplicate()
-                    p1[0] += 1.0
-                    var pos1 = params_to_point.call(p1)
-                    var j = pos1 - base_pos
-                    var denom = j.dot(j)
-                    if denom > 1e-8:
-                        try_params[0] = base_params[0] + j.dot(err) / denom
-                    else:
-                        try_params[0] = base_params[0]
-                    var pred_pos_1d = base_pos + j * (try_params[0] - base_params[0])
-                    var is_translation_1d = (j - Vector2(1, 0)).length() < 0.05 or (j - Vector2(0, 1)).length() < 0.05 or (j - Vector2(-1, 0)).length() < 0.05 or (j - Vector2(0, -1)).length() < 0.05
-                    if pred_pos_1d.distance_squared_to(p_frame.pointer) <= 0.25:
+                var used_cached_j = false
+                if _params.size() == 2 and _cached_j_valid:
+                    var cj0 = _cached_j0
+                    var cj1 = _cached_j1
+                    var cdet = cj0.x * cj1.y - cj0.y * cj1.x
+                    if absf(cdet) > 1e-8:
+                        try_params[0] = base_params[0] + (err.x * cj1.y - err.y * cj1.x) / cdet
+                        try_params[1] = base_params[1] + (cj0.x * err.y - cj0.y * err.x) / cdet
                         result_params = try_params
-                        fast_translation = is_translation_1d
-                        fast_j0 = j
-                        fast_pred_grab = pred_pos_1d
-                    else:
-                        var try_pos_1d = params_to_point.call(try_params)
-                        if try_pos_1d == Vector2(INF, INF) or try_pos_1d.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
-                            result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+                        fast_j0 = cj0
+                        fast_j1 = cj1
+                        fast_pred_grab = base_pos + cj0 * (try_params[0] - base_params[0]) + cj1 * (try_params[1] - base_params[1])
+                        fast_translation = (cj0 - Vector2(1, 0)).length() < 0.05 and (cj1 - Vector2(0, 1)).length() < 0.05
+                        used_cached_j = true
+                elif _params.size() == 1 and _cached_j_valid:
+                    var cj = _cached_j0
+                    var cdenom = cj.dot(cj)
+                    if cdenom > 1e-8:
+                        try_params[0] = base_params[0] + cj.dot(err) / cdenom
+                        result_params = try_params
+                        fast_j0 = cj
+                        fast_pred_grab = base_pos + cj * (try_params[0] - base_params[0])
+                        fast_translation = (cj - Vector2(1, 0)).length() < 0.05 or (cj - Vector2(0, 1)).length() < 0.05 or (cj - Vector2(-1, 0)).length() < 0.05 or (cj - Vector2(0, -1)).length() < 0.05
+                        used_cached_j = true
+                if not used_cached_j:
+                    if _params.size() == 1:
+                        var p1 = base_params.duplicate()
+                        p1[0] += 1.0
+                        var pos1 = params_to_point.call(p1)
+                        var j = pos1 - base_pos
+                        var denom = j.dot(j)
+                        if denom > 1e-8:
+                            try_params[0] = base_params[0] + j.dot(err) / denom
                         else:
+                            try_params[0] = base_params[0]
+                        var pred_pos_1d = base_pos + j * (try_params[0] - base_params[0])
+                        var is_translation_1d = (j - Vector2(1, 0)).length() < 0.05 or (j - Vector2(0, 1)).length() < 0.05 or (j - Vector2(-1, 0)).length() < 0.05 or (j - Vector2(0, -1)).length() < 0.05
+                        if (_cached_j0 - j).length() < 0.01:
+                            _cached_j_count += 1
+                        else:
+                            _cached_j_count = 1
+                        _cached_j0 = j
+                        _cached_j_valid = _cached_j_count >= 2
+                        if pred_pos_1d.distance_squared_to(p_frame.pointer) <= 0.25:
                             result_params = try_params
                             fast_translation = is_translation_1d
                             fast_j0 = j
-                            fast_pred_grab = try_pos_1d
-                else:
-                    var p1 = base_params.duplicate(); p1[0] += 1.0
-                    var p2 = base_params.duplicate(); p2[1] += 1.0
-                    var j0 = params_to_point.call(p1) - base_pos
-                    var j1 = params_to_point.call(p2) - base_pos
-                    var det = j0.x * j1.y - j0.y * j1.x
-                    if absf(det) > 1e-8:
-                        var dx0 = (err.x * j1.y - err.y * j1.x) / det
-                        var dx1 = (j0.x * err.y - j0.y * err.x) / det
-                        try_params[0] = base_params[0] + dx0
-                        try_params[1] = base_params[1] + dx1
-                        var pred_pos = base_pos + j0 * dx0 + j1 * dx1
-                        var is_translation = (j0 - Vector2(1, 0)).length() < 0.05 and (j1 - Vector2(0, 1)).length() < 0.05
-                        if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
-                            result_params = try_params
-                            fast_translation = is_translation
-                            fast_j0 = j0
-                            fast_j1 = j1
-                            fast_pred_grab = pred_pos
+                            fast_pred_grab = pred_pos_1d
                         else:
-                            var try_pos = params_to_point.call(try_params)
-                            if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
+                            var try_pos_1d = params_to_point.call(try_params)
+                            if try_pos_1d == Vector2(INF, INF) or try_pos_1d.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
                                 result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
                             else:
+                                result_params = try_params
+                                fast_translation = is_translation_1d
+                                fast_j0 = j
+                                fast_pred_grab = try_pos_1d
+                    else:
+                        var p1 = base_params.duplicate(); p1[0] += 1.0
+                        var p2 = base_params.duplicate(); p2[1] += 1.0
+                        var j0 = params_to_point.call(p1) - base_pos
+                        var j1 = params_to_point.call(p2) - base_pos
+                        var det = j0.x * j1.y - j0.y * j1.x
+                        if absf(det) > 1e-8:
+                            var dx0 = (err.x * j1.y - err.y * j1.x) / det
+                            var dx1 = (j0.x * err.y - j0.y * err.x) / det
+                            try_params[0] = base_params[0] + dx0
+                            try_params[1] = base_params[1] + dx1
+                            var pred_pos = base_pos + j0 * dx0 + j1 * dx1
+                            var is_translation = (j0 - Vector2(1, 0)).length() < 0.05 and (j1 - Vector2(0, 1)).length() < 0.05
+                            if (_cached_j0 - j0).length() < 0.01 and (_cached_j1 - j1).length() < 0.01:
+                                _cached_j_count += 1
+                            else:
+                                _cached_j_count = 1
+                            _cached_j0 = j0
+                            _cached_j1 = j1
+                            _cached_j_valid = _cached_j_count >= 2
+                            if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
                                 result_params = try_params
                                 fast_translation = is_translation
                                 fast_j0 = j0
                                 fast_j1 = j1
-                                fast_pred_grab = try_pos
-                    else:
-                        result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+                                fast_pred_grab = pred_pos
+                            else:
+                                var try_pos = params_to_point.call(try_params)
+                                if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
+                                    result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+                                else:
+                                    result_params = try_params
+                                    fast_translation = is_translation
+                                    fast_j0 = j0
+                                    fast_j1 = j1
+                                    fast_pred_grab = try_pos
+                        else:
+                            result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
             else:
                 result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
     else:
