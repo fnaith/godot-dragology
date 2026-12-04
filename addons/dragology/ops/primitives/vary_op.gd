@@ -7,6 +7,7 @@ var _opts: Dictionary
 var _minimizer: DistanceMinimizer
 var _constraints_fn: Callable
 var _last_result_params: Array = []
+var _cached_preview: DragElement = null
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -136,6 +137,13 @@ func frame(p_frame: DragFrame) -> DragResult:
         while prev - v > 180.0:
             v += 360.0
         result_params[i] = v
+    var same_params = _last_result_params.size() == result_params.size() and _cached_preview != null
+    if same_params:
+        for i in range(result_params.size()):
+            if absf(float(_last_result_params[i]) - float(result_params[i])) > 0.0001:
+                same_params = false
+                break
+
     _last_result_params = []
     for i in range(result_params.size()):
         _last_result_params.append(result_params[i])
@@ -148,7 +156,24 @@ func frame(p_frame: DragFrame) -> DragResult:
     for i in range(_params.size()):
         COBYLAOptimizer.set_param(optimized_state, _params[i], result_params[i])
 
+    if same_params:
+        var drag_result_cached = DragResult.new()
+        drag_result_cached.preview = _cached_preview
+        drag_result_cached.drop_state = optimized_state
+        drag_result_cached.active_path = "vary"
+        _cached_preview.update_global_transforms()
+        var elem_c = _find_element_by_id(_cached_preview, ctx.dragged_id)
+        if elem_c:
+            var local_off_c = elem_c._dragology_get_local_offset() if elem_c.has_method("_dragology_get_local_offset") else Vector2.ZERO
+            var grab_c = elem_c.global_transform * (local_off_c + ctx.anchor_pos)
+            drag_result_cached.gap = p_frame.pointer.distance_to(grab_c)
+            drag_result_cached.grab_pos = grab_c
+        else:
+            drag_result_cached.gap = INF
+        return drag_result_cached
+
     var preview = ctx.draggable.call(optimized_state, ctx.dragged_id)
+    _cached_preview = preview
     var drag_result = DragResult.new()
     drag_result.preview = preview
     drag_result.drop_state = optimized_state
