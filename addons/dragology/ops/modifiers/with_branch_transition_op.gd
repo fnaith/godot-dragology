@@ -42,10 +42,12 @@ func frame(p_frame: DragFrame) -> DragResult:
 		else:
 			result.grab_pos = inner_result.grab_pos
 		result.gap = p_frame.pointer.distance_to(result.grab_pos) if result.grab_pos.is_finite() else inner_result.gap
+		result.needs_frame = true
 	else:
 		result.preview = inner_result.preview
 		result.grab_pos = inner_result.grab_pos
 		result.gap = inner_result.gap
+		result.needs_frame = inner_result.needs_frame if inner_result else false
 
 	_last_output_preview = result.preview
 	_last_output_grab_pos = result.grab_pos

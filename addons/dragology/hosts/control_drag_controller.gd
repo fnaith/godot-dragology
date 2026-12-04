@@ -25,6 +25,7 @@ var _drop_tween: Tween = null
 ## Frame dedupe (pointer-driven operators)
 var _last_frame_pointer := Vector2(INF, INF)
 var _last_frame_dragged_id := ""
+var _last_needs_frame := false
 
 var session: DragSession = DragSession.new()
 
@@ -89,6 +90,7 @@ func _on_pointer_down(p_pos: Vector2) -> void:
 	session.state = state
 	_last_frame_pointer = Vector2(INF, INF)
 	_last_frame_dragged_id = ""
+	_last_needs_frame = false
 	var started = session.begin(p_pos, draggable, state, _idle_element)
 	_sync_from_session()
 	if started:
@@ -107,6 +109,7 @@ func _on_pointer_up(p_pos: Vector2) -> void:
 		_sync_from_session()
 		_last_frame_pointer = Vector2(INF, INF)
 		_last_frame_dragged_id = ""
+		_last_needs_frame = false
 		var from_preview = ended.get("from_preview", null)
 		var to_preview = draggable.call(state, "") if draggable.is_valid() else null
 		if to_preview:
@@ -134,7 +137,7 @@ func _start_drop_transition(p_from: DragElement, p_to: DragElement) -> void:
 func _run_frame(p_force: bool = false) -> void:
 	if status != Status.DRAGGING:
 		return
-	if not p_force and dragged_id == _last_frame_dragged_id and current_pointer == _last_frame_pointer:
+	if not p_force and dragged_id == _last_frame_dragged_id and current_pointer == _last_frame_pointer and not _last_needs_frame:
 		return
 	session.current_pointer = current_pointer
 	session.state = state
@@ -146,6 +149,7 @@ func _run_frame(p_force: bool = false) -> void:
 		sync_layer.sync(layered)
 	_last_frame_pointer = current_pointer
 	_last_frame_dragged_id = dragged_id
+	_last_needs_frame = result.needs_frame if result else false
 
 func _exit_tree() -> void:
 	if _drop_tween and _drop_tween.is_valid():
