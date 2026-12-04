@@ -297,7 +297,7 @@ func _make_item_drag_spec(item: Dictionary, items_path: Array, idx: int, p_state
 	var closest = DragSpecBuilder.closest(snapped_states)
 	closest = closest.with_floating()
 	var far = DragSpecBuilder.vary(state_as_top_row, [["rows", top_index, "x"], ["rows", top_index, "y"]])
-	return closest.when_far(far, {"gap": 60.0})
+	return closest.when_far(far, {"gap": 60.0}).with_branch_transition(150)
 
 func _target_is_inside_row(original_state: Dictionary, row_item: Dictionary, target_items_path: Array) -> bool:
 	# Find if target_items_path goes through a row with same id
