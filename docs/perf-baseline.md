@@ -139,4 +139,6 @@ Key findings:
 - P0 (VaryOp/DistanceMinimizer linear fast path for unconstrained 1-2 params) reduced render work: ~33.71ms -> ~25.19ms.
 - P1 (SyncLayer content/stack sig split, skip reorder when only content changed, typed content signature) reduced sync heavily: 7.76ms -> 0.96ms; end-to-end ~25.19ms -> ~16.98ms.
 - P2a (dedupe duplicate pointer-driven frame in DragController/ControlDragController) reduced real move cost: `renders/move 8 -> 4`, `avg_move_total_ms 17.08 -> 13.36`.
-- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs per frame; next step is P2b (incremental/dirty preview or subtree reuse) and layer cost reduction.
+- P2b-1 (shallow clone in SpeculativeRenderer) removed double child cloning; perf impact negligible in this benchmark (`13.36 -> 13.33`).
+- P2b-2 (cached linear Jacobian for unconstrained 1-2 param VaryOp) reduced real move cost: `renders/move 4 -> 1`, `avg_move_total_ms 13.36 -> 7.64`.
+- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs once per move; next step is true incremental preview/subtree reuse.
