@@ -77,27 +77,31 @@ func frame(p_frame: DragFrame) -> DragResult:
         base_params.resize(_params.size())
         for i in range(_params.size()):
             base_params[i] = COBYLAOptimizer.resolve_param(_state, _params[i])
-        # Cached linear Jacobian: solve with 0 renders.
-        if _linear_j.size() == _params.size() and _linear_last_grab != Vector2(INF, INF) and _linear_last_params.size() == _params.size():
-            var err0 = p_frame.pointer - _linear_last_grab
-            var try_params0 = base_params.duplicate()
-            var ok_lin = false
-            if _params.size() == 1:
-                var j = _linear_j[0]
-                var denom = j.dot(j)
-                if denom > 1e-8:
-                    try_params0[0] = _linear_last_params[0] + j.dot(err0) / denom
-                    ok_lin = true
-            else:
-                var j0: Vector2 = _linear_j[0]
-                var j1: Vector2 = _linear_j[1]
-                var det = j0.x * j1.y - j0.y * j1.x
-                if absf(det) > 1e-8:
-                    try_params0[0] = _linear_last_params[0] + (err0.x * j1.y - err0.y * j1.x) / det
-                    try_params0[1] = _linear_last_params[1] + (j0.x * err0.y - j0.y * err0.x) / det
-                    ok_lin = true
-            if ok_lin:
-                result_params = try_params0
+        # Cached linear Jacobian: solve with 1 render (base_pos) instead of 3.
+        if _linear_j.size() == _params.size():
+            var base_pos = params_to_point.call(base_params)
+            if base_pos != Vector2(INF, INF):
+                var err = p_frame.pointer - base_pos
+                var try_params0 = base_params.duplicate()
+                var ok_lin = false
+                if _params.size() == 1:
+                    var j = _linear_j[0]
+                    var denom = j.dot(j)
+                    if denom > 1e-8:
+                        try_params0[0] = base_params[0] + j.dot(err) / denom
+                        ok_lin = true
+                else:
+                    var j0: Vector2 = _linear_j[0]
+                    var j1: Vector2 = _linear_j[1]
+                    var det = j0.x * j1.y - j0.y * j1.x
+                    if absf(det) > 1e-8:
+                        try_params0[0] = base_params[0] + (err.x * j1.y - err.y * j1.x) / det
+                        try_params0[1] = base_params[1] + (j0.x * err.y - j0.y * err.x) / det
+                        ok_lin = true
+                if ok_lin:
+                    result_params = try_params0
+                else:
+                    result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
             else:
                 result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
         else:
