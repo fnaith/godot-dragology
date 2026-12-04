@@ -14,6 +14,7 @@ var _cached_j0 := Vector2(1, 0)
 var _cached_j1 := Vector2(0, 1)
 var _cached_j_count := 0
 var _cached_j_valid := false
+var _cached_params := PackedFloat64Array()
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -104,7 +105,18 @@ func frame(p_frame: DragFrame) -> DragResult:
                 fast_j0 = j
                 fast_pred_grab = _cached_grab + j * dparam
         else:
-            var base_pos = params_to_point.call(base_params)
+            var base_pos := Vector2(INF, INF)
+            var have_base := false
+            # Stable-J model: estimate base_pos without render
+            if _cached_j_valid and _cached_preview != null and _cached_grab.is_finite() and _cached_params.size() == _params.size():
+                if _params.size() == 2:
+                    base_pos = _cached_grab + _cached_j0 * (base_params[0] - _cached_params[0]) + _cached_j1 * (base_params[1] - _cached_params[1])
+                    have_base = true
+                elif _params.size() == 1:
+                    base_pos = _cached_grab + _cached_j0 * (base_params[0] - _cached_params[0])
+                    have_base = true
+            if not have_base:
+                base_pos = params_to_point.call(base_params)
             if base_pos != Vector2(INF, INF):
                 var err = p_frame.pointer - base_pos
                 var try_params = base_params.duplicate()
@@ -249,6 +261,8 @@ func frame(p_frame: DragFrame) -> DragResult:
                 drag_result_p.gap = p_frame.pointer.distance_to(grab2)
                 drag_result_p.grab_pos = grab2
                 _cached_grab = grab2
+                _cached_params = result_params.duplicate()
+                _cached_is_translation = true
             else:
                 drag_result_p.gap = INF
             return drag_result_p
@@ -303,9 +317,14 @@ func frame(p_frame: DragFrame) -> DragResult:
         _cached_grab = grab
         _cached_is_translation = fast_translation
         _cached_j0 = fast_j0
+        _cached_j1 = fast_j1
+        _cached_params = result_params.duplicate()
 
     else:
         drag_result.gap = INF
+        _cached_grab = Vector2(INF, INF)
+        _cached_is_translation = false
+        _cached_j_valid = false
         _cached_grab = Vector2(INF, INF)
         _cached_is_translation = false
     drag_result.active_path = "vary"
