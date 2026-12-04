@@ -142,4 +142,6 @@ Key findings:
 - P2b-1 (shallow clone in SpeculativeRenderer) removed double child cloning; perf impact negligible in this benchmark (`13.36 -> 13.33`).
 - P2b-2 (cached linear Jacobian for unconstrained 1-2 param VaryOp) reduced real move cost: `renders/move 4 -> 1`, `avg_move_total_ms 13.36 -> 7.64`.
 - P2c (safe fast layer path for controller drag frames: no clone/descendents/structure rebuild) reduced drag-frame breakdown: `layer 5.07ms -> 0.58ms`, `total 7.71ms -> 3.09ms` (manual same-path probe).
-- Remaining hot spots: full-tree render/build (`draggable.call`) still runs once per move (~1.5-1.8ms in this scene) plus remaining sync/layer overhead. Next: incremental preview/subtree reuse for vary-driven drags.
+- P2b-2 follow-up fix: removed unsafe Jacobian cache reuse (broke rotary/nonlinear and branch re-entry). Per-frame Jacobian solve restored correctness; manual same-path probe after fix: `render 7.68ms`, `layer 0.61ms`, `sync 0.80ms`, `total 9.23ms` (still far below original 33.71ms).
+- P2a/P2c follow-up fix: branch-transition frames now bypass pointer dedupe (`needs_frame`), and fast layer path no longer mutates source preview transforms (fixes tactile drop jitter).
+- Remaining hot spots: full-tree render/build (`draggable.call`) + per-frame solve renders; next: incremental preview/subtree reuse for vary-driven drags.

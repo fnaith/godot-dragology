@@ -24,6 +24,11 @@
 - [x] 4.2 Implement the first justified optimization (candidate: SyncLayer free-pool reuse and unchanged-geometry fast paths) with targeted regression tests, and verify before/after metrics and `python harness/run.py` show no behavior regression. (Added SyncLayer path parse cache and CircleElement r/points reuse fast path; before/after idle baseline showed no significant change, no regression; harness green.)
 - [x] 4.3 Fixed cross-scenario measurement accumulation and added resource cleanup. `harness/perf_baseline.py` now runs each scenario in a separate Godot process to avoid in-process accumulation; `SyncLayer`/`DragController`/`ControlDragController` now clear refs/free pools on exit. Clean before/after (same code, old in-process baseline vs new separate-process baseline): new perf demos p95/max improved from ~16ms to ~6.9ms (`baseline-full-004.json` vs `baseline-full-004-sep.json`), no behavior regression, `python harness/run.py` green.
 
+## 5. Evidence and follow-up
+
+- [x] 5.1 Capture before/after perf evidence for hotspot-driven optimizations and record in `docs/perf-baseline.md` (P0/P1/P2a/P2b/P2c + follow-up fixes; perf_stress drag total 33.71ms -> 9.23ms manual probe after correctness fixes).
+- [x] 5.2 Record optimization limits/follow-ups: full draggable rebuild still runs per move; VaryOp linear cache was reverted for correctness (nonlinear/branch re-entry); next candidate is incremental preview/subtree reuse.
+
 ## Workflow follow-up
 
 - Review the plan and request apply when ready; do not implement during this proposal workflow.
