@@ -13,6 +13,7 @@ func _init(p_ctx: DragInitContext, p_target_id: String, p_state: Dictionary) -> 
 func frame(p_frame: DragFrame) -> DragResult:
     # Check if pointer is over target element
     var start_preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
+    start_preview.update_global_transforms()
     var target_element = _find_element_by_id(start_preview, _target_id)
     if target_element:
         var bounds = target_element._dragology_get_bounds()
@@ -20,6 +21,7 @@ func frame(p_frame: DragFrame) -> DragResult:
         if global_bounds.has_point(p_frame.pointer):
             var result = DragResult.new()
             result.preview = ctx.draggable.call(_state, ctx.dragged_id)
+            result.preview.update_global_transforms()
             result.drop_state = _state.duplicate(true)
             result.gap = 0.0
             result.active_path = "dropTarget"
@@ -29,6 +31,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     # Not over target
     var result = DragResult.new()
     result.preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
+    result.preview.update_global_transforms()
     result.drop_state = ctx.start_state.duplicate(true)
     result.gap = INF
     result.active_path = "dropTarget:none"
