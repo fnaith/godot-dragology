@@ -7,9 +7,6 @@ var _opts: Dictionary
 var _minimizer: DistanceMinimizer
 var _constraints_fn: Callable
 var _last_result_params: Array = []
-var _linear_j: Array = []
-var _linear_last_grab := Vector2(INF, INF)
-var _linear_last_params := PackedFloat64Array()
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -71,99 +68,59 @@ func frame(p_frame: DragFrame) -> DragResult:
             return _constraints_fn.call(params)
 
     var result_params: PackedFloat64Array
-    # Fast path: no constraints, 1-2 numeric params -> direct linear solve.
+    # Fast path: no constraints, 1-2 numeric params -> direct linear solve (per-frame Jacobian).
     if not _constraints_fn.is_valid() and _params.size() <= 2 and _params.size() > 0:
         var base_params = PackedFloat64Array()
         base_params.resize(_params.size())
         for i in range(_params.size()):
             base_params[i] = COBYLAOptimizer.resolve_param(_state, _params[i])
-        # Cached linear Jacobian: solve with 1 render (base_pos) instead of 3.
-        if _linear_j.size() == _params.size():
-            var base_pos = params_to_point.call(base_params)
-            if base_pos != Vector2(INF, INF):
-                var err = p_frame.pointer - base_pos
-                var try_params0 = base_params.duplicate()
-                var ok_lin = false
-                if _params.size() == 1:
-                    var j = _linear_j[0]
-                    var denom = j.dot(j)
-                    if denom > 1e-8:
-                        try_params0[0] = base_params[0] + j.dot(err) / denom
-                        ok_lin = true
+        var base_pos = params_to_point.call(base_params)
+        if base_pos != Vector2(INF, INF):
+            var err = p_frame.pointer - base_pos
+            var try_params = base_params.duplicate()
+            if _params.size() == 1:
+                var p1 = base_params.duplicate()
+                p1[0] += 1.0
+                var pos1 = params_to_point.call(p1)
+                var j = pos1 - base_pos
+                var denom = j.dot(j)
+                if denom > 1e-8:
+                    try_params[0] = base_params[0] + j.dot(err) / denom
                 else:
-                    var j0: Vector2 = _linear_j[0]
-                    var j1: Vector2 = _linear_j[1]
-                    var det = j0.x * j1.y - j0.y * j1.x
-                    if absf(det) > 1e-8:
-                        try_params0[0] = base_params[0] + (err.x * j1.y - err.y * j1.x) / det
-                        try_params0[1] = base_params[1] + (j0.x * err.y - j0.y * err.x) / det
-                        ok_lin = true
-                if ok_lin:
-                    result_params = try_params0
+                    try_params[0] = base_params[0]
+                var pred_pos_1d = base_pos + j * (try_params[0] - base_params[0])
+                if pred_pos_1d.distance_squared_to(p_frame.pointer) <= 0.25:
+                    result_params = try_params
                 else:
-                    result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
-            else:
-                result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
-        else:
-            var base_pos = params_to_point.call(base_params)
-            if base_pos != Vector2(INF, INF):
-                var err = p_frame.pointer - base_pos
-                var try_params = base_params.duplicate()
-                if _params.size() == 1:
-                    var p1 = base_params.duplicate()
-                    p1[0] += 1.0
-                    var pos1 = params_to_point.call(p1)
-                    var j = pos1 - base_pos
-                    var denom = j.dot(j)
-                    if denom > 1e-8:
-                        try_params[0] = base_params[0] + j.dot(err) / denom
+                    var try_pos_1d = params_to_point.call(try_params)
+                    if try_pos_1d == Vector2(INF, INF) or try_pos_1d.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
+                        result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
                     else:
-                        try_params[0] = base_params[0]
-                    var pred_pos_1d = base_pos + j * (try_params[0] - base_params[0])
-                    if pred_pos_1d.distance_squared_to(p_frame.pointer) <= 0.25:
                         result_params = try_params
-                        _linear_j = [j]
-                        _linear_last_params = try_params.duplicate()
-                        _linear_last_grab = pred_pos_1d
+            else:
+                var p1 = base_params.duplicate(); p1[0] += 1.0
+                var p2 = base_params.duplicate(); p2[1] += 1.0
+                var j0 = params_to_point.call(p1) - base_pos
+                var j1 = params_to_point.call(p2) - base_pos
+                var det = j0.x * j1.y - j0.y * j1.x
+                if absf(det) > 1e-8:
+                    var dx0 = (err.x * j1.y - err.y * j1.x) / det
+                    var dx1 = (j0.x * err.y - j0.y * err.x) / det
+                    try_params[0] = base_params[0] + dx0
+                    try_params[1] = base_params[1] + dx1
+                    var pred_pos = base_pos + j0 * dx0 + j1 * dx1
+                    if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
+                        result_params = try_params
                     else:
-                        var try_pos_1d = params_to_point.call(try_params)
-                        if try_pos_1d == Vector2(INF, INF) or try_pos_1d.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
+                        var try_pos = params_to_point.call(try_params)
+                        if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
                             result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
                         else:
                             result_params = try_params
-                            _linear_j = [j]
-                            _linear_last_params = try_params.duplicate()
-                            _linear_last_grab = try_pos_1d
                 else:
-                    var p1 = base_params.duplicate(); p1[0] += 1.0
-                    var p2 = base_params.duplicate(); p2[1] += 1.0
-                    var j0 = params_to_point.call(p1) - base_pos
-                    var j1 = params_to_point.call(p2) - base_pos
-                    var det = j0.x * j1.y - j0.y * j1.x
-                    if absf(det) > 1e-8:
-                        var dx0 = (err.x * j1.y - err.y * j1.x) / det
-                        var dx1 = (j0.x * err.y - j0.y * err.x) / det
-                        try_params[0] = base_params[0] + dx0
-                        try_params[1] = base_params[1] + dx1
-                        var pred_pos = base_pos + j0 * dx0 + j1 * dx1
-                        if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
-                            result_params = try_params
-                            _linear_j = [j0, j1]
-                            _linear_last_params = try_params.duplicate()
-                            _linear_last_grab = pred_pos
-                        else:
-                            var try_pos = params_to_point.call(try_params)
-                            if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
-                                result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
-                            else:
-                                result_params = try_params
-                                _linear_j = [j0, j1]
-                                _linear_last_params = try_params.duplicate()
-                                _linear_last_grab = try_pos
-                    else:
-                        result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
-            else:
-                result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+                    result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
+        else:
+            result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
     else:
         result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
     # Normalize angle-like params to avoid winding jumps (e.g. rotary dial).
@@ -202,12 +159,9 @@ func frame(p_frame: DragFrame) -> DragResult:
         var grab = elem.global_transform * (local_off + ctx.anchor_pos)
         drag_result.gap = p_frame.pointer.distance_to(grab)
         drag_result.grab_pos = grab
-        if _linear_j.size() == _params.size():
-            _linear_last_grab = grab
-            _linear_last_params = result_params.duplicate()
+
     else:
         drag_result.gap = INF
-        _linear_last_grab = Vector2(INF, INF)
     drag_result.active_path = "vary"
     return drag_result
 
