@@ -75,7 +75,7 @@ func _reset_for_pool() -> void:
     rx = 0.0; ry = 0.0
     fill = Color.WHITE; stroke = Color.BLACK; stroke_width = 1.0; opacity = 1.0
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var c = RectElement.new(id, props)
     c.parent = parent
     c.transform = transform
@@ -86,6 +86,7 @@ func _clone() -> DragElement:
     c.x = x; c.y = y; c.width = width; c.height = height
     c.rx = rx; c.ry = ry; c.fill = fill; c.stroke = stroke
     c.stroke_width = stroke_width; c.opacity = opacity
-    for child in children:
-        c.add_child(child._clone())
+    if p_clone_children:
+        for child in children:
+            c.add_child(child._clone())
     return c

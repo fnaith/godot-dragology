@@ -64,7 +64,7 @@ func _reset_for_pool() -> void:
     points = PackedVector2Array(); fill = Color.WHITE; stroke = Color.BLACK
     stroke_width = 1.0; opacity = 1.0; is_polygon = true
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var c = PolygonElement.new(id, props)
     c.parent = parent; c.transform = transform; c.global_transform = global_transform
     c.stacking_path = stacking_path.duplicate(); c.z_index_override = z_index_override

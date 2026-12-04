@@ -40,7 +40,7 @@ static func _extract_id_nodes(
     if p_element.props.has("dragologyZIndex") and current_id == "":
         push_warning("dragologyZIndex can only be set on elements with an id attribute. Found on <%s> without id." % p_element.get_class())
 
-    var new_stacking_path = p_stacking_path.duplicate()
+    var new_stacking_path = p_stacking_path
     if current_id != "":
         var z_index = p_element.props.get("dragologyZIndex", 0)
         if z_index is String and z_index.begins_with("/"):
@@ -68,7 +68,7 @@ static func _extract_id_nodes(
             new_children.append(result)
 
     # Clone element with updated children
-    var new_element = p_element._clone()
+    var new_element = p_element._clone(false)
     new_element.children = new_children
 
     if current_id != "":

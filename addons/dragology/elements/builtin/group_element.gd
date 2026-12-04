@@ -61,7 +61,7 @@ func _dragology_interpolate_props(p_start: Dictionary, p_end: Dictionary, p_t: f
 func _reset_for_pool() -> void:
     super._reset_for_pool()
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var c = GroupElement.new(id, props)
     c.parent = parent; c.transform = transform; c.global_transform = global_transform
     c.stacking_path = stacking_path.duplicate(); c.z_index_override = z_index_override

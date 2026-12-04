@@ -88,7 +88,7 @@ func _sync_from_control(c: Control) -> void:
 	transform = Transform2D(c.rotation, c.position).scaled(c.scale)
 	global_transform = transform
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
 	var clone = ControlElementWrapper.new(id, wrapped_node)
 	clone.parent = parent
 	clone.transform = transform

@@ -30,7 +30,7 @@ func _reset_for_pool() -> void:
     super._reset_for_pool()
     wrapped_node = null
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var clone = CustomElementWrapper.new(id, wrapped_node)
     clone.parent = parent
     clone.transform = transform

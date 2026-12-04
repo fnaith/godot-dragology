@@ -96,7 +96,7 @@ func _reset_for_pool() -> void:
     drag_spec_callback = Callable()
     _in_pool = false
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var clone = DragElement.new(id)
     clone.parent = parent
     clone.transform = transform
@@ -105,8 +105,9 @@ func _clone() -> DragElement:
     clone.z_index_override = z_index_override
     clone.props = props.duplicate(true)
     clone.drag_spec_callback = drag_spec_callback
-    for child in children:
-        clone.add_child(child._clone())
+    if p_clone_children:
+        for child in children:
+            clone.add_child(child._clone())
     return clone
 
 func _to_string() -> String:

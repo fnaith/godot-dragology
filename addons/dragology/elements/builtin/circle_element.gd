@@ -55,7 +55,7 @@ func _reset_for_pool() -> void:
 	cx = 0.0; cy = 0.0; r = 50.0
 	fill = Color.WHITE; stroke = Color.BLACK; stroke_width = 1.0; opacity = 1.0
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
 	var c = CircleElement.new(id, props)
 	c.parent = parent; c.transform = transform; c.global_transform = global_transform
 	c.stacking_path = stacking_path.duplicate(); c.z_index_override = z_index_override

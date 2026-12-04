@@ -89,7 +89,7 @@ func _reset_for_pool() -> void:
     path_data = ""; fill = Color.WHITE; stroke = Color.BLACK
     stroke_width = 1.0; opacity = 1.0
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var c = PathElement.new(id, props)
     c.parent = parent; c.transform = transform; c.global_transform = global_transform
     c.stacking_path = stacking_path.duplicate(); c.z_index_override = z_index_override

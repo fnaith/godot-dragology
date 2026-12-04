@@ -45,7 +45,7 @@ func _reset_for_pool() -> void:
     super._reset_for_pool()
     texture = null; x = 0.0; y = 0.0; width = 100.0; height = 100.0; opacity = 1.0
 
-func _clone() -> DragElement:
+func _clone(p_clone_children: bool = true) -> DragElement:
     var c = ImageElement.new(id, props)
     c.parent = parent; c.transform = transform; c.global_transform = global_transform
     c.stacking_path = stacking_path.duplicate(); c.z_index_override = z_index_override
