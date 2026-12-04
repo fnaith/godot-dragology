@@ -125,7 +125,33 @@ func _remove_item_at(state: Dictionary, items_path: Array, idx: int) -> Dictiona
 	if idx >= 0 and idx < items.size():
 		items.remove_at(idx)
 		_set_items_at_path(ns, items_path, items)
+	_prune_empty_rows(ns)
 	return ns
+
+func _prune_empty_rows(state: Dictionary) -> void:
+	# Prune nested empty rows first, then top-level empty rows.
+	for i in range(state.get("rows", []).size()):
+		var row = state["rows"][i]
+		if row is Dictionary:
+			_prune_empty_rows_in_items(row)
+	var new_rows = []
+	for row in state.get("rows", []):
+		if row is Dictionary and str(row.get("type","")) == "row" and (row.get("items", []) as Array).is_empty():
+			continue
+		new_rows.append(row)
+	state["rows"] = new_rows
+
+func _prune_empty_rows_in_items(row: Dictionary) -> void:
+	var items = row.get("items", [])
+	for it in items:
+		if it is Dictionary and str(it.get("type","")) == "row":
+			_prune_empty_rows_in_items(it)
+	var new_items = []
+	for it in items:
+		if it is Dictionary and str(it.get("type","")) == "row" and (it.get("items", []) as Array).is_empty():
+			continue
+		new_items.append(it)
+	row["items"] = new_items
 
 func _insert_item_at(state: Dictionary, items_path: Array, idx: int, item: Dictionary) -> Dictionary:
 	var ns = _clone_state(state)
