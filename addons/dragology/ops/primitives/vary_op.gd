@@ -193,12 +193,14 @@ func frame(p_frame: DragFrame) -> DragResult:
             v += 360.0
         result_params[i] = v
     # P3: incremental translation patch (skip full rebuild for pure-translation 2D vary)
+    # Only safe when the dragged element itself is the param-driven element (direct child of root).
     if fast_translation and _cached_preview != null and _cached_grab.is_finite() and fast_pred_grab.is_finite():
         var delta = fast_pred_grab - _cached_grab
         var elem_p = _find_element_by_id(_cached_preview, ctx.dragged_id)
-        if elem_p:
-            var parent_global = elem_p.parent.global_transform if elem_p.parent else Transform2D.IDENTITY
-            var local_delta = parent_global.affine_inverse().basis_xform(delta) if elem_p.parent else delta
+        var can_patch = elem_p != null and elem_p.parent != null and elem_p.parent.parent == null
+        if can_patch:
+            var parent_global = elem_p.parent.global_transform
+            var local_delta = parent_global.affine_inverse().basis_xform(delta)
             elem_p.transform.origin += local_delta
             _last_result_params = []
             for i in range(result_params.size()):
