@@ -145,7 +145,7 @@ func _run_frame(p_force: bool = false) -> void:
 	_sync_from_session()
 	if result and result.preview:
 		result.preview.update_global_transforms()
-		var layered = SpeculativeRenderer.layer_elements(result.preview)
+		var layered = SpeculativeRenderer.layer_elements_fast(result.preview)
 		sync_layer.sync(layered)
 	_last_frame_pointer = current_pointer
 	_last_frame_dragged_id = dragged_id

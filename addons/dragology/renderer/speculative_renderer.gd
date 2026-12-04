@@ -17,6 +17,55 @@ static func layer_elements(p_element: DragElement) -> Dictionary:
         by_id[""] = { "element": root_with_extracted, "stacking_path": [] }
     return { "by_id": by_id, "descendents": descendents }
 
+## Fast path for controller drag frames: no clone, no descendents, preserves children structure.
+## Mutates transforms/opacity on source elements; caller must not reuse preview structure afterwards.
+static func layer_elements_fast(p_element: DragElement) -> Dictionary:
+    var by_id: Dictionary = {}
+    _extract_id_nodes_fast(p_element, by_id, "", Transform2D.IDENTITY, 1.0, [], 0)
+    return { "by_id": by_id, "descendents": {} }
+
+static func _extract_id_nodes_fast(
+    p_element: DragElement,
+    p_by_id: Dictionary,
+    p_ancestor_id: String,
+    p_accumulated_transform: Transform2D,
+    p_accumulated_opacity: float,
+    p_stacking_path: Array,
+    p_sibling_index: int = 0
+) -> void:
+    var current_id = p_element.id
+    var element_transform = p_element.transform
+    var new_accumulated = p_accumulated_transform * element_transform
+    var element_opacity = float(p_element.props.get("opacity", 1.0))
+    var new_opacity = p_accumulated_opacity * element_opacity
+
+    var new_stacking_path = p_stacking_path
+    if current_id != "":
+        var z_index = p_element.props.get("dragologyZIndex", 0)
+        if z_index is String and z_index.begins_with("/"):
+            var abs_str = z_index.substr(1)
+            if not _is_valid_abs_z_index(abs_str):
+                new_stacking_path = [0]
+            else:
+                new_stacking_path = [int(abs_str)]
+        elif z_index is String:
+            new_stacking_path = p_stacking_path + [int(z_index) if z_index.is_valid_int() else 0, p_sibling_index]
+        else:
+            new_stacking_path = p_stacking_path + [int(z_index), p_sibling_index]
+
+    # Recurse children (no structural mutation)
+    for i in range(p_element.children.size()):
+        _extract_id_nodes_fast(p_element.children[i], p_by_id, current_id if current_id != "" else p_ancestor_id, new_accumulated, new_opacity, new_stacking_path as Array[int], i)
+
+    if current_id != "":
+        p_element.transform = new_accumulated
+        p_element.props["opacity"] = new_opacity if new_opacity != 1.0 else p_element.props.get("opacity", 1.0)
+        p_by_id[current_id] = { "element": p_element, "stacking_path": new_stacking_path }
+    elif p_element.parent == null:
+        # root with no id
+        p_element.transform = new_accumulated
+        p_by_id[""] = { "element": p_element, "stacking_path": [] }
+
 static func _extract_id_nodes(
     p_element: DragElement,
     p_by_id: Dictionary,

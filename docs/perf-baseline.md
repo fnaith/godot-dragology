@@ -141,4 +141,5 @@ Key findings:
 - P2a (dedupe duplicate pointer-driven frame in DragController/ControlDragController) reduced real move cost: `renders/move 8 -> 4`, `avg_move_total_ms 17.08 -> 13.36`.
 - P2b-1 (shallow clone in SpeculativeRenderer) removed double child cloning; perf impact negligible in this benchmark (`13.36 -> 13.33`).
 - P2b-2 (cached linear Jacobian for unconstrained 1-2 param VaryOp) reduced real move cost: `renders/move 4 -> 1`, `avg_move_total_ms 13.36 -> 7.64`.
-- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs once per move; next step is true incremental preview/subtree reuse.
+- P2c (safe fast layer path for controller drag frames: no clone/descendents/structure rebuild) reduced drag-frame breakdown: `layer 5.07ms -> 0.58ms`, `total 7.71ms -> 3.09ms` (manual same-path probe).
+- Remaining hot spots: full-tree render/build (`draggable.call`) still runs once per move (~1.5-1.8ms in this scene) plus remaining sync/layer overhead. Next: incremental preview/subtree reuse for vary-driven drags.
