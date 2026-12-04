@@ -58,13 +58,10 @@ static func _extract_id_nodes_fast(
         _extract_id_nodes_fast(p_element.children[i], p_by_id, current_id if current_id != "" else p_ancestor_id, new_accumulated, new_opacity, new_stacking_path as Array[int], i)
 
     if current_id != "":
-        p_element.transform = new_accumulated
-        p_element.props["opacity"] = new_opacity if new_opacity != 1.0 else p_element.props.get("opacity", 1.0)
-        p_by_id[current_id] = { "element": p_element, "stacking_path": new_stacking_path }
+        p_by_id[current_id] = { "element": p_element, "stacking_path": new_stacking_path, "accumulated_transform": new_accumulated, "opacity": new_opacity }
     elif p_element.parent == null:
         # root with no id
-        p_element.transform = new_accumulated
-        p_by_id[""] = { "element": p_element, "stacking_path": [] }
+        p_by_id[""] = { "element": p_element, "stacking_path": [], "accumulated_transform": new_accumulated, "opacity": new_opacity }
 
 static func _extract_id_nodes(
     p_element: DragElement,

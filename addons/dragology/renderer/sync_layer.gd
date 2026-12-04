@@ -59,7 +59,7 @@ func _create_node(p_id: String, p_layer: Dictionary) -> void:
 	if element is CustomElementWrapper:
 		node = element.wrapped_node
 	else:
-		node = _create_builtin_node(element)
+		node = _create_builtin_node(element, float(p_layer.get("opacity", element.props.get("opacity", 1.0))))
 
 	if node == null:
 		push_error("SyncLayer: cannot create node for element type %s" % element.get_class())
@@ -77,7 +77,7 @@ func _create_node(p_id: String, p_layer: Dictionary) -> void:
 	node_pool[p_id] = node
 	_managed_ids.append(p_id)
 
-func _create_builtin_node(p_element: DragElement) -> Node:
+func _create_builtin_node(p_element: DragElement, p_acc_op: float = 1.0) -> Node:
 	if p_element is RectElement:
 		var container = Node2D.new()
 		var cr = ColorRect.new()
@@ -106,7 +106,7 @@ func _create_builtin_node(p_element: DragElement) -> Node:
 			points.append(Vector2(cos(angle) * r, sin(angle) * r))
 		poly.polygon = points
 		var fill_c = p_element.props.get("fill", Color.WHITE)
-		var op = float(p_element.props.get("opacity", 1.0))
+		var op = p_acc_op
 		fill_c.a *= op
 		poly.color = fill_c
 		container.add_child(poly)
@@ -164,7 +164,9 @@ func _update_node(p_id: String, p_layer: Dictionary, p_force: bool = false) -> i
 		return 0
 	var element = p_layer.element
 	var stacking_path = p_layer.get("stacking_path", [])
-	var content_sig = _content_sig(element)
+	var acc_t: Transform2D = p_layer.get("accumulated_transform", element.transform)
+	var acc_op: float = float(p_layer.get("opacity", element.props.get("opacity", 1.0)))
+	var content_sig = _content_sig(element, acc_t, acc_op)
 	var stack_sig = hash(stacking_path)
 
 	var old_content = _elem_sig.get(p_id, -1)
@@ -180,7 +182,7 @@ func _update_node(p_id: String, p_layer: Dictionary, p_force: bool = false) -> i
 		if element is CustomElementWrapper:
 			_update_custom_node(node, element)
 		else:
-			_update_builtin_node(node, element)
+			_update_builtin_node(node, element, acc_t, acc_op)
 
 	if stack_changed:
 		_stack_sig[p_id] = stack_sig
@@ -188,32 +190,32 @@ func _update_node(p_id: String, p_layer: Dictionary, p_force: bool = false) -> i
 		return 2
 	return 1
 
-func _content_sig(p_element: DragElement) -> int:
+func _content_sig(p_element: DragElement, p_acc_t: Transform2D, p_acc_op: float) -> int:
 	# Avoid hashing full props dict for common built-ins.
 	if p_element is RectElement:
-		return hash(["RectElement", p_element.transform, p_element.x, p_element.y, p_element.width, p_element.height, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+		return hash(["RectElement", p_acc_t, p_element.x, p_element.y, p_element.width, p_element.height, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is CircleElement:
-		return hash(["CircleElement", p_element.transform, p_element.cx, p_element.cy, p_element.r, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+		return hash(["CircleElement", p_acc_t, p_element.cx, p_element.cy, p_element.r, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is LineElement:
-		return hash(["LineElement", p_element.transform, p_element.x1, p_element.y1, p_element.x2, p_element.y2, p_element.stroke, p_element.stroke_width, float(p_element.props.get("opacity", 1.0))])
+		return hash(["LineElement", p_acc_t, p_element.x1, p_element.y1, p_element.x2, p_element.y2, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is TextElement:
-		return hash(["TextElement", p_element.transform, p_element.x, p_element.y, p_element.text, p_element.font_size, p_element.fill, p_element.opacity, p_element.props.get("text_anchor", ""), p_element.props.get("dominant_baseline", "")])
+		return hash(["TextElement", p_acc_t, p_element.x, p_element.y, p_element.text, p_element.font_size, p_element.fill, p_acc_op, p_element.props.get("text_anchor", ""), p_element.props.get("dominant_baseline", "")])
 	if p_element is ImageElement:
-		return hash(["ImageElement", p_element.transform, p_element.x, p_element.y, p_element.width, p_element.height, p_element.props.get("src", ""), p_element.opacity])
+		return hash(["ImageElement", p_acc_t, p_element.x, p_element.y, p_element.width, p_element.height, p_element.props.get("src", ""), p_acc_op])
 	if p_element is PolygonElement:
-		return hash(["PolygonElement", p_element.transform, p_element.points, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+		return hash(["PolygonElement", p_acc_t, p_element.points, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is PathElement:
-		return hash(["PathElement", p_element.transform, p_element.path_data, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+		return hash(["PathElement", p_acc_t, p_element.path_data, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is GroupElement:
-		return hash(["GroupElement", p_element.transform, float(p_element.props.get("opacity", 1.0))])
+		return hash(["GroupElement", p_acc_t, p_acc_op])
 	if p_element is CustomElementWrapper:
-		return hash(["CustomElementWrapper", p_element.transform, p_element.props])
-	return hash([p_element.get_class(), p_element.transform, p_element.props])
+		return hash(["CustomElementWrapper", p_acc_t, p_element.props])
+	return hash([p_element.get_class(), p_acc_t, p_element.props])
 
-func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
-	# SpeculativeRenderer bakes accumulated transform into element.transform.
+func _update_builtin_node(p_node: Node, p_element: DragElement, p_acc_t: Transform2D = Transform2D.IDENTITY, p_acc_op: float = 1.0) -> void:
+	# SpeculativeRenderer bakes accumulated transform into element.transform (or layer.accumulated_transform).
 	# Props like x/y/cx/cy are local offsets within that baked transform.
-	var t = p_element.transform
+	var t = p_acc_t
 
 	if p_element is RectElement:
 		var pos = t * Vector2(p_element.x, p_element.y)
@@ -252,7 +254,7 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 					cr.color = p_element.fill
 			var stroke_w = float(p_element.props.get("stroke_width", 0.0))
 			var stroke_c = p_element.stroke
-			stroke_c.a *= float(p_element.opacity)
+			stroke_c.a *= p_acc_op
 			var stroke_node = container.get_node_or_null("stroke")
 			if stroke_w > 0.0 and stroke_c.a > 0.0:
 				if stroke_node == null:
@@ -297,7 +299,7 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 			if fill_node is Polygon2D:
 				(fill_node as Polygon2D).polygon = points
 			container.set_meta("_dg_circle_r", r)
-		var op = float(p_element.props.get("opacity", p_element.opacity))
+		var op = p_acc_op
 		var fill_c = p_element.fill
 		fill_c.a *= op
 		if fill_node is Polygon2D:
@@ -418,7 +420,7 @@ func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 			_path_cache[pd] = parsed
 		var pts: PackedVector2Array = parsed.get("points", PackedVector2Array())
 		var closed: bool = parsed.get("closed", false)
-		var op = float(p_element.props.get("opacity", p_element.opacity))
+		var op = p_acc_op
 		var fill_c = p_element.fill
 		fill_c.a *= op
 		var stroke_c = p_element.stroke
