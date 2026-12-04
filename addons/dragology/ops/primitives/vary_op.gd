@@ -8,6 +8,8 @@ var _minimizer: DistanceMinimizer
 var _constraints_fn: Callable
 var _last_result_params: Array = []
 var _cached_preview: DragElement = null
+var _cached_grab := Vector2(INF, INF)
+var _cached_is_translation := false
 
 func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
@@ -69,6 +71,10 @@ func frame(p_frame: DragFrame) -> DragResult:
             return _constraints_fn.call(params)
 
     var result_params: PackedFloat64Array
+    var fast_translation := false
+    var fast_j0 := Vector2.ZERO
+    var fast_j1 := Vector2.ZERO
+    var fast_pred_grab := Vector2(INF, INF)
     # Fast path: no constraints, 1-2 numeric params -> direct linear solve (per-frame Jacobian).
     if not _constraints_fn.is_valid() and _params.size() <= 2 and _params.size() > 0:
         var base_params = PackedFloat64Array()
@@ -110,14 +116,23 @@ func frame(p_frame: DragFrame) -> DragResult:
                     try_params[0] = base_params[0] + dx0
                     try_params[1] = base_params[1] + dx1
                     var pred_pos = base_pos + j0 * dx0 + j1 * dx1
+                    var is_translation = (j0 - Vector2(1, 0)).length() < 0.05 and (j1 - Vector2(0, 1)).length() < 0.05
                     if pred_pos.distance_squared_to(p_frame.pointer) <= 0.25:
                         result_params = try_params
+                        fast_translation = is_translation
+                        fast_j0 = j0
+                        fast_j1 = j1
+                        fast_pred_grab = pred_pos
                     else:
                         var try_pos = params_to_point.call(try_params)
                         if try_pos == Vector2(INF, INF) or try_pos.distance_squared_to(p_frame.pointer) > maxf(base_pos.distance_squared_to(p_frame.pointer) * 0.01, 0.25):
                             result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
                         else:
                             result_params = try_params
+                            fast_translation = is_translation
+                            fast_j0 = j0
+                            fast_j1 = j1
+                            fast_pred_grab = try_pos
                 else:
                     result_params = _minimizer.minimize(p_frame.pointer, params_to_point, options)
         else:
@@ -137,6 +152,39 @@ func frame(p_frame: DragFrame) -> DragResult:
         while prev - v > 180.0:
             v += 360.0
         result_params[i] = v
+    # P3: incremental translation patch (skip full rebuild for pure-translation 2D vary)
+    if fast_translation and _cached_preview != null and _cached_grab.is_finite() and fast_pred_grab.is_finite():
+        var delta = fast_pred_grab - _cached_grab
+        var elem_p = _find_element_by_id(_cached_preview, ctx.dragged_id)
+        if elem_p:
+            var parent_global = elem_p.parent.global_transform if elem_p.parent else Transform2D.IDENTITY
+            var local_delta = parent_global.affine_inverse().basis_xform(delta) if elem_p.parent else delta
+            elem_p.transform.origin += local_delta
+            _last_result_params = []
+            for i in range(result_params.size()):
+                _last_result_params.append(result_params[i])
+            if _minimizer and _minimizer.cur_params.size() == result_params.size():
+                for i in range(result_params.size()):
+                    _minimizer.cur_params[i] = result_params[i]
+            var optimized_state_p = _state.duplicate(true)
+            for i in range(_params.size()):
+                COBYLAOptimizer.set_param(optimized_state_p, _params[i], result_params[i])
+            var drag_result_p = DragResult.new()
+            drag_result_p.preview = _cached_preview
+            drag_result_p.drop_state = optimized_state_p
+            drag_result_p.active_path = "vary"
+            _cached_preview.update_global_transforms()
+            var elem_c2 = _find_element_by_id(_cached_preview, ctx.dragged_id)
+            if elem_c2:
+                var local_off2 = elem_c2._dragology_get_local_offset() if elem_c2.has_method("_dragology_get_local_offset") else Vector2.ZERO
+                var grab2 = elem_c2.global_transform * (local_off2 + ctx.anchor_pos)
+                drag_result_p.gap = p_frame.pointer.distance_to(grab2)
+                drag_result_p.grab_pos = grab2
+                _cached_grab = grab2
+            else:
+                drag_result_p.gap = INF
+            return drag_result_p
+
     var same_params = _last_result_params.size() == result_params.size() and _cached_preview != null
     if same_params:
         for i in range(result_params.size()):
@@ -184,9 +232,13 @@ func frame(p_frame: DragFrame) -> DragResult:
         var grab = elem.global_transform * (local_off + ctx.anchor_pos)
         drag_result.gap = p_frame.pointer.distance_to(grab)
         drag_result.grab_pos = grab
+        _cached_grab = grab
+        _cached_is_translation = fast_translation
 
     else:
         drag_result.gap = INF
+        _cached_grab = Vector2(INF, INF)
+        _cached_is_translation = false
     drag_result.active_path = "vary"
     return drag_result
 

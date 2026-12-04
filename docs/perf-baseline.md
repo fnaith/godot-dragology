@@ -144,4 +144,5 @@ Key findings:
 - P2c (safe fast layer path for controller drag frames: no clone/descendents/structure rebuild) reduced drag-frame breakdown: `layer 5.07ms -> 0.58ms`, `total 7.71ms -> 3.09ms` (manual same-path probe).
 - P2b-2 follow-up fix: removed unsafe Jacobian cache reuse (broke rotary/nonlinear and branch re-entry). Per-frame Jacobian solve restored correctness; manual same-path probe after fix: `render 7.68ms`, `layer 0.61ms`, `sync 0.80ms`, `total 9.23ms` (still far below original 33.71ms).
 - P2a/P2c follow-up fix: branch-transition frames now bypass pointer dedupe (`needs_frame`), and fast layer path no longer mutates source preview transforms (fixes tactile drop jitter).
-- Remaining hot spots: full-tree render/build (`draggable.call`) + per-frame solve renders; next: incremental preview/subtree reuse for vary-driven drags.
+- P3 (safe incremental translation patch for unconstrained 2D identity-J vary): skip final full rebuild and patch cached preview transform when mapping is pure translation. perf_stress real move probe: `renders/move 4 -> 3`, `avg_move_total_ms 9.23ms(manual probe context) -> 7.37ms`.
+- Remaining hot spots: 3 solve renders/frame in VaryOp + remaining full render/build for non-translation cases; next: skip solve renders for proven translation or incremental subtree reuse.
