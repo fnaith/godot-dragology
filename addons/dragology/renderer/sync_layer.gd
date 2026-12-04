@@ -8,7 +8,8 @@ var _free_pool: Array[Node] = []    # Reusable nodes
 const MAX_FREE_POOL = 100
 var _path_cache: Dictionary = {}    # { path_data: {points, closed} }
 const MAX_PATH_CACHE = 256
-var _elem_sig: Dictionary = {}      # { id: int } lightweight change signature
+var _elem_sig: Dictionary = {}      # { id: int } content signature
+var _stack_sig: Dictionary = {}     # { id: int } stacking signature
 
 func _exit_tree() -> void:
 	for n in _free_pool:
@@ -19,6 +20,7 @@ func _exit_tree() -> void:
 	_managed_ids.clear()
 	_path_cache.clear()
 	_elem_sig.clear()
+	_stack_sig.clear()
 	canvas = null
 
 func sync(p_layered: Dictionary) -> void:
@@ -27,25 +29,27 @@ func sync(p_layered: Dictionary) -> void:
 	var current_set = {}
 	for id in current_ids:
 		current_set[id] = true
-	var changed = false
+	var need_reorder = false
 
 	# 1. Remove stale nodes
 	for id in _managed_ids.duplicate():
 		if not current_set.has(id):
 			_remove_node(id)
-			changed = true
+			need_reorder = true
 
 	# 2. Create or update nodes
 	for id in current_ids:
 		var layer = by_id[id]
-		if not node_pool.has(id):
+		var is_new = not node_pool.has(id)
+		if is_new:
 			_create_node(id, layer)
-			changed = true
-		if _update_node(id, layer):
-			changed = true
+			need_reorder = true
+		var r = _update_node(id, layer, is_new)
+		if r == 2:
+			need_reorder = true
 
-	# 3. Reorder by stacking_path
-	if changed:
+	# 3. Reorder by stacking_path only when structure/stacking changed
+	if need_reorder:
 		_reorder_nodes(by_id)
 
 func _create_node(p_id: String, p_layer: Dictionary) -> void:
@@ -153,25 +157,58 @@ func _create_builtin_node(p_element: DragElement) -> Node:
 		return Node2D.new()
 	return null
 
-func _update_node(p_id: String, p_layer: Dictionary) -> bool:
+# Returns: 0 = unchanged, 1 = content updated, 2 = stacking changed (needs reorder)
+func _update_node(p_id: String, p_layer: Dictionary, p_force: bool = false) -> int:
 	var node = node_pool.get(p_id, null)
 	if node == null:
-		return false
+		return 0
 	var element = p_layer.element
-	var sig = hash([element.get_class(), element.transform, element.props, p_layer.get("stacking_path", [])])
-	if _elem_sig.get(p_id, 0) == sig:
-		return false
-	_elem_sig[p_id] = sig
-
-	if element is CustomElementWrapper:
-		_update_custom_node(node, element)
-	else:
-		_update_builtin_node(node, element)
-
-	# Apply stacking path as z_index
 	var stacking_path = p_layer.get("stacking_path", [])
-	_apply_stacking_path(node, stacking_path)
-	return true
+	var content_sig = _content_sig(element)
+	var stack_sig = hash(stacking_path)
+
+	var old_content = _elem_sig.get(p_id, -1)
+	var old_stack = _stack_sig.get(p_id, -1)
+	var content_changed = p_force or old_content != content_sig
+	var stack_changed = p_force or old_stack != stack_sig
+
+	if not content_changed and not stack_changed:
+		return 0
+
+	if content_changed:
+		_elem_sig[p_id] = content_sig
+		if element is CustomElementWrapper:
+			_update_custom_node(node, element)
+		else:
+			_update_builtin_node(node, element)
+
+	if stack_changed:
+		_stack_sig[p_id] = stack_sig
+		_apply_stacking_path(node, stacking_path)
+		return 2
+	return 1
+
+func _content_sig(p_element: DragElement) -> int:
+	# Avoid hashing full props dict for common built-ins.
+	if p_element is RectElement:
+		return hash(["RectElement", p_element.transform, p_element.x, p_element.y, p_element.width, p_element.height, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+	if p_element is CircleElement:
+		return hash(["CircleElement", p_element.transform, p_element.cx, p_element.cy, p_element.r, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+	if p_element is LineElement:
+		return hash(["LineElement", p_element.transform, p_element.x1, p_element.y1, p_element.x2, p_element.y2, p_element.stroke, p_element.stroke_width, float(p_element.props.get("opacity", 1.0))])
+	if p_element is TextElement:
+		return hash(["TextElement", p_element.transform, p_element.x, p_element.y, p_element.text, p_element.font_size, p_element.fill, p_element.opacity, p_element.props.get("text_anchor", ""), p_element.props.get("dominant_baseline", "")])
+	if p_element is ImageElement:
+		return hash(["ImageElement", p_element.transform, p_element.x, p_element.y, p_element.width, p_element.height, p_element.props.get("src", ""), p_element.opacity])
+	if p_element is PolygonElement:
+		return hash(["PolygonElement", p_element.transform, p_element.points, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+	if p_element is PathElement:
+		return hash(["PathElement", p_element.transform, p_element.path_data, p_element.fill, p_element.stroke, p_element.stroke_width, p_element.opacity])
+	if p_element is GroupElement:
+		return hash(["GroupElement", p_element.transform, float(p_element.props.get("opacity", 1.0))])
+	if p_element is CustomElementWrapper:
+		return hash(["CustomElementWrapper", p_element.transform, p_element.props])
+	return hash([p_element.get_class(), p_element.transform, p_element.props])
 
 func _update_builtin_node(p_node: Node, p_element: DragElement) -> void:
 	# SpeculativeRenderer bakes accumulated transform into element.transform.
@@ -459,6 +496,7 @@ func _remove_node(p_id: String) -> void:
 		node_pool.erase(p_id)
 		_managed_ids.erase(p_id)
 	_elem_sig.erase(p_id)
+	_stack_sig.erase(p_id)
 
 func _reorder_nodes(p_by_id: Dictionary) -> void:
 	var sorted_ids = p_by_id.keys()

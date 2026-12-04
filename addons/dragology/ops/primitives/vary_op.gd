@@ -68,7 +68,7 @@ func frame(p_frame: DragFrame) -> DragResult:
             return _constraints_fn.call(params)
 
     var result_params: PackedFloat64Array
-    # Fast path: no constraints, 1-2 numeric params -> try direct linear solve (2 renders)
+    # Fast path: no constraints, 1-2 numeric params -> direct linear solve.
     if not _constraints_fn.is_valid() and _params.size() <= 2 and _params.size() > 0:
         var base_params = PackedFloat64Array()
         base_params.resize(_params.size())
@@ -79,7 +79,6 @@ func frame(p_frame: DragFrame) -> DragResult:
             var err = p_frame.pointer - base_pos
             var try_params = base_params.duplicate()
             if _params.size() == 1:
-                # estimate 1D sensitivity
                 var p1 = base_params.duplicate()
                 p1[0] += 1.0
                 var pos1 = params_to_point.call(p1)

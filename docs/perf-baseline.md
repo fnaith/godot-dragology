@@ -124,14 +124,18 @@ Report: `harness/perf_baselines/baseline-full-004-sep.json` (gitignored, reprodu
 
 Scenario: `perf_stress_example` (12x8=96 tiles, 288 elements), vary drag, Godot 4.7.2 headless, `--disable-vsync`, 100-120 measured frames.
 
-| Stage | Avg ms/frame | Notes |
-|---|---:|---|
-| `draggable.call` (single render) | 2.06 | Build 288 elements |
-| `SpeculativeRenderer.layer_elements` | 7.89 | Layer/transform/stacking |
-| `SyncLayer.sync` | 7.95 | Node sync; unchanged-content frames still ~5.5-6.0ms due GDScript hash/loop overhead (hash-skip avoids update work) |
-| `session.frame()` incl. VaryOp | 16.44 | Includes **8 renders/frame** (DistanceMinimizer evals) |
-| End-to-end (frame+layer+sync) | 33.71 | ~30 FPS |
+| Stage | Before | After P0 | After P0+P1 |
+|---|---:|---:|---:|
+| `draggable.call` (single render) | 2.06 ms | ~1.2 ms* | ~1.1 ms* |
+| `SpeculativeRenderer.layer_elements` | 7.89 ms | 7.20 ms | 6.62 ms |
+| `SyncLayer.sync` | 7.95 ms | 7.76 ms | 0.96 ms |
+| `session.frame()` incl. VaryOp | 16.44 ms | 9.59 ms | 8.87 ms |
+| End-to-end (frame+layer+sync) | 33.71 ms | 25.19 ms | 16.98 ms |
+| Real `_on_pointer_move` total | n/a | n/a | 17.08 ms/move |
 
-Key finding: VaryOp unconstrained x/y drag causes 8 full renders/frame (dominant). Layer+sync are also significant due full-tree processing.
+\* per-render cost varies slightly by run; P0 reduces render count, P1 mainly reduces sync/reorder.
 
-Planned: P0 VaryOp fast path (no constraints, direct numeric params) -> target 1 render/frame; re-profile before/after.
+Key findings:
+- P0 (VaryOp/DistanceMinimizer linear fast path for unconstrained 1-2 params) reduced render work: ~33.71ms -> ~25.19ms.
+- P1 (SyncLayer content/stack sig split, skip reorder when only content changed, typed content signature) reduced sync heavily: 7.76ms -> 0.96ms; end-to-end ~25.19ms -> ~16.98ms.
+- Remaining hot spots: full-tree rebuild (`draggable.call` + layer) still runs per frame; next step is P1b/P2 (incremental/dirty preview or subtree reuse) and layer cost reduction.
