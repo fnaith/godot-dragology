@@ -101,6 +101,7 @@ func _ready() -> void:
 		"res://addons/dragology/examples/graspable_math_example.tscn",
 		"res://addons/dragology/examples/layout_editor_example.tscn",
 		"res://addons/dragology/examples/tableaux_example.tscn",
+		"res://addons/dragology/examples/zx_string_diagram_example.tscn",
 	]
 	var passed = 0
 	for scene_path in scenes:

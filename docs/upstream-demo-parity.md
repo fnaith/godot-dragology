@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 91 ported, 14 not-applicable, 1 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 92 ported, 14 not-applicable, 0 todo (all inventoried demos classified; remaining complex ports are simplified drag-core versions marked close).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -112,7 +112,7 @@ Status snapshot (2026-12-06): 91 ported, 14 not-applicable, 1 todo (remaining ar
 | two-kinds-of-tree.tsx | ../dragology/src/demos/two-kinds-of-tree.tsx | addons/dragology/examples/two_kinds_of_tree_example.gd | ported | close | Same closest/whenFar+floating+vary tree-reparent model; layout/enumeration simplified manually. |
 | weird-floating-vs-fixed.tsx | ../dragology/src/demos/weird-floating-vs-fixed.tsx | addons/dragology/examples/weird_floating_vs_fixed_example.gd | ported | close | Same closest(fixed/floating) structure; ghost opacity option not visually identical. |
 | with-pointer-delay.tsx | ../dragology/src/demos/with-pointer-delay.tsx | - | not-applicable | n/a | Custom Modifier/public-library API demo; addon has no equivalent external modifier API surface. |
-| zx-string-diagram.tsx | ../dragology/src/demos/zx-string-diagram.tsx | - | todo | pending | `reactTo`/`custom`/keyboard exist now, but demo is heavy UI/state/custom logic; needs manual port. |
+| zx-string-diagram.tsx | ../dragology/src/demos/zx-string-diagram.tsx | addons/dragology/examples/zx_string_diagram_example.gd | ported | close | Simplified core (drag spiders horizontally / reorder levels via closest states); fusion/Hopf/snake/phase rewrite rules and puzzles omitted. |
 
 ## Notes
 
