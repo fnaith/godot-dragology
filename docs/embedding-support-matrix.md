@@ -1,6 +1,6 @@
 # Embedding Support Matrix (ADR-0002 Phase 2)
 
-Status: in progress (Phase 2).
+Status: Phase 2 wrapped up (2026-12-06). Documented cases covered by headless harness tests; untested combinations remain Conditional/Unsupported.
 
 This matrix tracks Dragology embedding support for common Godot host contexts. See [ADR-0002](decisions/0002-godot-native-interaction-and-embedding-strategy.md).
 
