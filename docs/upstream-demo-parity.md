@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 90 ported, 14 not-applicable, 2 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 91 ported, 14 not-applicable, 1 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -103,7 +103,7 @@ Status snapshot (2026-12-06): 90 ported, 14 not-applicable, 2 todo (remaining ar
 | study-timeline-embed.tsx | ../dragology/src/demos/study-timeline-embed.tsx | addons/dragology/examples/study_timeline_embed_example.gd | ported | close | Same behavior/composition intent; manual function composition replaces embed(). |
 | study-timeline-substate.tsx | ../dragology/src/demos/study-timeline-substate.tsx | addons/dragology/examples/study_timeline_substate_example.gd | ported | close | Same behavior (track closest+vary+branch transition); manual state update replaces d.substate(). |
 | switch-with-sharpness.tsx | ../dragology/src/demos/switch-with-sharpness.tsx | addons/dragology/examples/switch_with_sharpness_example.gd | ported | equivalent | Same between+sharpness grid; no SVG filter shadow in Godot port. |
-| tableaux.tsx | ../dragology/src/demos/tableaux.tsx | - | todo | pending | UI/state-driven demo; not yet ported. |
+| tableaux.tsx | ../dragology/src/demos/tableaux.tsx | addons/dragology/examples/tableaux_example.gd | ported | close | Simplified jeu-de-taquin core (drag hole through legal slides via closest states); full essay/RSK/stepper/editors omitted. |
 | tactile-tessellations.tsx | ../dragology/src/demos/tactile-tessellations.tsx | addons/dragology/examples/tactile_tessellations_example.gd | ported | pending | Port exists; pairwise comparison pending. |
 | text-box.tsx | ../dragology/src/demos/text-box.tsx | - | not-applicable | n/a | Uses foreignObject text input + setState (no drag spec); not a Dragology drag-demo port target. |
 | tiles.tsx | ../dragology/src/demos/tiles.tsx | addons/dragology/examples/tiles_example.gd | ported | equivalent | Same orthogonal move closest+between+snapRadius(chain)+branchTransition behavior. |
