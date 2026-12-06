@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 88 ported, 14 not-applicable, 4 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 89 ported, 14 not-applicable, 3 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Status snapshot (2026-12-06): 88 ported, 14 not-applicable, 4 todo (remaining ar
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
 | git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | addons/dragology/examples/git_graph_surgery_example.gd | ported | close | Reparent drag core ported (closest/whenFar); rehash/gc/cherry-pick/reorder/amend/ghost/branch UI omitted. |
 | graph.tsx | ../dragology/src/demos/graph.tsx | addons/dragology/examples/graph_example.gd | ported | close | Node drag/create/delete core ported (reactTo+switchToStateAndFollow+dropTarget); endpoint substate drag/curved routing omitted. |
-| graspable-math.tsx | ../dragology/src/demos/graspable-math.tsx | - | todo | pending | Uses UI/click/state and custom interaction patterns; not yet ported. |
+| graspable-math.tsx | ../dragology/src/demos/graspable-math.tsx | addons/dragology/examples/graspable_math_example.gd | ported | close | Simplified core (drag term across equals to move side/sign-flip via closest states); general expression engine/rules/UI omitted. |
 | grid-poly.tsx | ../dragology/src/demos/grid-poly.tsx | addons/dragology/examples/grid_poly_example.gd | ported | equivalent | Same grid-point move states with duplicate-point filtering; manual enumeration replaces amb. |
 | grid-poly-vary.tsx | ../dragology/src/demos/grid-poly-vary.tsx | addons/dragology/examples/grid_poly_vary_example.gd | ported | close | Same vary+during+onDrop+withSnapRadius flow; Godot uses Vector2/array state updates instead of immer helpers. |
 | hanoi.tsx | ../dragology/src/demos/hanoi.tsx | addons/dragology/examples/hanoi_example.gd | ported | equivalent | Same legal-move enumeration/drag rules (3-disk state); manual move generation replaces amb. |
