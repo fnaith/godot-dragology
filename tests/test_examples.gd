@@ -90,6 +90,7 @@ func _ready() -> void:
 		"res://addons/dragology/examples/tromino_example.tscn",
 		"res://addons/dragology/examples/graph_example.tscn",
 		"res://addons/dragology/examples/git_graph_surgery_example.tscn",
+		"res://addons/dragology/examples/permutation_lab_example.tscn",
 	]
 	var passed = 0
 	for scene_path in scenes:

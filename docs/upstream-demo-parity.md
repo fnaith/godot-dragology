@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 80 ported, 14 not-applicable, 12 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 81 ported, 14 not-applicable, 11 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Status snapshot (2026-12-06): 80 ported, 14 not-applicable, 12 todo (remaining a
 | perm.tsx | ../dragology/src/demos/perm.tsx | addons/dragology/examples/perm_example.gd | ported | equivalent | Same reorder-by-between over all insertion positions. |
 | perm-double.tsx | ../dragology/src/demos/perm-double.tsx | addons/dragology/examples/perm_double_example.gd | ported | equivalent | Same row/column permutation enumeration with snap radius. |
 | perm-floating.tsx | ../dragology/src/demos/perm-floating.tsx | addons/dragology/examples/perm_floating_example.gd | ported | equivalent | Same closest+whenFar+floating reorder model; manual enumeration replaces amb. |
-| permutation-lab.tsx | ../dragology/src/demos/permutation-lab.tsx | - | todo | pending | `dragologyEmergeFrom`/`pin` exist now, but demo is UI-heavy; needs manual port. |
+| permutation-lab.tsx | ../dragology/src/demos/permutation-lab.tsx | addons/dragology/examples/permutation_lab_example.gd | ported | close | Simplified core (draggable one-line permutation tiles via closest permutation states); multi-view/word/braid/config UI omitted. |
 | pivot-table.tsx | ../dragology/src/demos/pivot-table.tsx | - | todo | pending | `pin`/`equal` helpers exist now, but demo is UI/state-heavy; needs manual port. |
 | plane-partition.tsx | ../dragology/src/demos/plane-partition.tsx | addons/dragology/examples/plane_partition_example.gd | ported | close | Core cube add/remove drag (closest/dropTarget/switchToStateAndFollow/whenFar) ported; fixed config, no shuffle/config UI. |
 | point-in-circle.tsx | ../dragology/src/demos/point-in-circle.tsx | addons/dragology/examples/point_in_circle_example.gd | ported | equivalent | Same vary(x,y)+distance constraint; minimal API-shape differences only. |
