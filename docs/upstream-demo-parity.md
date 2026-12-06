@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 84 ported, 14 not-applicable, 8 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 85 ported, 14 not-applicable, 7 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -18,7 +18,7 @@ Status snapshot (2026-12-06): 84 ported, 14 not-applicable, 8 todo (remaining ar
 | canvas-of-lists.tsx | ../dragology/src/demos/canvas-of-lists.tsx | addons/dragology/examples/canvas_of_lists_example.gd | ported | close | Same row vary + item closest/floating/whenFar(vary new row) behavior; manual enumeration replaces amb. |
 | card-piles.tsx | ../dragology/src/demos/card-piles.tsx | addons/dragology/examples/card_piles_example.gd | ported | pending | Port exists; pairwise comparison pending. |
 | carousel.tsx | ../dragology/src/demos/carousel.tsx | addons/dragology/examples/carousel_example.gd | ported | close | Drag navigation (slide/drag-dot) preserved; arrow/dot click navigation omitted (no click input). |
-| catalan-explorer.tsx | ../dragology/src/demos/catalan-explorer.tsx | - | todo | pending | Heavy UI/click/setState-driven explorer; not a plain Dragology drag-spec port. |
+| catalan-explorer.tsx | ../dragology/src/demos/catalan-explorer.tsx | addons/dragology/examples/catalan_explorer_example.gd | ported | close | Triangulation diagonal-flip core ported (closest between rotated tree states); multi-view/lattice/config omitted. |
 | chain-of-links.tsx | ../dragology/src/demos/chain-of-links.tsx | addons/dragology/examples/chain_of_links_example.gd | ported | close | Core vary+during+chaining drag behavior ported; mode selector UI omitted (Normal mode). |
 | change-frame.tsx | ../dragology/src/demos/change-frame.tsx | addons/dragology/examples/change_frame_example.gd | ported | equivalent | Uses new `change_frame` modifier with vary; same reflected-pointer behavior. |
 | click-and-drag.tsx | ../dragology/src/demos/click-and-drag.tsx | addons/dragology/examples/click_and_drag_example.gd | ported | close | Drag+dropTransition preserved; click-to-cycle-color omitted (no click input). |
