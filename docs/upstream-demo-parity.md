@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 87 ported, 14 not-applicable, 5 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 88 ported, 14 not-applicable, 4 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -36,7 +36,7 @@ Status snapshot (2026-12-06): 87 ported, 14 not-applicable, 5 todo (remaining ar
 | fifteen.tsx | ../dragology/src/demos/fifteen.tsx | addons/dragology/examples/fifteen_example.gd | ported | equivalent | Same blank-tile swap via closest(between)+snapRadius(chain); Godot uses dict lookup helpers. |
 | floating-dynamic-switch.tsx | ../dragology/src/demos/floating-dynamic-switch.tsx | addons/dragology/examples/floating_dynamic_switch_example.gd | ported | equivalent | Same between+withFloating(tether) behavior. |
 | frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | addons/dragology/examples/frobenius_algebra_example.gd | ported | close | Simplified core (drag generators vertically to reorder levels); algebra-axiom rewrites/puzzles/isomorphism UI omitted. |
-| frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
+| frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | addons/dragology/examples/frobenius_tangle_example.gd | ported | close | Simplified core (drag nodes freely / isotopy via vary); axiom rewrites/puzzles/goals/click actions omitted. |
 | gantt.tsx | ../dragology/src/demos/gantt.tsx | addons/dragology/examples/gantt_example.gd | ported | close | Core bar drag (lag) + duration-handle drag with derived schedule/deps ported; dep editing/critical-path/lane UI omitted. |
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
 | git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | addons/dragology/examples/git_graph_surgery_example.gd | ported | close | Reparent drag core ported (closest/whenFar); rehash/gc/cherry-pick/reorder/amend/ghost/branch UI omitted. |
