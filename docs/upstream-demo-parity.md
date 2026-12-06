@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 89 ported, 14 not-applicable, 3 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 90 ported, 14 not-applicable, 2 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Status snapshot (2026-12-06): 89 ported, 14 not-applicable, 3 todo (remaining ar
 | insert-and-remove.tsx | ../dragology/src/demos/insert-and-remove.tsx | addons/dragology/examples/insert_and_remove_example.gd | ported | close | Same switchToStateAndFollow+closest+dropTarget+whenFar structure; amb enumeration replaced by manual loops. |
 | insert-and-remove-original.tsx | ../dragology/src/demos/insert-and-remove-original.tsx | addons/dragology/examples/insert_and_remove_original_example.gd | ported | close | Same store/list/delete behavior; amb enumeration replaced by manual loops. |
 | kanban.tsx | ../dragology/src/demos/kanban.tsx | addons/dragology/examples/kanban_example.gd | ported | close | Same column/card reorder+cross-column move model; manual enumeration replaces amb. |
-| layout-editor.tsx | ../dragology/src/demos/layout-editor.tsx | - | todo | pending | UI/state-heavy layout editor; not a plain drag-spec parity target. |
+| layout-editor.tsx | ../dragology/src/demos/layout-editor.tsx | addons/dragology/examples/layout_editor_example.gd | ported | close | Simplified core (drag leaf to reorder across boxes via closest states; resize handle via vary); DOM measure/grid/gap/padding editor UI omitted. |
 | lerping-keys.tsx | ../dragology/src/demos/lerping-keys.tsx | addons/dragology/examples/lerping_keys_example.gd | ported | equivalent | Uses `dragologyKey` interpolation-key support (child pairing by dragologyKey/id). |
 | lerping-text.tsx | ../dragology/src/demos/lerping-text.tsx | addons/dragology/examples/lerping_text_example.gd | ported | equivalent | Same between-state corner drag and text labels. |
 | linear-track.tsx | ../dragology/src/demos/linear-track.tsx | addons/dragology/examples/linear_track_example.gd | ported | equivalent | Same between+snap+dropTransition structure; Godot version uses explicit node setup. |
