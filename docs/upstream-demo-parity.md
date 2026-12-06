@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 85 ported, 14 not-applicable, 7 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 86 ported, 14 not-applicable, 6 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@ Status snapshot (2026-12-06): 85 ported, 14 not-applicable, 7 todo (remaining ar
 | aztec-diamond.tsx | ../dragology/src/demos/aztec-diamond.tsx | addons/dragology/examples/aztec_diamond_example.gd | ported | close | Core flip-drag (varyFunc+closest+onDrop) ported with fixed config; height overlay/config UI omitted. |
 | between-with-vary.tsx | ../dragology/src/demos/between-with-vary.tsx | addons/dragology/examples/between_with_vary_example.gd | ported | close | Same between(vary,fixed...) structure; Godot constraint uses numeric callback form. |
 | bezier.tsx | ../dragology/src/demos/bezier.tsx | addons/dragology/examples/bezier_example.gd | ported | equivalent | Pin-based curve translation and endpoint/control vary handles ported. |
-| braid.tsx | ../dragology/src/demos/braid.tsx | - | todo | pending | `changeFrame`/`dragologyKey` exist now, but demo is braid-group/UI heavy; needs large manual port. |
+| braid.tsx | ../dragology/src/demos/braid.tsx | addons/dragology/examples/braid_example.gd | ported | close | Simplified core (drag crossings to commute far-apart braid generators via closest states); full braid relations/closure/cross-section UI omitted. |
 | braid-old.tsx | ../dragology/src/demos/braid-old.tsx | - | not-applicable | n/a | Click-to-flip crossings (setState) with no drag spec; not a portable drag demo. |
 | canvas-of-lists.tsx | ../dragology/src/demos/canvas-of-lists.tsx | addons/dragology/examples/canvas_of_lists_example.gd | ported | close | Same row vary + item closest/floating/whenFar(vary new row) behavior; manual enumeration replaces amb. |
 | card-piles.tsx | ../dragology/src/demos/card-piles.tsx | addons/dragology/examples/card_piles_example.gd | ported | pending | Port exists; pairwise comparison pending. |
