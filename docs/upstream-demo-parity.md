@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 78 ported, 14 not-applicable, 14 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 79 ported, 14 not-applicable, 13 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Status snapshot (2026-12-06): 78 ported, 14 not-applicable, 14 todo (remaining a
 | gantt.tsx | ../dragology/src/demos/gantt.tsx | - | todo | pending | Uses UI/state controls; drag behavior not yet ported. |
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
 | git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | - | todo | pending | `reactTo`/keyboard plumbing exists now, but demo is complex graph+UI; needs manual port. |
-| graph.tsx | ../dragology/src/demos/graph.tsx | - | todo | pending | `reactTo`/keyboard plumbing exists now, but demo is complex graph+UI; needs manual port. |
+| graph.tsx | ../dragology/src/demos/graph.tsx | addons/dragology/examples/graph_example.gd | ported | close | Node drag/create/delete core ported (reactTo+switchToStateAndFollow+dropTarget); endpoint substate drag/curved routing omitted. |
 | graspable-math.tsx | ../dragology/src/demos/graspable-math.tsx | - | todo | pending | Uses UI/click/state and custom interaction patterns; not yet ported. |
 | grid-poly.tsx | ../dragology/src/demos/grid-poly.tsx | addons/dragology/examples/grid_poly_example.gd | ported | equivalent | Same grid-point move states with duplicate-point filtering; manual enumeration replaces amb. |
 | grid-poly-vary.tsx | ../dragology/src/demos/grid-poly-vary.tsx | addons/dragology/examples/grid_poly_vary_example.gd | ported | close | Same vary+during+onDrop+withSnapRadius flow; Godot uses Vector2/array state updates instead of immer helpers. |
