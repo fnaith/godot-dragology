@@ -4,10 +4,12 @@ extends RefCounted
 enum Type {
     FIXED,
     VARY,
+    VARY_FUNC,
     CLOSEST,
     BETWEEN,
     DROP_TARGET,
     SWITCH_TO_STATE_AND_FOLLOW,
+    REACT_TO,
     CUSTOM,
 }
 
@@ -39,6 +41,15 @@ var has_chaining: bool = false
 var custom_factory: Callable
 var custom_modifiers: Array = []
 var init_context_patch = null # Callable(ctx)->Dictionary or Dictionary
+# reactTo
+var react_getter: Callable
+var react_callback: Callable
+# varyFunc
+var vary_init_params: Array = []
+var vary_state_from_params: Callable
+# changeFrame/changeGap
+var change_frame_func: Callable
+var change_gap_func: Callable
 
 func _init(p_type: int = 0) -> void:
     type = p_type as Type
@@ -89,6 +100,14 @@ func with_drop_transition(p_mode: String) -> DragSpec:
 
 func with_chaining() -> DragSpec:
     has_chaining = true
+    return self
+
+func change_frame(p_func: Callable) -> DragSpec:
+    change_frame_func = p_func
+    return self
+
+func change_gap(p_func: Callable) -> DragSpec:
+    change_gap_func = p_func
     return self
 
 func with_modifier(p_modifier_factory: Callable) -> DragSpec:

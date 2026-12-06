@@ -25,29 +25,68 @@ func _init(p_ctx: DragInitContext, p_state: Dictionary, p_params: Array, p_opts:
     for p in _params:
         init_params.append(COBYLAOptimizer.resolve_param(_state, p))
 
+    # Pin support: pin readers return values that must remain equal to initial values.
+    var pin_readers: Array = []
+    var pin_targets: Array = []
+    if _opts.has("pin"):
+        var pin_opt = _opts["pin"]
+        if pin_opt is Callable:
+            pin_readers = [pin_opt]
+        elif pin_opt is Array:
+            pin_readers = pin_opt.duplicate()
+        for pr in pin_readers:
+            if pr is Callable:
+                var v = pr.call(_state)
+                if v is Array:
+                    for vv in v: pin_targets.append(float(vv))
+                else:
+                    pin_targets.append(float(v))
+            else:
+                pin_targets.append(float(pr))
+
     # Count constraints
     var num_constraints = 0
-    if _opts.has("constraint"):
+    if _opts.has("constraint") and _opts["constraint"] is Callable:
         var cs = _opts["constraint"].call(_state)
         if cs is Array:
             num_constraints = cs.size()
-        else:
+        elif cs != null:
             num_constraints = 1
+    num_constraints += pin_targets.size() * 2
 
     _minimizer = DistanceMinimizer.new(init_params, num_constraints)
     _last_result_params = init_params.duplicate()
 
     # Constraint function: takes params array, returns constraint values
-    if _opts.has("constraint"):
-        var constraint_func = _opts["constraint"]
+    if (_opts.has("constraint") and _opts["constraint"] is Callable) or pin_targets.size() > 0:
+        var constraint_func: Callable = _opts["constraint"] if (_opts.has("constraint") and _opts["constraint"] is Callable) else Callable()
         _constraints_fn = func(params: PackedFloat64Array) -> Array:
             var trial_state = _state.duplicate(true)
             for i in range(_params.size()):
                 COBYLAOptimizer.set_param(trial_state, _params[i], params[i])
-            var result = constraint_func.call(trial_state)
-            if result is Array:
-                return result
-            return [float(result)]
+            var out: Array = []
+            if constraint_func.is_valid():
+                var result = constraint_func.call(trial_state)
+                if result is Array:
+                    out.append_array(result)
+                elif result != null:
+                    out.append(float(result))
+            var pin_cur: Array = []
+            for pr in pin_readers:
+                if pr is Callable:
+                    var v = pr.call(trial_state)
+                    if v is Array:
+                        for vv in v: pin_cur.append(float(vv))
+                    else:
+                        pin_cur.append(float(v))
+                else:
+                    pin_cur.append(float(pr))
+            for pi in range(min(pin_cur.size(), pin_targets.size())):
+                var cur = float(pin_cur[pi])
+                var target = float(pin_targets[pi])
+                out.append(cur - target)
+                out.append(target - cur)
+            return out
     else:
         _constraints_fn = Callable()
 

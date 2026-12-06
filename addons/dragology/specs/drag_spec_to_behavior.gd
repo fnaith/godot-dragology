@@ -19,6 +19,8 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 			result = FixedOp.new(p_ctx, p_spec.state)
 		DragSpec.Type.VARY:
 			result = VaryOp.new(p_ctx, p_spec.state, p_spec.params, p_spec.vary_opts)
+		DragSpec.Type.VARY_FUNC:
+			result = VaryFuncOp.new(p_ctx, p_spec.vary_init_params, p_spec.vary_state_from_params, p_spec.vary_opts)
 		DragSpec.Type.CLOSEST:
 			result = ClosestOp.new(p_ctx, p_spec.specs, p_spec.opts)
 		DragSpec.Type.BETWEEN:
@@ -27,6 +29,8 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 			result = DropTargetOp.new(p_ctx, p_spec.opts.get("target_id", ""), p_spec.state)
 		DragSpec.Type.SWITCH_TO_STATE_AND_FOLLOW:
 			result = SwitchToStateAndFollowOp.new(p_ctx, p_spec.state, p_spec.opts.get("id", ""), p_spec.opts.get("follow_spec", null))
+		DragSpec.Type.REACT_TO:
+			result = ReactToOp.new(p_ctx, p_spec.react_getter, p_spec.react_callback)
 		DragSpec.Type.CUSTOM:
 			if p_spec.custom_factory.is_valid():
 				result = p_spec.custom_factory.call(p_ctx)
@@ -69,6 +73,10 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 		result = WithOverlayOp.new(p_ctx, result, ov)
 	if p_spec.has_chaining:
 		result = WithChainingOp.new(p_ctx, result)
+	if p_spec.change_frame_func.is_valid():
+		result = ChangeFrameOp.new(p_ctx, result, p_spec.change_frame_func)
+	if p_spec.change_gap_func.is_valid():
+		result = ChangeGapOp.new(p_ctx, result, p_spec.change_gap_func)
 
 	return result
 

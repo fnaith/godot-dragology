@@ -103,23 +103,33 @@ static func _lerp_value(p_key: String, p_val_a, p_val_b, p_t: float):
     # Default: take from side A
     return p_val_a
 
+static func _lerp_key(p_elem: DragElement) -> String:
+    if p_elem == null:
+        return ""
+    var k = str(p_elem.props.get("dragologyKey", ""))
+    if k != "":
+        return k
+    return str(p_elem.id)
+
 static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float, p_unblended_from: String) -> Array:
     var result: Array = []
-    # Pair by id when available, fallback to index
-    var b_by_id: Dictionary = {}
+    # Pair by lerp key (dragologyKey prop or id) when available, fallback to index
+    var b_by_key: Dictionary = {}
     var b_used: Dictionary = {}
-    var has_ids = false
+    var has_keys = false
     for b in p_children_b:
-        if b.id != "":
-            b_by_id[b.id] = b
-            has_ids = true
+        var bk = _lerp_key(b)
+        if bk != "":
+            b_by_key[bk] = b
+            has_keys = true
 
-    if has_ids:
-        # Pair A children by id
+    if has_keys:
+        # Pair A children by key
         for a in p_children_a:
-            var b = b_by_id.get(a.id, null) if a.id != "" else null
+            var ak = _lerp_key(a)
+            var b = b_by_key.get(ak, null) if ak != "" else null
             if b != null:
-                b_used[b.id] = true
+                b_used[ak] = true
                 result.append(lerp_element(a, b, p_t, p_unblended_from))
             else:
                 var faded = fade_element(a, 1.0 - p_t)
@@ -127,12 +137,12 @@ static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float,
                     result.append(faded)
         # Append B children not in A
         for b in p_children_b:
-            if b.id != "" and not b_used.has(b.id):
+            var bk = _lerp_key(b)
+            if bk != "" and not b_used.has(bk):
                 var faded = fade_element(b, p_t)
                 if faded:
                     result.append(faded)
-            elif b.id == "":
-                # No id - try to pair by index position is ambiguous; append as fade-in
+            elif bk == "":
                 var faded = fade_element(b, p_t)
                 if faded:
                     result.append(faded)

@@ -44,14 +44,28 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
+			_update_modifiers(event)
 			var pos = _event_world_pos(event)
 			if event.pressed:
 				_on_pointer_down(pos)
 			else:
 				_on_pointer_up(pos)
 	elif event is InputEventMouseMotion:
+		_update_modifiers(event)
 		var pos = _event_world_pos(event)
 		_on_pointer_move(pos)
+	elif event is InputEventKey:
+		_update_modifiers(event)
+
+func _update_modifiers(event: InputEvent) -> void:
+	if event is InputEventWithModifiers:
+		var m = {
+			"shift": event.shift_pressed,
+			"alt": event.alt_pressed,
+			"ctrl": event.ctrl_pressed,
+			"meta": event.meta_pressed,
+		}
+		session.modifiers = m
 
 func _event_world_pos(event: InputEvent) -> Vector2:
 	if event is InputEventMouse:

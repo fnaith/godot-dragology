@@ -19,6 +19,7 @@ var current_result: DragResult = null
 
 var draggable: Callable = Callable()
 var state: Dictionary = {}
+var modifiers: Dictionary = {}
 
 func begin(p_pos: Vector2, p_draggable: Callable, p_state: Dictionary, p_idle_element: DragElement) -> bool:
 	if status != Status.IDLE:
@@ -60,7 +61,7 @@ func move(p_pos: Vector2) -> void:
 func frame() -> DragResult:
 	if current_operator == null or status != Status.DRAGGING:
 		return null
-	var f = DragFrame.new(current_pointer)
+	var f = DragFrame.new(current_pointer, {"modifiers": modifiers.duplicate(true)})
 	current_result = current_operator.frame(f)
 	return current_result
 

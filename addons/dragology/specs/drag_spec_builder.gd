@@ -46,3 +46,33 @@ static func custom(p_factory: Callable) -> DragSpec:
     var spec = DragSpec.new(DragSpec.Type.CUSTOM)
     spec.custom_factory = p_factory
     return spec
+
+static func vary_func(p_init_params: Array, p_state_from_params: Callable, p_opts: Dictionary = {}) -> DragSpec:
+    var spec = DragSpec.new(DragSpec.Type.VARY_FUNC)
+    spec.vary_init_params = p_init_params.duplicate(true)
+    spec.vary_state_from_params = p_state_from_params
+    spec.vary_opts = p_opts.duplicate(true)
+    return spec
+
+static func react_to(p_getter: Callable, p_callback: Callable) -> DragSpec:
+    # p_callback: func(value) -> DragSpec
+    var spec = DragSpec.new(DragSpec.Type.REACT_TO)
+    spec.react_getter = p_getter
+    spec.react_callback = p_callback
+    return spec
+
+static func equal(a: float, b: float) -> Array:
+    # Returns COBYLA-style equality constraints: a<=b and b<=a.
+    return [a - b, b - a]
+
+static func less_than(a: float, b: float) -> float:
+    return a - b
+
+static func more_than(a: float, b: float) -> float:
+    return b - a
+
+static func in_order(nums: Array) -> Array:
+    var out = []
+    for i in range(nums.size() - 1):
+        out.append(float(nums[i]) - float(nums[i + 1]))
+    return out
