@@ -83,6 +83,7 @@ func _ready() -> void:
 		"res://addons/dragology/examples/alt_to_copy_example.tscn",
 		"res://addons/dragology/examples/emerge_from_example.tscn",
 		"res://addons/dragology/examples/aztec_diamond_example.tscn",
+		"res://addons/dragology/examples/sprouting_tree_example.tscn",
 	]
 	var passed = 0
 	for scene_path in scenes:

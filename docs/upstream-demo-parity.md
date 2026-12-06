@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocked by missing keyboard/UI integration or UI/state-heavy; see per-row notes).
+Status snapshot (2026-12-06): 74 ported, 14 not-applicable, 18 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@ Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocke
 | aztec-diamond.tsx | ../dragology/src/demos/aztec-diamond.tsx | addons/dragology/examples/aztec_diamond_example.gd | ported | close | Core flip-drag (varyFunc+closest+onDrop) ported with fixed config; height overlay/config UI omitted. |
 | between-with-vary.tsx | ../dragology/src/demos/between-with-vary.tsx | addons/dragology/examples/between_with_vary_example.gd | ported | close | Same between(vary,fixed...) structure; Godot constraint uses numeric callback form. |
 | bezier.tsx | ../dragology/src/demos/bezier.tsx | addons/dragology/examples/bezier_example.gd | ported | equivalent | Pin-based curve translation and endpoint/control vary handles ported. |
-| braid.tsx | ../dragology/src/demos/braid.tsx | - | todo | pending | Blocked by missing `changeFrame`/`dragologyKey` and UI controls. |
+| braid.tsx | ../dragology/src/demos/braid.tsx | - | todo | pending | `changeFrame`/`dragologyKey` exist now, but demo is braid-group/UI heavy; needs large manual port. |
 | braid-old.tsx | ../dragology/src/demos/braid-old.tsx | - | not-applicable | n/a | Click-to-flip crossings (setState) with no drag spec; not a portable drag demo. |
 | canvas-of-lists.tsx | ../dragology/src/demos/canvas-of-lists.tsx | addons/dragology/examples/canvas_of_lists_example.gd | ported | close | Same row vary + item closest/floating/whenFar(vary new row) behavior; manual enumeration replaces amb. |
 | card-piles.tsx | ../dragology/src/demos/card-piles.tsx | addons/dragology/examples/card_piles_example.gd | ported | pending | Port exists; pairwise comparison pending. |
@@ -35,12 +35,12 @@ Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocke
 | face-creator.tsx | ../dragology/src/demos/face-creator.tsx | - | todo | pending | UI/click/setState-driven builder; not a plain drag-spec parity target. |
 | fifteen.tsx | ../dragology/src/demos/fifteen.tsx | addons/dragology/examples/fifteen_example.gd | ported | equivalent | Same blank-tile swap via closest(between)+snapRadius(chain); Godot uses dict lookup helpers. |
 | floating-dynamic-switch.tsx | ../dragology/src/demos/floating-dynamic-switch.tsx | addons/dragology/examples/floating_dynamic_switch_example.gd | ported | equivalent | Same between+withFloating(tether) behavior. |
-| frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | - | todo | pending | Blocked by missing `custom` API and heavy UI/state. |
-| frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | - | todo | pending | Blocked by missing `custom` API and heavy UI/state. |
+| frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
+| frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
 | gantt.tsx | ../dragology/src/demos/gantt.tsx | - | todo | pending | Uses UI/state controls; drag behavior not yet ported. |
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
-| git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | - | todo | pending | Blocked by missing `reactTo`/keyboard modifier support. |
-| graph.tsx | ../dragology/src/demos/graph.tsx | - | todo | pending | Blocked by missing `reactTo`/keyboard modifier support; complex graph UI. |
+| git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | - | todo | pending | `reactTo`/keyboard plumbing exists now, but demo is complex graph+UI; needs manual port. |
+| graph.tsx | ../dragology/src/demos/graph.tsx | - | todo | pending | `reactTo`/keyboard plumbing exists now, but demo is complex graph+UI; needs manual port. |
 | graspable-math.tsx | ../dragology/src/demos/graspable-math.tsx | - | todo | pending | Uses UI/click/state and custom interaction patterns; not yet ported. |
 | grid-poly.tsx | ../dragology/src/demos/grid-poly.tsx | addons/dragology/examples/grid_poly_example.gd | ported | equivalent | Same grid-point move states with duplicate-point filtering; manual enumeration replaces amb. |
 | grid-poly-vary.tsx | ../dragology/src/demos/grid-poly-vary.tsx | addons/dragology/examples/grid_poly_vary_example.gd | ported | close | Same vary+during+onDrop+withSnapRadius flow; Godot uses Vector2/array state updates instead of immer helpers. |
@@ -69,8 +69,8 @@ Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocke
 | perm.tsx | ../dragology/src/demos/perm.tsx | addons/dragology/examples/perm_example.gd | ported | equivalent | Same reorder-by-between over all insertion positions. |
 | perm-double.tsx | ../dragology/src/demos/perm-double.tsx | addons/dragology/examples/perm_double_example.gd | ported | equivalent | Same row/column permutation enumeration with snap radius. |
 | perm-floating.tsx | ../dragology/src/demos/perm-floating.tsx | addons/dragology/examples/perm_floating_example.gd | ported | equivalent | Same closest+whenFar+floating reorder model; manual enumeration replaces amb. |
-| permutation-lab.tsx | ../dragology/src/demos/permutation-lab.tsx | - | todo | pending | Blocked by missing `dragologyEmergeFrom` and `pin`; also UI-heavy. |
-| pivot-table.tsx | ../dragology/src/demos/pivot-table.tsx | - | todo | pending | Blocked by missing `pin`/`equal` semantics and UI/state complexity. |
+| permutation-lab.tsx | ../dragology/src/demos/permutation-lab.tsx | - | todo | pending | `dragologyEmergeFrom`/`pin` exist now, but demo is UI-heavy; needs manual port. |
+| pivot-table.tsx | ../dragology/src/demos/pivot-table.tsx | - | todo | pending | `pin`/`equal` helpers exist now, but demo is UI/state-heavy; needs manual port. |
 | plane-partition.tsx | ../dragology/src/demos/plane-partition.tsx | - | todo | pending | UI/state-driven demo; not yet ported. |
 | point-in-circle.tsx | ../dragology/src/demos/point-in-circle.tsx | addons/dragology/examples/point_in_circle_example.gd | ported | equivalent | Same vary(x,y)+distance constraint; minimal API-shape differences only. |
 | point-in-polygon.tsx | ../dragology/src/demos/point-in-polygon.tsx | addons/dragology/examples/point_in_polygon_example.gd | ported | equivalent | Same point-in-convex-polygon inequality constraints and vary(x,y). |
@@ -89,7 +89,7 @@ Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocke
 | snap-to-islands-in-out.tsx | ../dragology/src/demos/snap-to-islands-in-out.tsx | addons/dragology/examples/snap_to_islands_in_out_example.gd | ported | equivalent | Same fixed+whenFar(vary) with gapIn/gapOut behavior. |
 | sokoban.tsx | ../dragology/src/demos/sokoban.tsx | addons/dragology/examples/sokoban_example.gd | ported | close | Same move/push rules and closest+lockPast+snapRadius(chain); level-edit toggle omitted (core gameplay ported). |
 | spinny.tsx | ../dragology/src/demos/spinny.tsx | addons/dragology/examples/spinny_example.gd | ported | close | Same reorder-via-between+snapRadius(chain) model; transform composition is explicit in Godot. |
-| sprouting-tree.tsx | ../dragology/src/demos/sprouting-tree.tsx | - | todo | pending | Blocked by missing `dragologyEmergeFrom`; also UI/state controls. |
+| sprouting-tree.tsx | ../dragology/src/demos/sprouting-tree.tsx | addons/dragology/examples/sprouting_tree_example.gd | ported | close | Drag-to-sprout/prune core ported (simple layout); compact-layout toggle omitted. |
 | stickiness.tsx | ../dragology/src/demos/stickiness.tsx | addons/dragology/examples/stickiness_example.gd | ported | close | Same closest stickiness behavior; fixed stickiness value (no UI selector). |
 | stretchy-rot.tsx | ../dragology/src/demos/stretchy-rot.tsx | addons/dragology/examples/stretchy_rot_example.gd | ported | close | Same vary(angle,scaleX) logic; Godot expresses transform composition explicitly. |
 | stretchy-xy.tsx | ../dragology/src/demos/stretchy-xy.tsx | addons/dragology/examples/stretchy_xy_example.gd | ported | close | Same 2-param vary; Godot uses Transform2D scaling instead of SVG transform helpers. |
@@ -112,7 +112,7 @@ Status snapshot (2026-12-06): 66 ported, 14 not-applicable, 26 todo (many blocke
 | two-kinds-of-tree.tsx | ../dragology/src/demos/two-kinds-of-tree.tsx | addons/dragology/examples/two_kinds_of_tree_example.gd | ported | close | Same closest/whenFar+floating+vary tree-reparent model; layout/enumeration simplified manually. |
 | weird-floating-vs-fixed.tsx | ../dragology/src/demos/weird-floating-vs-fixed.tsx | addons/dragology/examples/weird_floating_vs_fixed_example.gd | ported | close | Same closest(fixed/floating) structure; ghost opacity option not visually identical. |
 | with-pointer-delay.tsx | ../dragology/src/demos/with-pointer-delay.tsx | - | not-applicable | n/a | Custom Modifier/public-library API demo; addon has no equivalent external modifier API surface. |
-| zx-string-diagram.tsx | ../dragology/src/demos/zx-string-diagram.tsx | - | todo | pending | Blocked by missing `reactTo`/`custom`/keyboard and heavy UI/state. |
+| zx-string-diagram.tsx | ../dragology/src/demos/zx-string-diagram.tsx | - | todo | pending | `reactTo`/`custom`/keyboard exist now, but demo is heavy UI/state/custom logic; needs manual port. |
 
 ## Notes
 
