@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 86 ported, 14 not-applicable, 6 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 87 ported, 14 not-applicable, 5 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Status snapshot (2026-12-06): 86 ported, 14 not-applicable, 6 todo (remaining ar
 | face-creator.tsx | ../dragology/src/demos/face-creator.tsx | addons/dragology/examples/face_creator_example.gd | ported | close | Simplified drag-core port (eyes/mouth handles via vary+constraints); full bezier face-outline/bulge/config UI omitted. |
 | fifteen.tsx | ../dragology/src/demos/fifteen.tsx | addons/dragology/examples/fifteen_example.gd | ported | equivalent | Same blank-tile swap via closest(between)+snapRadius(chain); Godot uses dict lookup helpers. |
 | floating-dynamic-switch.tsx | ../dragology/src/demos/floating-dynamic-switch.tsx | addons/dragology/examples/floating_dynamic_switch_example.gd | ported | equivalent | Same between+withFloating(tether) behavior. |
-| frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
+| frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | addons/dragology/examples/frobenius_algebra_example.gd | ported | close | Simplified core (drag generators vertically to reorder levels); algebra-axiom rewrites/puzzles/isomorphism UI omitted. |
 | frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
 | gantt.tsx | ../dragology/src/demos/gantt.tsx | addons/dragology/examples/gantt_example.gd | ported | close | Core bar drag (lag) + duration-handle drag with derived schedule/deps ported; dep editing/critical-path/lane UI omitted. |
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
