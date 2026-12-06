@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 74 ported, 14 not-applicable, 18 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 75 ported, 14 not-applicable, 17 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Status snapshot (2026-12-06): 74 ported, 14 not-applicable, 18 todo (remaining a
 | component-elements-lerp.tsx | ../dragology/src/demos/component-elements-lerp.tsx | - | not-applicable | n/a | React component embedding/local-state demo; not representable in DragElement/GDScript runtime. |
 | constrained-slider.tsx | ../dragology/src/demos/constrained-slider.tsx | addons/dragology/examples/constrained_slider_example.gd | ported | equivalent | Same vary(value)+range constraint; numeric callback replaces inOrder helper. |
 | controlled.tsx | ../dragology/src/demos/controlled.tsx | - | not-applicable | n/a | Controlled React state/rendering pattern; addon examples use DragController-owned state. |
-| dragon.tsx | ../dragology/src/demos/dragon.tsx | - | todo | pending | Uses UI controls/state; complex visual demo, not yet ported. |
+| dragon.tsx | ../dragology/src/demos/dragon.tsx | addons/dragology/examples/dragon_example.gd | ported | close | Core vary+recursive dragon drag ported; level/tilt UI controls fixed (no panel). |
 | drag-spec-designer.tsx | ../dragology/src/demos/drag-spec-designer.tsx | - | not-applicable | n/a | Meta web inspector for Dragology specs; not a user-facing drag demo to port |
 | drag-to-copy.tsx | ../dragology/src/demos/drag-to-copy.tsx | addons/dragology/examples/drag_to_copy_example.gd | ported | close | Same switchToStateAndFollow+vary copy-drag behavior; double-click delete omitted (no click input). |
 | emerge-from.tsx | ../dragology/src/demos/emerge-from.tsx | addons/dragology/examples/emerge_from_example.gd | ported | equivalent | Core between+dragologyEmergeFrom behavior ported (snap config UI omitted). |
