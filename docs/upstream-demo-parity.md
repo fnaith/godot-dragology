@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 82 ported, 14 not-applicable, 10 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 83 ported, 14 not-applicable, 9 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Status snapshot (2026-12-06): 82 ported, 14 not-applicable, 10 todo (remaining a
 | drag-to-copy.tsx | ../dragology/src/demos/drag-to-copy.tsx | addons/dragology/examples/drag_to_copy_example.gd | ported | close | Same switchToStateAndFollow+vary copy-drag behavior; double-click delete omitted (no click input). |
 | emerge-from.tsx | ../dragology/src/demos/emerge-from.tsx | addons/dragology/examples/emerge_from_example.gd | ported | equivalent | Core between+dragologyEmergeFrom behavior ported (snap config UI omitted). |
 | error-study-reorderable-list.tsx | ../dragology/src/demos/error-study-reorderable-list.tsx | - | not-applicable | n/a | Intentional broken/error-study demo (`hideByDefault`, `fuzz:false`, missing id); not a behavior parity target. |
-| face-creator.tsx | ../dragology/src/demos/face-creator.tsx | - | todo | pending | UI/click/setState-driven builder; not a plain drag-spec parity target. |
+| face-creator.tsx | ../dragology/src/demos/face-creator.tsx | addons/dragology/examples/face_creator_example.gd | ported | close | Simplified drag-core port (eyes/mouth handles via vary+constraints); full bezier face-outline/bulge/config UI omitted. |
 | fifteen.tsx | ../dragology/src/demos/fifteen.tsx | addons/dragology/examples/fifteen_example.gd | ported | equivalent | Same blank-tile swap via closest(between)+snapRadius(chain); Godot uses dict lookup helpers. |
 | floating-dynamic-switch.tsx | ../dragology/src/demos/floating-dynamic-switch.tsx | addons/dragology/examples/floating_dynamic_switch_example.gd | ported | equivalent | Same between+withFloating(tether) behavior. |
 | frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
