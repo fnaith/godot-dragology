@@ -59,17 +59,23 @@ func _descendants(state: Dictionary, x: String) -> Array:
 func _layout(state: Dictionary) -> Dictionary:
 	var kids = _children_of(state)
 	var pos = {}
-	var visit
-	visit = func(node: Dictionary, lane: int):
-		var id = str(node["id"])
-		pos[id] = {"row": int(node["seq"]) - 1, "lane": lane}
-		var ch = kids.get(id, [])
-		for i in range(ch.size()):
-			visit.call(ch[i], lane + i)
 	var roots = kids.get("__root__", [])
 	var lane = 0
-	for r in roots:
-		visit.call(r, lane)
+	for r0 in roots:
+		# iterative DFS: stack of [node, lane]
+		var stack = [[r0, lane]]
+		while stack.size() > 0:
+			var item = stack.pop_back()
+			var node: Dictionary = item[0]
+			var ln = int(item[1])
+			var id = str(node["id"])
+			if pos.has(id):
+				continue
+			pos[id] = {"row": int(node["seq"]) - 1, "lane": ln}
+			var ch = kids.get(id, [])
+			# push in reverse so first child is processed first
+			for i in range(ch.size() - 1, -1, -1):
+				stack.append([ch[i], ln + i])
 		lane += 1
 	return pos
 
