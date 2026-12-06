@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 83 ported, 14 not-applicable, 9 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 84 ported, 14 not-applicable, 8 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Status snapshot (2026-12-06): 83 ported, 14 not-applicable, 9 todo (remaining ar
 | floating-dynamic-switch.tsx | ../dragology/src/demos/floating-dynamic-switch.tsx | addons/dragology/examples/floating_dynamic_switch_example.gd | ported | equivalent | Same between+withFloating(tether) behavior. |
 | frobenius-algebra.tsx | ../dragology/src/demos/frobenius-algebra.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
 | frobenius-tangle.tsx | ../dragology/src/demos/frobenius-tangle.tsx | - | todo | pending | `custom` API exists now, but demo is heavy UI/state + custom operator work. |
-| gantt.tsx | ../dragology/src/demos/gantt.tsx | - | todo | pending | Uses UI/state controls; drag behavior not yet ported. |
+| gantt.tsx | ../dragology/src/demos/gantt.tsx | addons/dragology/examples/gantt_example.gd | ported | close | Core bar drag (lag) + duration-handle drag with derived schedule/deps ported; dep editing/critical-path/lane UI omitted. |
 | gears.tsx | ../dragology/src/demos/gears.tsx | addons/dragology/examples/gears_example.gd | ported | close | Core vary/closest/whenFar/floating/during + equal constraints ported; gear mesh logic simplified visually. |
 | git-graph-surgery.tsx | ../dragology/src/demos/git-graph-surgery.tsx | addons/dragology/examples/git_graph_surgery_example.gd | ported | close | Reparent drag core ported (closest/whenFar); rehash/gc/cherry-pick/reorder/amend/ghost/branch UI omitted. |
 | graph.tsx | ../dragology/src/demos/graph.tsx | addons/dragology/examples/graph_example.gd | ported | close | Node drag/create/delete core ported (reactTo+switchToStateAndFollow+dropTarget); endpoint substate drag/curved routing omitted. |
