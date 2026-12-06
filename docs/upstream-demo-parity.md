@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 76 ported, 14 not-applicable, 16 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 77 ported, 14 not-applicable, 15 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -78,7 +78,7 @@ Status snapshot (2026-12-06): 76 ported, 14 not-applicable, 16 todo (remaining a
 | point-on-curve.tsx | ../dragology/src/demos/point-on-curve.tsx | addons/dragology/examples/point_on_curve_example.gd | ported | equivalent | Uses `equal(a,b)` helper constraints in vary; same Cassini-oval constraint behavior. |
 | rectangle.tsx | ../dragology/src/demos/rectangle.tsx | addons/dragology/examples/rectangle_example.gd | ported | close | Pin+constraint resize handles ported; hover affordance visuals omitted. |
 | ring-of-beads.tsx | ../dragology/src/demos/ring-of-beads.tsx | addons/dragology/examples/ring_of_beads_example.gd | ported | close | Ports the whenFar+floating+onDrop stage (most feature-rich); UI stage selector omitted. |
-| robot-arm.tsx | ../dragology/src/demos/robot-arm.tsx | - | todo | pending | UI/state-driven demo; drag portion not yet ported. |
+| robot-arm.tsx | ../dragology/src/demos/robot-arm.tsx | addons/dragology/examples/robot_arm_example.gd | ported | close | Arm/base drag core (vary+constraints) ported; balls/bin/grab/drop UI omitted. |
 | rush-hour.tsx | ../dragology/src/demos/rush-hour.tsx | addons/dragology/examples/rush_hour_example.gd | ported | equivalent | Same legal-slide enumeration and between states; manual loop replaces imperative JS builder. |
 | scene-3d.tsx | ../dragology/src/demos/scene-3d.tsx | - | not-applicable | n/a | 3D web demo; outside 2D Dragology addon demo scope |
 | scheduler.tsx | ../dragology/src/demos/scheduler.tsx | addons/dragology/examples/scheduler_example.gd | ported | equivalent | Same room-between+snap and endpoint vary+constraints behavior. |
