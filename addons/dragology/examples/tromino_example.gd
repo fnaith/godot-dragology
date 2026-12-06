@@ -1,0 +1,100 @@
+extends Node2D
+
+## Ported/adapted from upstream Dragology demo: tromino.
+## Adaptation: fixed board level (3), default between(all) mode only; config toggles omitted.
+
+var controller: DragController = null
+
+const BOARD_LEVEL = 3
+const DEFAULT_CELL_SIZE = 40.0
+const PADDING_RATIO = 6.0 / 40.0
+const MAX_DIAGRAM_SIZE = 370.0
+const COLORS = ["lightblue","lightgreen","lightpink","lightyellow","lightgray"]
+
+func _cell_size() -> float:
+	return minf(DEFAULT_CELL_SIZE, MAX_DIAGRAM_SIZE / pow(2.0, BOARD_LEVEL))
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = {"missingX": 0, "missingY": 0}
+	controller.draggable = _render_draggable
+	add_child(controller)
+
+func _all_states() -> Array:
+	var out = []
+	var n = int(pow(2, BOARD_LEVEL))
+	for x in range(n):
+		for y in range(n):
+			out.append({"missingX": x, "missingY": y})
+	return out
+
+func _draw_state(root: DragElement, missing: Vector2i, board_level: int, cell_size: float, prefix: String, origin: Vector2) -> void:
+	var padding = cell_size * PADDING_RATIO
+	if board_level == 0:
+		root.add_child(RectElement.new(prefix+"-bg", {"x":origin.x,"y":origin.y,"width":cell_size,"height":cell_size,"fill":Color.WHITE,"stroke":Color.BLACK,"stroke_width":1.0}))
+		return
+	var half_count = int(pow(2, board_level - 1))
+	var missing_left = missing.x < half_count
+	var missing_top = missing.y < half_count
+
+	var tl = missing if (missing_left and missing_top) else Vector2i(half_count - 1, half_count - 1)
+	_draw_state(root, tl, board_level - 1, cell_size, prefix+"-tl", origin + Vector2(0,0))
+
+	var tr = (missing - Vector2i(half_count, 0)) if ((not missing_left) and missing_top) else Vector2i(0, half_count - 1)
+	_draw_state(root, tr, board_level - 1, cell_size, prefix+"-tr", origin + Vector2(half_count * cell_size, 0))
+
+	var bl = (missing - Vector2i(0, half_count)) if (missing_left and (not missing_top)) else Vector2i(half_count - 1, 0)
+	_draw_state(root, bl, board_level - 1, cell_size, prefix+"-bl", origin + Vector2(0, half_count * cell_size))
+
+	var br = (missing - Vector2i(half_count, half_count)) if ((not missing_left) and (not missing_top)) else Vector2i(0, 0)
+	_draw_state(root, br, board_level - 1, cell_size, prefix+"-br", origin + Vector2(half_count * cell_size, half_count * cell_size))
+
+	# tromino at center of this level
+	var rot_deg = 0.0
+	if missing_left and missing_top:
+		rot_deg = 0.0
+	elif (not missing_left) and missing_top:
+		rot_deg = 90.0
+	elif missing_left and (not missing_top):
+		rot_deg = 270.0
+	else:
+		rot_deg = 180.0
+	var pts = PackedVector2Array([
+		Vector2(padding, padding),
+		Vector2(padding - cell_size, padding),
+		Vector2(padding - cell_size, cell_size - padding),
+		Vector2(cell_size - padding, cell_size - padding),
+		Vector2(cell_size - padding, padding - cell_size),
+		Vector2(padding, padding - cell_size),
+	])
+	# rotate around (0,0) then translate to center
+	var center = origin + Vector2(half_count * cell_size, half_count * cell_size)
+	var xform = Transform2D(deg_to_rad(rot_deg), Vector2.ZERO)
+	var out = PackedVector2Array()
+	for pt in pts:
+		out.append(center + xform * pt)
+	var poly = PolygonElement.new(prefix+"-tromino", {"points": out, "fill": Color(COLORS[board_level-1]), "stroke": Color.BLACK, "stroke_width": 1.0})
+	root.add_child(poly)
+
+func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
+	var root = GroupElement.new("root")
+	var cs = _cell_size()
+	var padding = cs * PADDING_RATIO
+	var missing = Vector2i(int(p_state.get("missingX",0)), int(p_state.get("missingY",0)))
+	_draw_state(root, missing, BOARD_LEVEL, cs, "d", Vector2.ZERO)
+
+	var knob = RectElement.new("missing-square", {
+		"x": float(missing.x) * cs + padding,
+		"y": float(missing.y) * cs + padding,
+		"width": cs - 2.0*padding,
+		"height": cs - 2.0*padding,
+		"fill": Color.BLACK,
+	})
+	knob.props["dragologyZIndex"] = 1
+	knob.drag_spec_callback = func() -> DragSpec:
+		var specs = []
+		for s in _all_states():
+			specs.append(DragSpecBuilder.fixed(s))
+		return DragSpecBuilder.between(specs)
+	root.add_child(knob)
+	return root
