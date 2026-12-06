@@ -3,7 +3,7 @@
 Upstream source: `C:\Users\fnaith\Documents\dragology\dragology\src\demos` (106 demos)
 Addon examples: `addons/dragology/examples`
 
-Status snapshot (2026-12-06): 75 ported, 14 not-applicable, 17 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
+Status snapshot (2026-12-06): 76 ported, 14 not-applicable, 16 todo (remaining are mostly UI/state-heavy or require large manual redesign; see per-row notes).
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Status snapshot (2026-12-06): 75 ported, 14 not-applicable, 17 todo (remaining a
 | perm-floating.tsx | ../dragology/src/demos/perm-floating.tsx | addons/dragology/examples/perm_floating_example.gd | ported | equivalent | Same closest+whenFar+floating reorder model; manual enumeration replaces amb. |
 | permutation-lab.tsx | ../dragology/src/demos/permutation-lab.tsx | - | todo | pending | `dragologyEmergeFrom`/`pin` exist now, but demo is UI-heavy; needs manual port. |
 | pivot-table.tsx | ../dragology/src/demos/pivot-table.tsx | - | todo | pending | `pin`/`equal` helpers exist now, but demo is UI/state-heavy; needs manual port. |
-| plane-partition.tsx | ../dragology/src/demos/plane-partition.tsx | - | todo | pending | UI/state-driven demo; not yet ported. |
+| plane-partition.tsx | ../dragology/src/demos/plane-partition.tsx | addons/dragology/examples/plane_partition_example.gd | ported | close | Core cube add/remove drag (closest/dropTarget/switchToStateAndFollow/whenFar) ported; fixed config, no shuffle/config UI. |
 | point-in-circle.tsx | ../dragology/src/demos/point-in-circle.tsx | addons/dragology/examples/point_in_circle_example.gd | ported | equivalent | Same vary(x,y)+distance constraint; minimal API-shape differences only. |
 | point-in-polygon.tsx | ../dragology/src/demos/point-in-polygon.tsx | addons/dragology/examples/point_in_polygon_example.gd | ported | equivalent | Same point-in-convex-polygon inequality constraints and vary(x,y). |
 | point-on-circle-via-constraint.tsx | ../dragology/src/demos/point-on-circle-via-constraint.tsx | addons/dragology/examples/point_on_circle_via_constraint_example.gd | ported | close | Uses angle parameterization (upstream-noted equivalent) instead of exact equality constraint. |
