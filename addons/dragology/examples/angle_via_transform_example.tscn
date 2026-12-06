@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/dragology/examples/angle_via_transform_example.gd" id="1"]
+
+[node name="AngleViaTransformExample" type="Node2D"]
+script = ExtResource("1")

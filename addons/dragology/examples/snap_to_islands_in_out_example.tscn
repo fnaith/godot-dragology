@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/dragology/examples/snap_to_islands_in_out_example.gd" id="1"]
+
+[node name="SnapToIslandsInOutExample" type="Node2D"]
+script = ExtResource("1")
