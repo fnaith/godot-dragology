@@ -1,7 +1,7 @@
 extends Node2D
 
 ## Ported from upstream Dragology demo: carousel.
-## Adaptation: arrow/dot click navigation omitted (no click input in addon runtime); drag navigation preserved.
+## Drag navigation preserved; click navigation (arrows/dots) supported.
 
 var controller: DragController = null
 
@@ -21,6 +21,36 @@ func _ready() -> void:
 	controller.initial_state = {"slideIdx": 0}
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _dot_center(i: int) -> Vector2:
+	return Vector2(WIDTH / 2.0 + (i - (SLIDES.size() - 1) / 2.0) * DOT_SPACING, HEIGHT - 30.0)
+
+func _set_slide(i: int) -> void:
+	var idx = clampi(i, 0, SLIDES.size() - 1)
+	controller.state = {"slideIdx": idx}
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton):
+		return
+	var mb := event as InputEventMouseButton
+	if not mb.pressed or mb.double_click or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if controller != null and controller.dragging:
+		return
+	var local = to_local(mb.position)
+	# dots
+	for i in range(SLIDES.size()):
+		if local.distance_to(_dot_center(i)) <= DOT_RADIUS + 4.0:
+			_set_slide(i)
+			return
+	# arrows / side zones
+	if local.y >= 10.0 and local.y <= HEIGHT - 50.0:
+		if local.x >= 10.0 and local.x <= 60.0:
+			_set_slide(int(controller.state.get("slideIdx", 0)) - 1)
+			return
+		if local.x >= WIDTH - 60.0 and local.x <= WIDTH - 10.0:
+			_set_slide(int(controller.state.get("slideIdx", 0)) + 1)
+			return
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
@@ -54,19 +84,23 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 			return DragSpecBuilder.closest(specs)
 		root.add_child(g)
 
-	# dots (visual + drag handle)
+	# arrow hints
+	root.add_child(TextElement.new("arrow-left", {"text":"<", "x":28.0, "y":HEIGHT/2.0, "font_size":28, "fill":Color("#94a3b8"), "text_anchor":"middle"}))
+	root.add_child(TextElement.new("arrow-right", {"text":">", "x":WIDTH-28.0, "y":HEIGHT/2.0, "font_size":28, "fill":Color("#94a3b8"), "text_anchor":"middle"}))
+
+	# dots (visual)
 	for i in range(SLIDES.size()):
 		var is_active = i == idx
+		var dc = _dot_center(i)
 		root.add_child(CircleElement.new("dot-%d" % i, {
-			"cx": WIDTH / 2.0 + (i - (SLIDES.size() - 1) / 2.0) * DOT_SPACING,
-			"cy": HEIGHT - 30.0,
+			"cx": dc.x, "cy": dc.y,
 			"r": DOT_RADIUS if is_active else DOT_RADIUS - 2.0,
 			"fill": Color("#3b82f6") if is_active else Color("#d1d5db"),
 		}))
 
 	var drag_dot = CircleElement.new("drag-dot", {
-		"cx": WIDTH / 2.0 + (idx - (SLIDES.size() - 1) / 2.0) * DOT_SPACING,
-		"cy": HEIGHT - 30.0,
+		"cx": _dot_center(idx).x,
+		"cy": _dot_center(idx).y,
 		"r": DOT_RADIUS, "fill": Color.TRANSPARENT,
 	})
 	drag_dot.drag_spec_callback = func() -> DragSpec:
