@@ -7,7 +7,7 @@ Status snapshot (2026-12-06): 92 ported, 14 not-applicable, 0 todo (all inventor
 
 | demo | upstream source | addon target | status | simplicity verdict | rationale / notes |
 |---|---|---|---|---|---|
-| alt-to-copy.tsx | ../dragology/src/demos/alt-to-copy.tsx | addons/dragology/examples/alt_to_copy_example.gd | ported | close | Drag-core Alt+reactTo+switchToStateAndFollow copy ported; double-click delete omitted. |
+| alt-to-copy.tsx | ../dragology/src/demos/alt-to-copy.tsx | addons/dragology/examples/alt_to_copy_example.gd | ported | equivalent | Alt+reactTo+switchToStateAndFollow copy ported; double-click delete supported via example input handling. |
 | angle.tsx | ../dragology/src/demos/angle.tsx | addons/dragology/examples/angle_example.gd | ported | equivalent | Same vary(angle) model; only SVG/Node2D API syntax differs. |
 | angle-via-transform.tsx | ../dragology/src/demos/angle-via-transform.tsx | addons/dragology/examples/angle_via_transform_example.gd | ported | equivalent | Same vary(angle) behavior; transform grouping expressed with Godot nodes. |
 | aztec-diamond.tsx | ../dragology/src/demos/aztec-diamond.tsx | addons/dragology/examples/aztec_diamond_example.gd | ported | close | Core flip-drag (varyFunc+closest+onDrop) ported with fixed config; height overlay/config UI omitted. |
@@ -29,7 +29,7 @@ Status snapshot (2026-12-06): 92 ported, 14 not-applicable, 0 todo (all inventor
 | controlled.tsx | ../dragology/src/demos/controlled.tsx | - | not-applicable | n/a | Controlled React state/rendering pattern; addon examples use DragController-owned state. |
 | dragon.tsx | ../dragology/src/demos/dragon.tsx | addons/dragology/examples/dragon_example.gd | ported | close | Core vary+recursive dragon drag ported; level/tilt UI controls fixed (no panel). |
 | drag-spec-designer.tsx | ../dragology/src/demos/drag-spec-designer.tsx | - | not-applicable | n/a | Meta web inspector for Dragology specs; not a user-facing drag demo to port |
-| drag-to-copy.tsx | ../dragology/src/demos/drag-to-copy.tsx | addons/dragology/examples/drag_to_copy_example.gd | ported | close | Same switchToStateAndFollow+vary copy-drag behavior; double-click delete omitted (no click input). |
+| drag-to-copy.tsx | ../dragology/src/demos/drag-to-copy.tsx | addons/dragology/examples/drag_to_copy_example.gd | ported | equivalent | Same switchToStateAndFollow+vary copy-drag behavior; double-click delete supported via example input handling. |
 | emerge-from.tsx | ../dragology/src/demos/emerge-from.tsx | addons/dragology/examples/emerge_from_example.gd | ported | equivalent | Core between+dragologyEmergeFrom behavior ported (snap config UI omitted). |
 | error-study-reorderable-list.tsx | ../dragology/src/demos/error-study-reorderable-list.tsx | - | not-applicable | n/a | Intentional broken/error-study demo (`hideByDefault`, `fuzz:false`, missing id); not a behavior parity target. |
 | face-creator.tsx | ../dragology/src/demos/face-creator.tsx | addons/dragology/examples/face_creator_example.gd | ported | close | Simplified drag-core port (eyes/mouth handles via vary+constraints); full bezier face-outline/bulge/config UI omitted. |
