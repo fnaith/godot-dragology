@@ -55,8 +55,19 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		var side = Vector2(-nd.y, nd.x)
 		var a = tip
 		var b = tip - nd * 12.0 + side * 5.0
-		var c = tip - nd * 12.0 - side * 5.0
-		root.add_child(PolygonElement.new("head-%s" % str(key), {"points": PackedVector2Array([a,b,c]), "fill": Color.BLACK, "stroke": Color.BLACK, "stroke_width":1.0}))
+		var cpt = tip - nd * 12.0 - side * 5.0
+		root.add_child(PolygonElement.new("head-%s" % str(key), {"points": PackedVector2Array([a,b,cpt]), "fill": Color.BLACK, "stroke": Color.BLACK, "stroke_width":1.0}))
+		# draggable free endpoints
+		for end_name in ["from","to"]:
+			var ep = e.get(end_name)
+			if ep is Dictionary:
+				var p = Vector2(float(ep.get("x",0.0)), float(ep.get("y",0.0)))
+				var h = CircleElement.new("edge-%s-%s" % [str(key), end_name], {"cx":p.x,"cy":p.y,"r":6.0,"fill":Color("#60a5fa"),"stroke":Color.BLACK,"stroke_width":1.0})
+				var edge_key = str(key)
+				var end_key = str(end_name)
+				h.drag_spec_callback = func() -> DragSpec:
+					return DragSpecBuilder.vary(p_state.duplicate(true), [["edges", edge_key, end_key, "x"], ["edges", edge_key, end_key, "y"]])
+				root.add_child(h)
 
 	# nodes
 	for key in nodes.keys():
@@ -74,8 +85,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 					var ns = p_state.duplicate(true)
 					ns["edges"] = (ns.get("edges", {}) as Dictionary).duplicate(true)
 					ns["edges"][new_id] = {"from": node_id, "to": {"x": float(node.get("x",0.0))+30.0, "y": float(node.get("y",0.0))-30.0}}
-					# follow a synthetic node-like point by switching to vary on that endpoint
-					return DragSpecBuilder.fixed(ns)
+					return DragSpecBuilder.switch_to_state_and_follow(ns, "edge-%s-to" % new_id, DragSpecBuilder.vary(ns, [["edges", new_id, "to", "x"], ["edges", new_id, "to", "y"]]))
 				else:
 					var without = p_state.duplicate(true)
 					without["nodes"] = (without.get("nodes", {}) as Dictionary).duplicate(true)
