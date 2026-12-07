@@ -122,6 +122,7 @@ func _ready() -> void:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":'drag gears (mesh/rotation constraints)',"x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	var gears: Dictionary = p_state.get("gears", {})
 	var ids = gears.keys()
 	for id in ids:

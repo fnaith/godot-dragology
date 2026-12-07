@@ -77,6 +77,7 @@ func _finger(g: DragElement, side: float, open: bool) -> void:
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":'drag joints/segments/base (simplified core)',"x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	# floor
 	root.add_child(RectElement.new("floor", {"x":0.0,"y":FLOOR_Y,"width":WIDTH,"height":HEIGHT-FLOOR_Y,"fill":Color("#d6d3d1")}))
 	# rail

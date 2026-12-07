@@ -27,6 +27,7 @@ func _node_center(state: Dictionary, ep) -> Vector2:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":'drag nodes; Alt=add edge (simplified); drag to trash to delete',"x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	var nodes: Dictionary = p_state.get("nodes", {})
 	var edges: Dictionary = p_state.get("edges", {})
 

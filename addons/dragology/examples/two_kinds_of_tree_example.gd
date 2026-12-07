@@ -196,6 +196,7 @@ func _max_h(children: Array) -> float:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("two-kinds-root")
+	root.add_child(TextElement.new("hint", {"text":"drag boxes to reparent/reorder (R=reset)", "x":10.0,"y":12.0,"font_size":11,"fill":Color("#6b7280")}))
 	for i in range((p_state.get("boxes",[]) as Array).size()):
 		var box: Dictionary = p_state["boxes"][i]
 		var r = _render_box(box, p_state, p_dragged_id)
