@@ -83,6 +83,12 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = {"root": {"id":"n0","children":[]}}
+
 func _render_node(node: Dictionary, positions: Dictionary, p_state: Dictionary, p_dragged_id: String, root_node: DragElement) -> void:
 	var pos: Vector2 = positions.get(str(node.get("id","")), Vector2.ZERO)
 	var children: Array = node.get("children", [])
