@@ -44,9 +44,8 @@ func _swap_word(word: Array, idx: int) -> Array:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	root.add_child(TextElement.new("hint", {"text":"drag crossing (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	root.add_child(TextElement.new("title", {"text":"Braid (simplified)", "x":20.0,"y":28.0,"font_size":16,"fill":Color("#111827")}))
-	root.add_child(TextElement.new("hint", {"text":"drag a crossing; far-apart crossings can commute", "x":20.0,"y":48.0,"font_size":11,"fill":Color("#6b7280")}))
+	root.add_child(TextElement.new("hint", {"text":"drag crossing (R=reset); far-apart crossings commute", "x":20.0,"y":48.0,"font_size":11,"fill":Color("#6b7280")}))
 
 	var word: Array = p_state.get("word", [])
 	# draw strands baseline
