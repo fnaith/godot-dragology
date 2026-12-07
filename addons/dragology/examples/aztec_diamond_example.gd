@@ -195,6 +195,7 @@ func _color_key(dom: Dictionary) -> String:
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
 	var n = int(p_state.get("n", _n))
+	root.add_child(TextElement.new("hint", {"text":"size=%d (Up/Down) randomize=R" % n, "x":10.0,"y":16.0,"font_size":11,"fill":Color("#374151")}))
 	var origin = Vector2((float(n) + 0.5) * CELL, (float(n) + 0.5) * CELL)
 	root.transform = Transform2D(0, origin)
 	var settled = _settle(p_state)
