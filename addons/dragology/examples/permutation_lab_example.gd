@@ -48,7 +48,7 @@ func _swap_adjacent(perm: Array, i: int) -> Array:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	root.add_child(TextElement.new("hint", {"text":"drag tiles to reorder (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
+	root.add_child(TextElement.new("hint", {"text":"drag tiles to reorder (R=reset) - simplified permutation-lab core", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	root.add_child(TextElement.new("title", {"text":"Permutation (drag tiles)", "x":ORIGIN.x, "y":60.0, "font_size":16, "fill":Color("#111827")}))
 	root.add_child(TextElement.new("hint", {"text":"simplified core port of permutation-lab", "x":ORIGIN.x, "y":82.0, "font_size":11, "fill":Color("#6b7280")}))
 
