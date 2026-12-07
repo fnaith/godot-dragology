@@ -95,6 +95,15 @@ func _reparent(state: Dictionary, x: String, new_parent: String) -> Dictionary:
 	ns["commits"] = commits
 	return ns
 
+func _reparent_to_null(state: Dictionary, x: String) -> Dictionary:
+	var ns = state.duplicate(true)
+	var commits = (ns.get("commits", {}) as Dictionary).duplicate(true)
+	for k in commits.keys(): commits[k] = (commits[k] as Dictionary).duplicate(true)
+	if commits.has(x):
+		(commits[x] as Dictionary)["parent"] = null
+	ns["commits"] = commits
+	return ns
+
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
 	root.add_child(TextElement.new("hint", {"text":'drag commit to reparent (simplified core)',"x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
@@ -142,10 +151,14 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 			var in_sub = {}
 			for s in subtree: in_sub[str(s)] = true
 			var specs = [DragSpecBuilder.fixed(base)]
+			# allow reparent to any non-subtree commit
 			for tid in (base.get("commits",{}) as Dictionary).keys():
 				if in_sub.has(str(tid)) or str(tid) == str((base["commits"][cid] as Dictionary).get("parent", null)):
 					continue
 				specs.append(DragSpecBuilder.fixed(_reparent(base, cid, str(tid))))
+			# allow making root (detach)
+			if (base["commits"][cid] as Dictionary).get("parent", null) != null:
+				specs.append(DragSpecBuilder.fixed(_reparent_to_null(base, cid)))
 			return DragSpecBuilder.closest(specs, {"stickiness": 4.0}).with_floating({"ghost": {"opacity": 0.3}}).when_far(DragSpecBuilder.fixed(base))
 		root.add_child(g)
 	return root
