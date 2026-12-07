@@ -45,14 +45,15 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if controller == null:
 		return
-	if controller.dragging and not _was_dragging:
+	var dragging = controller.status == DragController.Status.DRAGGING
+	if dragging and not _was_dragging:
 		_pre_drag_state = controller.state.duplicate(true)
-	if (not controller.dragging) and _was_dragging:
+	if (not dragging) and _was_dragging:
 		if str(controller.state) != str(_pre_drag_state):
 			_history.append(_pre_drag_state.duplicate(true))
 			if _history.size() > 200:
 				_history.pop_front()
-	_was_dragging = controller.dragging
+	_was_dragging = dragging
 
 func _push_history(state: Dictionary) -> void:
 	_history.append(state.duplicate(true))
