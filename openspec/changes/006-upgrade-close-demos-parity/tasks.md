@@ -43,37 +43,37 @@
 
 ## 4. Large semantic demos (batch 1)
 
-- [ ] 4.1 `gantt`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 4.1 `gantt`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 4.2 `layout-editor`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 4.2 `layout-editor`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 4.3 `permutation-lab`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 4.3 `permutation-lab`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 4.4 `pivot-table`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 4.4 `pivot-table`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 4.5 `graspable-math`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 4.5 `graspable-math`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
 
 ## 5. Large semantic demos (batch 2)
 
-- [ ] 5.1 `braid`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.1 `braid`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.2 `catalan-explorer`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.2 `catalan-explorer`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.3 `face-creator`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.3 `face-creator`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.4 `frobenius-algebra`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.4 `frobenius-algebra`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.5 `frobenius-tangle`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.5 `frobenius-tangle`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.6 `tableaux`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.6 `tableaux`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
-- [ ] 5.7 `zx-string-diagram`: inspect upstream; implement feasible missing behavior/control subset; update parity.
+- [x] 5.7 `zx-string-diagram`: inspect upstream; implement feasible missing behavior/control subset; update parity.
   - Verify: manual smoke + harness pass.
 
 ## 6. Wrap-up
 
-- [ ] 6.1 Update `docs/upstream-demo-parity.md` for all touched demos (verdict + evidence-based rationale).
+- [x] 6.1 Update `docs/upstream-demo-parity.md` for all touched demos (verdict + evidence-based rationale).
   - Verify: every demo changed in this pass has a matching parity row update.
 - [x] 6.2 Run full harness.
   - Verify: `python harness/run.py` passes.

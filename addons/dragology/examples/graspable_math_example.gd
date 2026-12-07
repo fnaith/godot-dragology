@@ -6,14 +6,21 @@ extends Node2D
 
 var controller: DragController = null
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"lhs": [{"id":"x","label":"x","sign":1}, {"id":"three","label":"3","sign":1}],
 		"rhs": [{"id":"seven","label":"7","sign":1}],
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _clone_terms(arr: Array) -> Array:
 	var out = []

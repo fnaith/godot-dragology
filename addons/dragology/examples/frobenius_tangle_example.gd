@@ -11,16 +11,23 @@ const RIGHT = 420.0
 const TOP = 70.0
 const BOT = 320.0
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"nodes": {
 			"m1": {"kind":"mu","x":180.0,"y":170.0},
 			"d1": {"kind":"delta","x":300.0,"y":170.0},
 		}
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _port_pos(node: Dictionary, port: String) -> Vector2:
 	var x = float(node.get("x",0.0))

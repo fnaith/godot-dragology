@@ -11,17 +11,24 @@ const TOP = 80.0
 const ROW_H = 70.0
 const X0 = 220.0
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"nodes": [
 			{"id":"m1","label":"mu","x":X0,"y":TOP},
 			{"id":"d1","label":"delta","x":X0,"y":TOP+ROW_H},
 			{"id":"m2","label":"mu","x":X0,"y":TOP+ROW_H*2.0},
 		]
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _sorted_nodes(state: Dictionary) -> Array:
 	var nodes = []

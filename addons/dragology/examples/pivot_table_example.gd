@@ -14,9 +14,8 @@ const MEASURES = ["sales"]
 const ZONES = ["unused","rows","cols","values"]
 const ZONE_LABELS = {"unused":"Fields","rows":"Rows","cols":"Columns","values":"Values"}
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"zones": {
 			"unused": [],
 			"rows": ["region"],
@@ -24,8 +23,16 @@ func _ready() -> void:
 			"values": ["sales"],
 		}
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _is_dim(field: String) -> bool:
 	return DIMS.has(field)
@@ -78,6 +85,7 @@ func _aggregate(row_field, col_field, row_val, col_val) -> int:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"drag field chips (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	root.add_child(TextElement.new("title", {"text":"Pivot table (drag fields between zones)", "x":30.0,"y":30.0,"font_size":16,"fill":Color("#111827")}))
 	var zones: Dictionary = p_state.get("zones", {})
 

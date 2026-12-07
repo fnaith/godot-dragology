@@ -11,11 +11,18 @@ const TILE = 48.0
 const GAP = 6.0
 const ORIGIN = Vector2(80, 120)
 
+func _initial() -> Dictionary:
+	return {"perm": [1,2,3,4,5]}
+
 func _ready() -> void:
 	controller = DragController.new()
-	controller.initial_state = {"perm": [1,2,3,4,5]}
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _all_perms(arr: Array) -> Array:
 	# small N only
@@ -41,6 +48,7 @@ func _swap_adjacent(perm: Array, i: int) -> Array:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"drag tiles to reorder (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	root.add_child(TextElement.new("title", {"text":"Permutation (drag tiles)", "x":ORIGIN.x, "y":60.0, "font_size":16, "fill":Color("#111827")}))
 	root.add_child(TextElement.new("hint", {"text":"simplified core port of permutation-lab", "x":ORIGIN.x, "y":82.0, "font_size":11, "fill":Color("#6b7280")}))
 

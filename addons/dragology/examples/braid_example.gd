@@ -12,17 +12,23 @@ const TOP = 90.0
 const COL_W = 70.0
 const ROW_H = 50.0
 
-func _ready() -> void:
-	controller = DragController.new()
-	# word is list of {i, sign} for generator s_i
-	controller.initial_state = {"word": [
+func _initial() -> Dictionary:
+	return {"word": [
 		{"i":0,"sign":1},
 		{"i":2,"sign":1},
 		{"i":1,"sign":1},
 		{"i":0,"sign":-1},
 	]}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _can_swap(a: Dictionary, b: Dictionary) -> bool:
 	return absi(int(a.get("i",0)) - int(b.get("i",0))) >= 2
@@ -38,6 +44,7 @@ func _swap_word(word: Array, idx: int) -> Array:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"drag crossing (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	root.add_child(TextElement.new("title", {"text":"Braid (simplified)", "x":20.0,"y":28.0,"font_size":16,"fill":Color("#111827")}))
 	root.add_child(TextElement.new("hint", {"text":"drag a crossing; far-apart crossings can commute", "x":20.0,"y":48.0,"font_size":11,"fill":Color("#6b7280")}))
 

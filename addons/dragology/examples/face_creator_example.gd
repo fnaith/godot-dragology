@@ -10,17 +10,24 @@ const CENTER = Vector2(220, 190)
 const FACE_R = 120.0
 const EYE_R = 12.0
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"eyeY": CENTER.y - 25.0,
 		"eyeDx": 40.0,
 		"mouthDx": 50.0,
 		"mouthY": CENTER.y + 45.0,
 		"mouthCurve": 25.0,
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _clamp_inside(p: Vector2, margin: float) -> bool:
 	return p.distance_to(CENTER) <= (FACE_R - margin)
