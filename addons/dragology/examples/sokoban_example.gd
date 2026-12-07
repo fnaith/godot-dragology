@@ -31,11 +31,19 @@ func _make_state(board: String) -> Dictionary:
 				state["objects"]["goal-%d-%d" % [x,y]] = {"type": "goal", "pos": pos}
 	return state
 
+const LEVEL = "  #####\n###   #\n#gpb  #\n### bg#\n#g##b #\n# # g ##\n#b Bbbg#\n#   g  #\n########"
+
 func _ready() -> void:
 	controller = DragController.new()
-	controller.initial_state = _make_state("  #####\n###   #\n#gpb  #\n### bg#\n#g##b #\n# # g ##\n#b Bbbg#\n#   g  #\n########")
+	controller.initial_state = _make_state(LEVEL)
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _make_state(LEVEL)
 
 func _in_bounds(state: Dictionary, pos: Vector2i) -> bool:
 	return pos.x >= 0 and pos.y >= 0 and pos.x < int(state.get("w",0)) and pos.y < int(state.get("h",0))
