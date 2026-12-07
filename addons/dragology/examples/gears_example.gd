@@ -139,7 +139,8 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		var shape = _gear_shape(gear)
 		gg.add_child(shape)
 		var hub_r = maxf(10.0, _gear_radius(int(gear.get("teeth",12))) * 0.32)
-		var hub = CircleElement.new("hub-" + str(id), {"cx":0.0,"cy":0.0,"r":hub_r,"fill":Color.TRANSPARENT})
+		gg.add_child(TextElement.new("teeth-" + str(id), {"text":str(int(gear.get("teeth",0))), "x":0.0, "y":4.0, "font_size":10, "fill":Color.WHITE, "text_anchor":"middle"}))
+		var hub = CircleElement.new("hub-" + str(id), {"cx":0.0,"cy":0.0,"r":hub_r,"fill":Color(1,1,1,0.15), "stroke":Color("#ffffff"), "stroke_width":1.0})
 		hub.props["dragologyZIndex"] = 2 if p_dragged_id == ("hub-" + str(id)) else 1
 		hub.drag_spec_callback = func() -> DragSpec:
 			var other_ids = []
