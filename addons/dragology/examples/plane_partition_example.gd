@@ -21,9 +21,18 @@ const SPARE_GAP = 60.0
 
 func _ready() -> void:
 	controller = DragController.new()
-	controller.initial_state = _make_initial_state()
+	controller.initial_state = _make_initial_state(false)
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k := event as InputEventKey
+	if k.keycode == KEY_R:
+		controller.state = _make_initial_state(true)
+	elif k.keycode == KEY_T:
+		controller.state = _make_initial_state(false)
 
 func _new_id() -> String:
 	var id = "c%d" % _next_id
@@ -68,7 +77,7 @@ func _addable_positions(state: Dictionary) -> Array:
 				out.append({"i":i,"j":j,"k":k})
 	return out
 
-func _make_initial_state() -> Dictionary:
+func _make_initial_state(randomize: bool=false) -> Dictionary:
 	var state = {"a":A,"b":B,"c":C,"cubes":{}}
 	# staircase
 	for i in range(A):
@@ -76,6 +85,22 @@ func _make_initial_state() -> Dictionary:
 			var h = clampi(C + 1 - i - j, 0, C)
 			for k in range(h):
 				state["cubes"][_new_id()] = {"i":i,"j":j,"k":k}
+	if randomize:
+		# random walk add/remove
+		for step in range(A*B*C*8):
+			var count = (state.get("cubes",{}) as Dictionary).size()
+			var addable = _addable_positions(state)
+			var removable = _removable_cube_ids(state)
+			var want_add = randf() < (0.8 if count < (A*B*C)/2 else 0.4)
+			if want_add and addable.size() > 0:
+				var pos = addable[randi() % addable.size()]
+				state["cubes"][_new_id()] = {"i":int(pos["i"]),"j":int(pos["j"]),"k":int(pos["k"])}
+			elif (not want_add) and removable.size() > 0:
+				var rid = removable[randi() % removable.size()]
+				(state["cubes"] as Dictionary).erase(rid)
+			elif addable.size() > 0:
+				var pos2 = addable[randi() % addable.size()]
+				state["cubes"][_new_id()] = {"i":int(pos2["i"]),"j":int(pos2["j"]),"k":int(pos2["k"])}
 	return state
 
 func _proj(i: float, j: float, k: float) -> Vector2:

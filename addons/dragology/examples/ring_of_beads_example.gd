@@ -1,12 +1,16 @@
 extends Node2D
 
-## Ported from upstream Dragology demo: ring-of-beads (whenFar+floating stage).
+## Ported from upstream Dragology demo: ring-of-beads.
+## Stage selectable via keys 1-3.
 
 var controller: DragController = null
 
 const RADIUS = 100.0
 const CIRCLE_R = 24.0
 const COLORS = ["#e8b4b8", "#b4d4e8", "#b8e8b4", "#e8d4b4", "#d4b4e8"]
+const STAGES = ["closest", "closest+floating", "whenFar+floating+onDrop"]
+
+var _stage := 2
 
 func _ready() -> void:
 	controller = DragController.new()
@@ -14,9 +18,21 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k := event as InputEventKey
+	var changed = false
+	if k.keycode == KEY_1: _stage = 0; changed = true
+	elif k.keycode == KEY_2: _stage = 1; changed = true
+	elif k.keycode == KEY_3: _stage = 2; changed = true
+	if changed and controller != null:
+		controller.state = controller.state.duplicate(true)
+
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
 	root.transform = Transform2D(0, Vector2(150,150))
+	root.add_child(TextElement.new("hint", {"text":"stage=%s (1-3)" % STAGES[_stage], "x":-120.0,"y":-130.0,"font_size":10,"fill":Color("#374151")}))
 	root.add_child(CircleElement.new("ring", {"cx":0.0,"cy":0.0,"r":RADIUS,"fill":Color.TRANSPARENT,"stroke":Color("#e0e0e0"),"stroke_width":1.5}))
 	var beads: Array = p_state.get("beads", [])
 	var n = beads.size()
@@ -40,10 +56,15 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 				nb.insert(target_idx, bead)
 				ns["beads"] = nb
 				new_states.append(DragSpecBuilder.fixed(ns))
+			var base = DragSpecBuilder.closest(new_states)
+			if _stage == 0:
+				return base
+			if _stage == 1:
+				return base.with_floating()
 			var removed = p_state.duplicate(true)
 			var rb = (removed.get("beads", []) as Array).duplicate()
 			rb.remove_at(idx)
 			removed["beads"] = rb
-			return DragSpecBuilder.closest(new_states).when_far(DragSpecBuilder.fixed(removed).on_drop(func(_s): return p_state.duplicate(true)), {"gap": 65.0}).with_floating()
+			return base.when_far(DragSpecBuilder.fixed(removed).on_drop(func(_s): return p_state.duplicate(true)), {"gap": 65.0}).with_floating()
 		root.add_child(g)
 	return root
