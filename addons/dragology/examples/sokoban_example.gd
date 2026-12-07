@@ -32,6 +32,9 @@ func _make_state(board: String) -> Dictionary:
 	return state
 
 const LEVEL = "  #####\n###   #\n#gpb  #\n### bg#\n#g##b #\n# # g ##\n#b Bbbg#\n#   g  #\n########"
+var _history: Array = []
+var _was_dragging := false
+var _pre_drag_state: Dictionary = {}
 
 func _ready() -> void:
 	controller = DragController.new()
@@ -39,11 +42,32 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _process(_delta: float) -> void:
+	if controller == null:
+		return
+	if controller.dragging and not _was_dragging:
+		_pre_drag_state = controller.state.duplicate(true)
+	if (not controller.dragging) and _was_dragging:
+		if str(controller.state) != str(_pre_drag_state):
+			_history.append(_pre_drag_state.duplicate(true))
+			if _history.size() > 200:
+				_history.pop_front()
+	_was_dragging = controller.dragging
+
+func _push_history(state: Dictionary) -> void:
+	_history.append(state.duplicate(true))
+	if _history.size() > 200:
+		_history.pop_front()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if (event as InputEventKey).keycode == KEY_R and controller != null:
+	var k := event as InputEventKey
+	if k.keycode == KEY_R and controller != null:
+		_push_history(controller.state)
 		controller.state = _make_state(LEVEL)
+	elif k.keycode == KEY_Z and controller != null and _history.size() > 0:
+		controller.state = _history.pop_back()
 
 func _in_bounds(state: Dictionary, pos: Vector2i) -> bool:
 	return pos.x >= 0 and pos.y >= 0 and pos.x < int(state.get("w",0)) and pos.y < int(state.get("h",0))
@@ -68,7 +92,7 @@ func _id_of_box_at(state: Dictionary, pos: Vector2i) -> String:
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	root.add_child(TextElement.new("hint", {"text":"drag player (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
+	root.add_child(TextElement.new("hint", {"text":"drag player (R=reset, Z=undo)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	var w = int(p_state.get("w", 0))
 	var h = int(p_state.get("h", 0))
 	for x in range(w):

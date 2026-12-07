@@ -12,14 +12,17 @@ const MODES = ["With chaining", "No chaining"]
 
 var _mode_index := 0
 
-func _ready() -> void:
-	controller = DragController.new()
+func _initial() -> Dictionary:
 	var dots = []
 	var total_w = (NUM_DOTS - 1) * LINK_LENGTH
 	var start_x = 300.0 - total_w / 2.0
 	for i in range(NUM_DOTS):
 		dots.append({"x": start_x + i * LINK_LENGTH, "y": 200.0})
-	controller.initial_state = {"dots": dots}
+	return {"dots": dots}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
 
@@ -30,6 +33,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var changed = false
 	if k.keycode == KEY_1: _mode_index = 0; changed = true
 	elif k.keycode == KEY_2: _mode_index = 1; changed = true
+	elif k.keycode == KEY_R:
+		controller.state = _initial(); return
 	if changed and controller != null:
 		controller.state = controller.state.duplicate(true)
 
@@ -64,7 +69,7 @@ func _enforce_sequential(state: Dictionary, dragged_idx: int) -> Dictionary:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	root.add_child(TextElement.new("hint", {"text":"mode=%s (1-2)" % MODES[_mode_index], "x":10.0,"y":20.0,"font_size":11,"fill":Color("#374151")}))
+	root.add_child(TextElement.new("hint", {"text":"mode=%s (1-2, R=reset)" % MODES[_mode_index], "x":10.0,"y":20.0,"font_size":11,"fill":Color("#374151")}))
 	var dots: Array = p_state.get("dots", [])
 	for i in range(1, dots.size()):
 		var prev: Dictionary = dots[i-1]; var cur: Dictionary = dots[i]
