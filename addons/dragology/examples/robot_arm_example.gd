@@ -18,11 +18,18 @@ const SEGMENTS = [
 ]
 const CLAW_LEN = 36.0
 
+func _initial() -> Dictionary:
+	return {"baseX":200.0, "angles":[-70.0,80.0,60.0,20.0]}
+
 func _ready() -> void:
 	controller = DragController.new()
-	controller.initial_state = {"baseX":200.0, "angles":[-70.0,80.0,60.0,20.0]}
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _shoulder_pos(state: Dictionary) -> Vector2:
 	return Vector2(float(state.get("baseX",200.0)), FLOOR_Y - SHOULDER_HEIGHT)

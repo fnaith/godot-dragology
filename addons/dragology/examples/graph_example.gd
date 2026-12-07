@@ -8,14 +8,21 @@ var _next_id := 100
 
 const NODE_R = 20.0
 
-func _ready() -> void:
-	controller = DragController.new()
-	controller.initial_state = {
+func _initial() -> Dictionary:
+	return {
 		"nodes": {"1":{"x":80.0,"y":100.0},"2":{"x":287.0,"y":73.0},"3":{"x":274.0,"y":200.0},"4":{"x":126.0,"y":240.0}},
 		"edges": {"1":{"from":"1","to":"2"},"2":{"from":"2","to":"3"},"3":{"from":"3","to":"4"},"4":{"from":"4","to":"1"}},
 	}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _node_center(state: Dictionary, ep) -> Vector2:
 	if ep is String:

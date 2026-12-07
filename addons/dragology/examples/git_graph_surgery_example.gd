@@ -18,6 +18,10 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial_state()
+
 func _commit(id:String, parent, message:String, seq:int) -> Dictionary:
 	return {"id":id,"parent":parent,"message":message,"seq":seq,"hash":str(hash(id+message+str(seq)))}
 

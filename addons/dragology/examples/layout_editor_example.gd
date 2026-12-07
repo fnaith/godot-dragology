@@ -15,6 +15,10 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial_state()
+
 func _leaf(id:String,w:float,h:float,color:String) -> Dictionary:
 	return {"type":"leaf","id":id,"w":w,"h":h,"color":color}
 
