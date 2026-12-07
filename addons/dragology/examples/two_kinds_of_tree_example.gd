@@ -16,10 +16,9 @@ const LABEL_HEIGHT = 16.0
 func _box(id:String,color:String,items:Array=[],items_below:Array=[]) -> Dictionary:
 	return {"id":id,"items":items,"itemsBelow":items_below,"color":color}
 
-func _ready() -> void:
-	controller = DragController.new()
+func _initial() -> Dictionary:
 	var colors = ["#c9e4f0","#f5d5d8","#d4edcf","#f5eac9","#e4d4e8","#f5dcc9","#c9f0ed","#e8d4f0"]
-	controller.initial_state = {"boxes":[
+	return {"boxes":[
 		{
 			"id":"root","items":[_box("A",colors[4]),_box("B",colors[5])],
 			"itemsBelow":[
@@ -31,8 +30,18 @@ func _ready() -> void:
 			"color":colors[0],"x":100.0,"y":20.0
 		}
 	]}
+
+func _ready() -> void:
+	controller = DragController.new()
+	controller.initial_state = _initial()
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if (event as InputEventKey).keycode == KEY_R and controller != null:
+		controller.state = _initial()
 
 func _all_boxes(box: Dictionary) -> Array:
 	var out = [box]

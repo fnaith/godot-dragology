@@ -6,6 +6,7 @@ extends Node2D
 var controller: DragController = null
 
 var _board_level := 3
+var _mode := "all" # all | single-rotation
 const DEFAULT_CELL_SIZE = 40.0
 const PADDING_RATIO = 6.0 / 40.0
 const MAX_DIAGRAM_SIZE = 370.0
@@ -29,6 +30,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_board_level = mini(_board_level + 1, 6); changed = true
 	elif k.keycode == KEY_DOWN:
 		_board_level = maxi(_board_level - 1, 1); changed = true
+	elif k.keycode == KEY_M:
+		_mode = "single-rotation" if _mode == "all" else "all"; changed = true
 	if changed:
 		var n = int(pow(2, _board_level))
 		var s: Dictionary = controller.state.duplicate(true)
@@ -42,6 +45,21 @@ func _all_states() -> Array:
 	for x in range(n):
 		for y in range(n):
 			out.append({"missingX": x, "missingY": y})
+	return out
+
+func _single_rotation_states(state: Dictionary) -> Array:
+	var out = []
+	var missing = Vector2i(int(state.get("missingX",0)), int(state.get("missingY",0)))
+	for level in range(1, _board_level + 1):
+		var full_count = int(pow(2, level))
+		var half_count = int(pow(2, level - 1))
+		var is_center_l = (missing.x % full_count) == (half_count - 1)
+		var is_center_r = (missing.x % full_count) == half_count
+		var is_center_t = (missing.y % full_count) == (half_count - 1)
+		var is_center_b = (missing.y % full_count) == half_count
+		if (is_center_l or is_center_r) and (is_center_t or is_center_b):
+			out.append({"missingX": missing.x + (1 if is_center_l else -1), "missingY": missing.y})
+			out.append({"missingX": missing.x, "missingY": missing.y + (1 if is_center_t else -1)})
 	return out
 
 func _draw_state(root: DragElement, missing: Vector2i, board_level: int, cell_size: float, prefix: String, origin: Vector2) -> void:
@@ -94,7 +112,7 @@ func _draw_state(root: DragElement, missing: Vector2i, board_level: int, cell_si
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	root.add_child(TextElement.new("hint", {"text":"level=%d (Up/Down)" % _board_level, "x":10.0,"y":-8.0,"font_size":11,"fill":Color("#374151")}))
+	root.add_child(TextElement.new("hint", {"text":"level=%d (Up/Down) mode=%s (M)" % [_board_level, _mode], "x":10.0,"y":-8.0,"font_size":11,"fill":Color("#374151")}))
 	var cs = _cell_size()
 	var padding = cs * PADDING_RATIO
 	var missing = Vector2i(int(p_state.get("missingX",0)), int(p_state.get("missingY",0)))
@@ -110,8 +128,13 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	knob.props["dragologyZIndex"] = 1
 	knob.drag_spec_callback = func() -> DragSpec:
 		var specs = []
-		for s in _all_states():
+		var states = _single_rotation_states(p_state) if _mode == "single-rotation" else _all_states()
+		if _mode == "single-rotation":
+			states.append(p_state.duplicate(true))
+		for s in states:
 			specs.append(DragSpecBuilder.fixed(s))
+		if _mode == "single-rotation":
+			return DragSpecBuilder.closest(specs)
 		return DragSpecBuilder.between(specs)
 	root.add_child(knob)
 	return root
