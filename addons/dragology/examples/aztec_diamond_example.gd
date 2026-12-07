@@ -5,7 +5,7 @@ extends Node2D
 
 var controller: DragController = null
 
-const N = 4
+var _n := 4
 const CELL = 32.0
 const INSET = 2.0
 const COLORS = {
@@ -17,9 +17,22 @@ const COLORS = {
 
 func _ready() -> void:
 	controller = DragController.new()
-	controller.initial_state = _make_initial_state(N, 0)
+	controller.initial_state = _make_initial_state(_n, 0)
 	controller.draggable = _render_draggable
 	add_child(controller)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k := event as InputEventKey
+	if k.keycode == KEY_UP:
+		_n = mini(_n + 1, 6)
+		controller.state = _make_initial_state(_n, randi())
+	elif k.keycode == KEY_DOWN:
+		_n = maxi(_n - 1, 1)
+		controller.state = _make_initial_state(_n, randi())
+	elif k.keycode == KEY_R:
+		controller.state = _make_initial_state(_n, randi())
 
 func _in_diamond(n: int, x: int, y: int) -> bool:
 	return absf(float(x) + 0.5) + absf(float(y) + 0.5) <= float(n)
@@ -181,7 +194,7 @@ func _color_key(dom: Dictionary) -> String:
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
-	var n = int(p_state.get("n", N))
+	var n = int(p_state.get("n", _n))
 	var origin = Vector2((float(n) + 0.5) * CELL, (float(n) + 0.5) * CELL)
 	root.transform = Transform2D(0, origin)
 	var settled = _settle(p_state)
