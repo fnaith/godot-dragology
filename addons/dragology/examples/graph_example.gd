@@ -237,7 +237,9 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		var node_id = str(key)
 		var g = GroupElement.new("node-" + node_id)
 		g.transform = Transform2D(0, Vector2(float(node.get("x", 0.0)), float(node.get("y", 0.0))))
-		g.add_child(CircleElement.new("node-%s-target" % node_id, {"cx": 0.0, "cy": 0.0, "r": NODE_R + 15.0, "fill": Color.TRANSPARENT}))
+		var target = CircleElement.new("node-%s-target" % node_id, {"cx": 0.0, "cy": 0.0, "r": NODE_R + 15.0, "fill": Color.TRANSPARENT})
+		target.props["dragologyZIndex"] = -1
+		g.add_child(target)
 		var handle = CircleElement.new("node-%s-handle" % node_id, {"cx": 0.0, "cy": 0.0, "r": NODE_R, "fill": Color.BLACK})
 		handle.drag_spec_callback = func() -> DragSpec:
 			return DragSpecBuilder.react_to(func(): return Input.is_key_pressed(KEY_ALT), func(alt_down):

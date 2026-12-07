@@ -606,6 +606,32 @@ func _parse_simple_path(p_d: String) -> Dictionary:
 			cur.y += float(tokens[i])
 			points.append(cur)
 			i += 1
+		elif cmd == "C":
+			if i + 5 < tokens.size():
+				var c1 = Vector2(float(tokens[i]), float(tokens[i+1]))
+				var c2 = Vector2(float(tokens[i+2]), float(tokens[i+3]))
+				var endp = Vector2(float(tokens[i+4]), float(tokens[i+5]))
+				for step in range(1, 13):
+					var t = float(step) / 12.0
+					var mt = 1.0 - t
+					points.append(mt*mt*mt*cur + 3.0*mt*mt*t*c1 + 3.0*mt*t*t*c2 + t*t*t*endp)
+				cur = endp
+				i += 6
+			else:
+				i += 1
+		elif cmd == "c":
+			if i + 5 < tokens.size():
+				var c1 = cur + Vector2(float(tokens[i]), float(tokens[i+1]))
+				var c2 = cur + Vector2(float(tokens[i+2]), float(tokens[i+3]))
+				var endp = cur + Vector2(float(tokens[i+4]), float(tokens[i+5]))
+				for step in range(1, 13):
+					var t = float(step) / 12.0
+					var mt = 1.0 - t
+					points.append(mt*mt*mt*cur + 3.0*mt*mt*t*c1 + 3.0*mt*t*t*c2 + t*t*t*endp)
+				cur = endp
+				i += 6
+			else:
+				i += 1
 		else:
 			# Unsupported command - skip token to avoid infinite loop
 			i += 1
