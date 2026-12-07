@@ -68,6 +68,7 @@ func _id_of_box_at(state: Dictionary, pos: Vector2i) -> String:
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"drag player (R=reset)", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	var w = int(p_state.get("w", 0))
 	var h = int(p_state.get("h", 0))
 	for x in range(w):
