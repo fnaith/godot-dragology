@@ -108,7 +108,7 @@ Status snapshot (2026-12-06): 92 ported, 14 not-applicable, 0 todo (all inventor
 | text-box.tsx | ../dragology/src/demos/text-box.tsx | - | not-applicable | n/a | Uses foreignObject text input + setState (no drag spec); not a Dragology drag-demo port target. |
 | tiles.tsx | ../dragology/src/demos/tiles.tsx | addons/dragology/examples/tiles_example.gd | ported | equivalent | Same orthogonal move closest+between+snapRadius(chain)+branchTransition behavior. |
 | todo.tsx | ../dragology/src/demos/todo.tsx | - | not-applicable | n/a | Relies on foreignObject text input + setState editing; drag reorder is secondary to non-drag UI. |
-| tromino.tsx | ../dragology/src/demos/tromino.tsx | addons/dragology/examples/tromino_example.gd | ported | close | Core between(all-states) tromino tiling drag ported (fixed level 3, no mode toggles). |
+| tromino.tsx | ../dragology/src/demos/tromino.tsx | addons/dragology/examples/tromino_example.gd | ported | close | Core between(all-states) tromino tiling drag ported; level adjustable (Up/Down), mode toggles omitted. |
 | two-kinds-of-tree.tsx | ../dragology/src/demos/two-kinds-of-tree.tsx | addons/dragology/examples/two_kinds_of_tree_example.gd | ported | close | Same closest/whenFar+floating+vary tree-reparent model; layout/enumeration simplified manually. |
 | weird-floating-vs-fixed.tsx | ../dragology/src/demos/weird-floating-vs-fixed.tsx | addons/dragology/examples/weird_floating_vs_fixed_example.gd | ported | close | Same closest(fixed/floating) structure; ghost opacity option not visually identical. |
 | with-pointer-delay.tsx | ../dragology/src/demos/with-pointer-delay.tsx | - | not-applicable | n/a | Custom Modifier/public-library API demo; addon has no equivalent external modifier API surface. |

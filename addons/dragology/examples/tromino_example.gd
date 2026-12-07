@@ -1,18 +1,18 @@
 extends Node2D
 
 ## Ported/adapted from upstream Dragology demo: tromino.
-## Adaptation: fixed board level (3), default between(all) mode only; config toggles omitted.
+## Adaptation: board level adjustable (Up/Down), default between(all) mode; config toggles omitted.
 
 var controller: DragController = null
 
-const BOARD_LEVEL = 3
+var _board_level := 3
 const DEFAULT_CELL_SIZE = 40.0
 const PADDING_RATIO = 6.0 / 40.0
 const MAX_DIAGRAM_SIZE = 370.0
-const COLORS = ["lightblue","lightgreen","lightpink","lightyellow","lightgray"]
+const COLORS = ["lightblue","lightgreen","lightpink","lightyellow","lightgray","lightcyan"]
 
 func _cell_size() -> float:
-	return minf(DEFAULT_CELL_SIZE, MAX_DIAGRAM_SIZE / pow(2.0, BOARD_LEVEL))
+	return minf(DEFAULT_CELL_SIZE, MAX_DIAGRAM_SIZE / pow(2.0, _board_level))
 
 func _ready() -> void:
 	controller = DragController.new()
@@ -20,9 +20,25 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k := event as InputEventKey
+	var changed = false
+	if k.keycode == KEY_UP:
+		_board_level = mini(_board_level + 1, 6); changed = true
+	elif k.keycode == KEY_DOWN:
+		_board_level = maxi(_board_level - 1, 1); changed = true
+	if changed:
+		var n = int(pow(2, _board_level))
+		var s: Dictionary = controller.state.duplicate(true)
+		s["missingX"] = clampi(int(s.get("missingX",0)), 0, n-1)
+		s["missingY"] = clampi(int(s.get("missingY",0)), 0, n-1)
+		controller.state = s
+
 func _all_states() -> Array:
 	var out = []
-	var n = int(pow(2, BOARD_LEVEL))
+	var n = int(pow(2, _board_level))
 	for x in range(n):
 		for y in range(n):
 			out.append({"missingX": x, "missingY": y})
@@ -78,10 +94,11 @@ func _draw_state(root: DragElement, missing: Vector2i, board_level: int, cell_si
 
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"level=%d (Up/Down)" % _board_level, "x":10.0,"y":-8.0,"font_size":11,"fill":Color("#374151")}))
 	var cs = _cell_size()
 	var padding = cs * PADDING_RATIO
 	var missing = Vector2i(int(p_state.get("missingX",0)), int(p_state.get("missingY",0)))
-	_draw_state(root, missing, BOARD_LEVEL, cs, "d", Vector2.ZERO)
+	_draw_state(root, missing, _board_level, cs, "d", Vector2.ZERO)
 
 	var knob = RectElement.new("missing-square", {
 		"x": float(missing.x) * cs + padding,
