@@ -159,6 +159,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	var root = GroupElement.new("root")
 	var lay = _layout()
 	root.transform = Transform2D(0, lay["origin"])
+	root.add_child(TextElement.new("hint", {"text":"R=randomize  T=reset", "x":0.0, "y":-10.0, "font_size":11, "fill":Color("#6b7280")}))
 	_draw_box(root)
 
 	var removable = _removable_cube_ids(p_state)

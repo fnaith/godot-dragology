@@ -110,7 +110,7 @@ Status snapshot (2026-12-06): 92 ported, 14 not-applicable, 0 todo (all inventor
 | todo.tsx | ../dragology/src/demos/todo.tsx | - | not-applicable | n/a | Relies on foreignObject text input + setState editing; drag reorder is secondary to non-drag UI. |
 | tromino.tsx | ../dragology/src/demos/tromino.tsx | addons/dragology/examples/tromino_example.gd | ported | close | Core between(all-states) tromino tiling drag ported; level adjustable (Up/Down), mode toggles omitted. |
 | two-kinds-of-tree.tsx | ../dragology/src/demos/two-kinds-of-tree.tsx | addons/dragology/examples/two_kinds_of_tree_example.gd | ported | close | Same closest/whenFar+floating+vary tree-reparent model; layout/enumeration simplified manually. |
-| weird-floating-vs-fixed.tsx | ../dragology/src/demos/weird-floating-vs-fixed.tsx | addons/dragology/examples/weird_floating_vs_fixed_example.gd | ported | close | Same closest(fixed/floating) structure; ghost opacity option not visually identical. |
+| weird-floating-vs-fixed.tsx | ../dragology/src/demos/weird-floating-vs-fixed.tsx | addons/dragology/examples/weird_floating_vs_fixed_example.gd | ported | equivalent | Same closest(fixed/floating) structure and ghost opacity behavior. |
 | with-pointer-delay.tsx | ../dragology/src/demos/with-pointer-delay.tsx | - | not-applicable | n/a | Custom Modifier/public-library API demo; addon has no equivalent external modifier API surface. |
 | zx-string-diagram.tsx | ../dragology/src/demos/zx-string-diagram.tsx | addons/dragology/examples/zx_string_diagram_example.gd | ported | close | Simplified core (drag spiders horizontally / reorder levels via closest states); fusion/Hopf/snake/phase rewrite rules and puzzles omitted. |
 

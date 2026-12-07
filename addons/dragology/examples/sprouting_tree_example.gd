@@ -125,6 +125,7 @@ func _render_node(node: Dictionary, positions: Dictionary, p_state: Dictionary, 
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
+	root.add_child(TextElement.new("hint", {"text":"drag leaf to sprout/prune, R=reset", "x":10.0,"y":16.0,"font_size":11,"fill":Color("#6b7280")}))
 	var tree: Dictionary = p_state.get("root", {"id":"n0","children":[]})
 	var positions = _layout(tree, WIDTH / 2.0, 40.0)
 	_render_node(tree, positions, p_state, p_dragged_id, root)
