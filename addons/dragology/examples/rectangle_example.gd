@@ -56,7 +56,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 			return DragSpecBuilder.vary(p_state.duplicate(true), params, {"pin": pin_funcs, "constraint": func(s): return _constraint(s)})
 		root.add_child(handle)
 
-	# corners
+	# corners (visible affordances)
 	var corners = [
 		{"id":"handle-tl","x":x-CORNER_SIZE/2.0,"y":y-CORNER_SIZE/2.0,"pin":[func(s): return _R(s), func(s): return _B(s)]},
 		{"id":"handle-tr","x":x+w-CORNER_SIZE/2.0,"y":y-CORNER_SIZE/2.0,"pin":[func(s): return _L(s), func(s): return _B(s)]},
@@ -64,6 +64,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 		{"id":"handle-br","x":x+w-CORNER_SIZE/2.0,"y":y+h-CORNER_SIZE/2.0,"pin":[func(s): return _L(s), func(s): return _T(s)]},
 	]
 	for c in corners:
+		root.add_child(RectElement.new(c["id"]+"-vis", {"x":c["x"]+4.0,"y":c["y"]+4.0,"width":CORNER_SIZE-8.0,"height":CORNER_SIZE-8.0,"fill":Color.WHITE,"stroke":Color("#3b82f6"),"stroke_width":1.0,"rx":2.0,"ry":2.0}))
 		var handle = RectElement.new(c["id"], {"x":c["x"],"y":c["y"],"width":CORNER_SIZE,"height":CORNER_SIZE,"fill":Color(0,0,0,0)})
 		var pin_funcs = c["pin"]
 		handle.drag_spec_callback = func() -> DragSpec:
