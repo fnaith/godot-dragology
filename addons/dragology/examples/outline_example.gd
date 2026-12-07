@@ -92,13 +92,28 @@ func _render_tree(tree: Dictionary, root_state: Dictionary, dragged_id: String, 
 	var child_indent = 0.0 if is_root else INDENT
 	var y = 0.0 if is_root else HEIGHT
 	var children: Array = tree.get("children", [])
+	var child_positions = []
 	for child in children:
 		y += GAP
 		var cr = _render_tree(child, root_state, dragged_id, false)
 		var child_g: DragElement = cr["elem"]
 		child_g.transform = Transform2D(0, Vector2(child_indent, y))
 		g.add_child(child_g)
+		# connector
+		var child_y = y + HEIGHT / 2.0
+		child_positions.append(child_y)
+		g.add_child(LineElement.new("conn-h-%s-%s" % [str(tree.get("id","")), str(child.get("id",""))], {
+			"x1": child_indent - 8.0, "y1": child_y, "x2": child_indent, "y2": child_y,
+			"stroke": Color("#9ca3af"), "stroke_width": 1.0
+		}))
 		y += float(cr["h"])
+	if child_positions.size() > 0:
+		var top_y = HEIGHT if not is_root else child_positions[0] - HEIGHT/2.0
+		var bot_y = child_positions[child_positions.size() - 1]
+		g.add_child(LineElement.new("conn-v-%s" % str(tree.get("id","")), {
+			"x1": child_indent - 8.0, "y1": top_y, "x2": child_indent - 8.0, "y2": bot_y,
+			"stroke": Color("#9ca3af"), "stroke_width": 1.0
+		}))
 	return {"elem": g, "h": y}
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
