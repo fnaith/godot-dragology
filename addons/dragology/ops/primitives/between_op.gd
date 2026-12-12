@@ -3,12 +3,18 @@ extends Primitive
 
 var _specs: Array
 var _opts: Dictionary
+var _clamp_to_edge: bool = false
+var _edge_lock: bool = false
+var _lock_start_idx: int = -1
+var _lock_neighbor_idx: int = -1
 var _children: Array[Operator] = []
 
 func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx)
     _specs = p_specs.duplicate()
     _opts = p_opts.duplicate(true)
+    _clamp_to_edge = bool(_opts.get("clamp_to_edge", false))
+    _edge_lock = bool(_opts.get("edge_lock", false))
     for spec in _specs:
         _children.append(DragSpecToBehavior.compile(spec, p_ctx))
     name = "between"
@@ -46,15 +52,20 @@ func frame(p_frame: DragFrame) -> DragResult:
     else:
         var interpolation = str(_opts.get("interpolation", "delaunay"))
         var del = DragDelaunay.new(target_positions)
+        var ptr = p_frame.pointer
+        if _edge_lock:
+            ptr = _apply_edge_lock(target_positions, ptr)
+        elif _clamp_to_edge:
+            ptr = _clamp_pointer_to_hull_edge(del, ptr)
         if interpolation == "natural-neighbor":
-            var nn = NaturalNeighbor.weights_from_delaunay(del, p_frame.pointer, {"projectOutside": true})
+            var nn = NaturalNeighbor.weights_from_delaunay(del, ptr, {"projectOutside": true})
             if nn != null and nn.has("weights"):
                 weights = nn.weights
             else:
-                var proj = del.project_onto_convex_hull(p_frame.pointer)
+                var proj = del.project_onto_convex_hull(ptr)
                 weights = DragDelaunay.weights_from_projection(proj)
         else:
-            var proj = del.project_onto_convex_hull(p_frame.pointer)
+            var proj = del.project_onto_convex_hull(ptr)
             weights = DragDelaunay.weights_from_projection(proj)
         # Visual rubberband for 2-point between: allow slight overshoot past ends
         if target_positions.size() == 2 and interpolation != "natural-neighbor":
@@ -128,6 +139,73 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.gap = p_frame.pointer.distance_to(result.grab_pos) if result.grab_pos != Vector2(INF, INF) else _min_gap(results)
     result.active_path = "between"
     return result
+
+## Project pt onto the nearest hull edge. For points already outside the hull,
+## project_onto_convex_hull returns an edge/vertex projection; for points inside
+## (triangle projection), find the nearest edge by scanning hull segments.
+## Lock drag to one edge from the start vertex: on first significant move pick
+## the nearest other target, then clamp pointer to that segment for the whole drag.
+func _apply_edge_lock(p_targets: Array, p_ptr: Vector2) -> Vector2:
+    if p_targets.is_empty():
+        return p_ptr
+    if _lock_start_idx < 0 or _lock_start_idx >= p_targets.size():
+        # init: nearest target to drag-start pointer
+        var best = INF
+        for i in range(p_targets.size()):
+            var d = (p_targets[i] as Vector2).distance_squared_to(ctx.pointer_start)
+            if d < best:
+                best = d
+                _lock_start_idx = i
+    if _lock_neighbor_idx < 0 or _lock_neighbor_idx >= p_targets.size():
+        # wait until pointer moved away from start vertex
+        var a: Vector2 = p_targets[_lock_start_idx]
+        if p_ptr.distance_squared_to(a) < 25.0:
+            return a
+        var best = INF
+        for i in range(p_targets.size()):
+            if i == _lock_start_idx:
+                continue
+            var d = p_ptr.distance_squared_to(p_targets[i])
+            if d < best:
+                best = d
+                _lock_neighbor_idx = i
+    var start: Vector2 = p_targets[_lock_start_idx]
+    var end: Vector2 = p_targets[_lock_neighbor_idx]
+    var ab = end - start
+    var len2 = ab.length_squared()
+    if len2 < 1e-20:
+        return start
+    var t = clampf((p_ptr - start).dot(ab) / len2, 0.0, 1.0)
+    return start + ab * t
+
+func _clamp_pointer_to_hull_edge(p_del: DragDelaunay, p_pt: Vector2) -> Vector2:
+    var proj = p_del.project_onto_convex_hull(p_pt)
+    if str(proj.get("type", "")) != "triangle":
+        return Vector2(proj.get("projected", p_pt))
+
+    # scan hull edges for nearest projection
+    var hull: PackedInt32Array = p_del._hull
+    if hull.is_empty():
+        return p_pt
+    var pts: PackedVector2Array = p_del.points
+    var best = p_pt
+    var best_d = INF
+    for i in range(hull.size()):
+        var ia: int = hull[i]
+        var ib: int = hull[(i + 1) % hull.size()]
+        var a: Vector2 = pts[ia]
+        var b: Vector2 = pts[ib]
+        var ab = b - a
+        var len2 = ab.length_squared()
+        if len2 < 1e-20:
+            continue
+        var t = clampf((p_pt - a).dot(ab) / len2, 0.0, 1.0)
+        var e = a + ab * t
+        var d = p_pt.distance_squared_to(e)
+        if d < best_d:
+            best_d = d
+            best = e
+    return best
 
 func _compute_segment_weights(p_pointer: Vector2, p_a: Vector2, p_b: Vector2) -> Dictionary:
     var ab = p_b - p_a

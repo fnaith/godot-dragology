@@ -23,6 +23,7 @@ func _ready() -> void:
     var b = _load("simple_triangle_between_example.tscn")
     var cf = _load("simple_triangle_floating_example.tscn")
     var bf = _load("simple_triangle_between_floating_example.tscn")
+    var c2 = _load("simple_triangle_closest_example.tscn")
     await get_tree().process_frame
 
     # closest: glide along one edge, no switch until reaching a vertex
@@ -56,6 +57,9 @@ func _ready() -> void:
     check(int(c.controller.state.get("posIndex",0)) == 1, "closest reaches vertex 1")
     _drag(c, Vector2(120,30), Vector2(75,110))
     check(int(c.controller.state.get("posIndex",0)) == 2, "closest transfers from vertex 1 to 2")
+    # direction-aware: from vertex 0, dragging toward vertex 2 reaches 2 (not forced to 1)
+    _drag(c2, Vector2(30,30), Vector2(75,110))
+    check(int(c2.controller.state.get("posIndex",0)) == 2, "closest follows drag direction to vertex 2")
 
     # between: smooth + transfer to any vertex
     b.controller._on_pointer_down(Vector2(30,30))

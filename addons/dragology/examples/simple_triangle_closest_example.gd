@@ -19,13 +19,11 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	var sq = RectElement.new("switch",{"x":0.0,"y":0.0,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color.BLACK})
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
-		# one edge per drag: current vertex -> next vertex in sequence.
-		# between only two states -> convex hull is one edge: smooth glide,
-		# never enters interior, and next transfer requires a new drag.
-		var ti = (vi + 1) % POS.size()
-		return DragSpecBuilder.between([
-			DragSpecBuilder.fixed({"posIndex": vi}),
-			DragSpecBuilder.fixed({"posIndex": ti}),
-		])
+		# upstream closest equivalent: glide toward nearest vertex, clamped to hull edges in core.
+		# clamp_to_edge keeps the square on triangle edges (never interior) with natural grab feel.
+		var states = []
+		for i in range(POS.size()):
+			states.append(DragSpecBuilder.fixed({"posIndex": i}))
+		return DragSpecBuilder.between(states, {"edge_lock": true})
 	root.add_child(sq)
 	return root
