@@ -193,13 +193,13 @@ func _build_scaled_control_panel(parent: Control) -> void:
 	var scaled = Control.new()
 	scaled.scale = Vector2(1.25, 1.25)
 	scaled.position = Vector2(10, 28)
-	scaled.size = Vector2(380, 120)
+	scaled.set_deferred("size", Vector2(380, 120))
 	scaled.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(scaled)
 
 	var host = ControlDragController.new()
 	host.position = Vector2(0, 0)
-	host.size = Vector2(380, 120)
+	host.set_deferred("size", Vector2(380, 120))
 	host.initial_state = {"x": 20.0, "y": 20.0}
 	host.draggable = _make_simple_draggable("scaled_box", Vector2(20, 20), Color("#f59e0b"), Rect2(0, 0, 380, 120))
 	scaled.add_child(host)
@@ -236,7 +236,7 @@ func _build_subviewport_panel(parent: Control) -> void:
 
 	var svc = SubViewportContainer.new()
 	svc.position = Vector2(0, 28)
-	svc.size = Vector2(500, 140)
+	svc.set_deferred("size", Vector2(500, 140))
 	svc.stretch = true
 	svc.mouse_filter = Control.MOUSE_FILTER_STOP
 	svc.focus_mode = Control.FOCUS_ALL
@@ -248,7 +248,7 @@ func _build_subviewport_panel(parent: Control) -> void:
 
 	var host = ControlDragController.new()
 	host.position = Vector2.ZERO
-	host.size = Vector2(500, 140)
+	host.set_deferred("size", Vector2(500, 140))
 	host.initial_state = {"x": 20.0, "y": 20.0}
 	host.draggable = _make_simple_draggable("svp_box", Vector2(20, 20), Color("#ef4444"), Rect2(0, 0, 500, 140))
 	sv.add_child(host)
@@ -265,11 +265,11 @@ func _build_subviewport_panel(parent: Control) -> void:
 	controls.add_child(info)
 	var smaller = Button.new(); smaller.text = "Smaller"
 	smaller.pressed.connect(func():
-		svc.size = Vector2(maxf(280, svc.size.x - 40), maxf(100, svc.size.y - 20))
+		svc.set_deferred("size", Vector2(maxf(280, svc.size.x - 40), maxf(100, svc.size.y - 20)))
 		info.text = "size=%dx%d" % [int(svc.size.x), int(svc.size.y)])
 	controls.add_child(smaller)
 	var larger = Button.new(); larger.text = "Larger"
 	larger.pressed.connect(func():
-		svc.size = Vector2(minf(520, svc.size.x + 40), minf(180, svc.size.y + 20))
+		svc.set_deferred("size", Vector2(minf(520, svc.size.x + 40), minf(180, svc.size.y + 20)))
 		info.text = "size=%dx%d" % [int(svc.size.x), int(svc.size.y)])
 	controls.add_child(larger)

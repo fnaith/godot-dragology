@@ -5,13 +5,15 @@ extends Node2D
 
 var controller: DragController = null
 
-const BG_NODE_GAP = 40.0
-const FG_NODE_SIZE = 40.0
-const FG_NODE_GAP = 20.0
-const BG_NODE_PADDING = 10.0
+const BG_NODE_GAP = 18.0
+const FG_NODE_SIZE = 22.0
+const FG_NODE_GAP = 8.0
+const BG_NODE_PADDING = 5.0
 
 var _tree7: Dictionary
 var _all_morphs_7: Array = []
+var _node_by_id_cache := {}
+var _node_dist_cache := {}
 
 func _ready() -> void:
 	_tree7 = _add_parents({
@@ -27,6 +29,9 @@ func _ready() -> void:
 		],
 	}, "")
 	_all_morphs_7 = _get_all_morphs(_tree7, _tree7)
+	_prewarm_dist_cache(_tree7)
+	_build_groups(_all_morphs_7)
+	_bg_draw_node = load("res://addons/dragology/examples/twisted_trees_draw_node.gd").new()
 	controller = DragController.new()
 	var initial_morph = _all_morphs_7[0] if not _all_morphs_7.is_empty() else {}
 	controller.initial_state = {"morph": initial_morph, "highlightedBgNode": ""}
@@ -54,8 +59,13 @@ func _visit_nodes(node: Dictionary, out: Array) -> void:
 		_visit_nodes(child, out)
 
 func _get_node_by_id(tree: Dictionary, id: String) -> Dictionary:
+	var key = str(id)
+	if _node_by_id_cache.has(key):
+		return _node_by_id_cache[key]
 	for n in _nodes_in_tree(tree):
-		if str(n.get("id", "")) == id:
+		var nid = str(n.get("id", ""))
+		_node_by_id_cache[nid] = n
+		if nid == key:
 			return n
 	return {}
 
@@ -65,20 +75,27 @@ func _build_parent_map(node: Dictionary, out: Dictionary) -> void:
 		_build_parent_map(c, out)
 
 func _node_dist(a: Dictionary, b: Dictionary, root: Dictionary) -> int:
+	var ka = str(a.get("id",""))
+	var kb = str(b.get("id",""))
+	var ck = ka + "|" + kb
+	if _node_dist_cache.has(ck):
+		return _node_dist_cache[ck]
 	var parent_by_id := {}
 	_build_parent_map(root, parent_by_id)
-	var visited := {str(a.get("id", "")): true}
+	var visited := {ka: true}
 	var todo: Array = [[a, 0]]
 	while not todo.is_empty():
 		var cur = todo.pop_front()
 		var node: Dictionary = cur[0]
 		var dist: int = cur[1]
-		if str(node.get("id", "")) == str(b.get("id", "")):
+		var nid = str(node.get("id", ""))
+		if nid == kb:
+			_node_dist_cache[ck] = dist
+			_node_dist_cache[kb + "|" + ka] = dist
 			return dist
 		var nexts: Array = []
 		for c in node.get("children", []):
 			nexts.append(c)
-		var nid = str(node.get("id", ""))
 		if parent_by_id.has(nid):
 			nexts.append(parent_by_id[nid])
 		for nxt in nexts:
@@ -86,6 +103,7 @@ func _node_dist(a: Dictionary, b: Dictionary, root: Dictionary) -> int:
 			if not visited.has(nid2):
 				visited[nid2] = true
 				todo.append([nxt, dist + 1])
+	_node_dist_cache[ck] = 9999
 	return 9999
 
 func _get_all_morphs(domain: Dictionary, codomain: Dictionary) -> Array:
@@ -151,20 +169,47 @@ func _overlap_intervals(a_length: float, a_anchor: float, b_length: float, b_anc
 	var a_offset = maxf(0.0, minf(b_length - a_length, b_anchor - a_anchor))
 	return {"aOffset": a_offset, "bOffset": 0.0, "length": b_length}
 
-# --- drag spec ---
+
+func _prewarm_dist_cache(tree: Dictionary) -> void:
+	var nodes = _nodes_in_tree(tree)
+	for a in nodes:
+		for b in nodes:
+			_node_dist(a, b, tree)
+var _groups_by_node := {}
+var _bg_draw_node: Node2D = null
+var _last_deferred_edges: Array = []
+var _last_centers: Dictionary = {}
+var _last_bg_draw_payload: Dictionary = {"circles": [], "polylines": []}
+
+func _build_groups(all_morphs: Array) -> void:
+	_groups_by_node = {}
+	if all_morphs.is_empty():
+		return
+	var keys = (all_morphs[0] as Dictionary).keys()
+	for node_id in keys:
+		var g := {}
+		for m in all_morphs:
+			var k = str((m as Dictionary).get(node_id, ""))
+			if not g.has(k):
+				g[k] = []
+			(g[k] as Array).append(m)
+		_groups_by_node[str(node_id)] = g# --- drag spec ---
 
 func _drag_spec(dragged_node_id: String, ctx: Dictionary) -> DragSpec:
 	var morph: Dictionary = ctx.get("morph", {})
-	var all_morphs: Array = ctx.get("allMorphs", [])
 	var domain_ids: Array = morph.keys()
 	var new_morphs: Array = []
+	var groups: Dictionary = _groups_by_node.get(dragged_node_id, {})
+	if groups.is_empty():
+		# fallback
+		var all_morphs: Array = ctx.get("allMorphs", [])
+		var tmp := {}
+		for m in all_morphs:
+			var k = str(m.get(dragged_node_id, ""))
+			if not tmp.has(k): tmp[k] = []
+			(tmp[k] as Array).append(m)
+		groups = tmp
 
-	var groups := {}
-	for m in all_morphs:
-		var k = str(m.get(dragged_node_id, ""))
-		if not groups.has(k):
-			groups[k] = []
-		(groups[k] as Array).append(m)
 	for k in groups.keys():
 		var best = null
 		var best_score = 999999
@@ -183,7 +228,7 @@ func _drag_spec(dragged_node_id: String, ctx: Dictionary) -> DragSpec:
 
 	var states: Array = []
 	for m in new_morphs:
-		states.append({"morph": m, "highlightedBgNode": ""})
+		states.append({"morph": m})
 	return DragSpecBuilder.between(states, {"interpolation": "natural-neighbor"}).with_snap_radius(20.0, {"transition": true})
 
 
@@ -236,7 +281,35 @@ func _cardinal_points(points: Array, segments_per_curve: int = 8) -> Array:
 			var it = 1.0 - t
 			var q = p1 * it * it * it + cp1 * 3.0 * it * it * t + cp2 * 3.0 * it * t * t + p2 * t * t * t
 			out.append(q)
-	return out# --- rendering ---
+	return out
+
+func _process(_delta: float) -> void:
+	if controller == null or _bg_draw_node == null:
+		return
+	if not controller.sync_layer or not controller.sync_layer.node_pool:
+		return
+	# Rebuild fg edges using actual interpolated node positions to avoid disconnects.
+	var polylines: Array = []
+	for e in _last_deferred_edges:
+		var kind = str(e.get("kind", ""))
+		var from_id = str(e.get("from_fg", ""))
+		var to_id = str(e.get("to_fg", ""))
+		var from_node = controller.sync_layer.node_pool.get(from_id, null)
+		var to_node = controller.sync_layer.node_pool.get(to_id, null)
+		if from_node == null or to_node == null:
+			continue
+		var from_l: Vector2 = (from_node as Node2D).position
+		var to_l: Vector2 = (to_node as Node2D).position
+		var pts: Array = []
+		if kind == "direct":
+			pts = _cardinal_points([from_l, from_l, to_l], 10)
+		elif kind == "via":
+			var inter = e.get("intermediate_abs", null)
+			if inter is Vector2:
+				pts = _cardinal_points([from_l, (inter as Vector2), to_l], 10)
+		if pts.size() >= 2:
+			polylines.append({"points": pts, "stroke": Color("black"), "width": 2.0})
+	_bg_draw_node.set_draw_props({"circles": [], "polylines": polylines})
 
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("twisted-root")
@@ -248,6 +321,17 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	var morph: Dictionary = p_state.get("morph", {})
 	if morph.is_empty() and not _all_morphs_7.is_empty():
 		morph = _all_morphs_7[0]
+	# Guard: ignore partially interpolated/invalid morphs (can happen during drag interpolation).
+	var _valid_bg := {}
+	for _n in _nodes_in_tree(_tree7):
+		_valid_bg[str(_n.get("id", ""))] = true
+	var _morph_ok := not morph.is_empty()
+	for _k in morph.keys():
+		if not _valid_bg.has(str(morph.get(_k, ""))):
+			_morph_ok = false
+			break
+	if not _morph_ok:
+		morph = _all_morphs_7[0] if not _all_morphs_7.is_empty() else {}
 
 	var ctx := {
 		"morph": morph.duplicate(true),
@@ -260,7 +344,8 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	var centers := {}
 	var deferred_edges: Array = []
 	var fg_nodes_out: Array = []
-	var top = Vector2(20, 40)
+	var fg_edge_payload := {"circles": [], "polylines": []}
+	var top = Vector2(6, 18)
 	var bg = _draw_bg_subtree(_tree7, [_tree7], ctx, top, centers, deferred_edges, fg_nodes_out)
 	var bg_wrap = GroupElement.new("bg-wrap")
 	bg_wrap.transform = Transform2D(0, top)
@@ -271,8 +356,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 		var kind = str(e.get("kind", ""))
 		var from_id = str(e.get("from_fg", ""))
 		var to_id = str(e.get("to_fg", ""))
-		var edge_key = str(e.get("edge_key", ""))
-		if edge_key == "":
+		if kind == "":
 			continue
 		var from_c = centers.get("fg:%s" % from_id, null)
 		var to_c = centers.get("fg:%s" % to_id, null)
@@ -280,7 +364,6 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 			continue
 		var from_l = (from_c as Vector2)
 		var to_l = (to_c as Vector2)
-		# Line segments (numeric props interpolate during drag).
 		var pts: Array = []
 		if kind == "direct":
 			pts = _cardinal_points([from_l, from_l, to_l], 10)
@@ -288,19 +371,18 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 			var inter = e.get("intermediate_abs", null)
 			if inter is Vector2:
 				pts = _cardinal_points([from_l, (inter as Vector2), to_l], 10)
-		for i in range(maxi(0, pts.size() - 1)):
-			var a: Vector2 = pts[i]
-			var b: Vector2 = pts[i + 1]
-			var seg = LineElement.new("%s-s%d" % [edge_key, i], {
-				"x1": a.x, "y1": a.y,
-				"x2": b.x, "y2": b.y,
-				"stroke": Color("black"), "stroke_width": 2.0,
-				"opacity": 1.0,
-			})
-			seg.props["dragologyZIndex"] = 1
-			root.add_child(seg)
+		if pts.size() >= 2:
+			fg_edge_payload["polylines"].append({"points": pts, "stroke": Color("black"), "width": 2.0})
 
-	# Render fg nodes at root level (stable structure/ids => less fade during drag).
+	_last_deferred_edges = deferred_edges.duplicate(true)
+	_last_centers = centers.duplicate(true)
+	_last_bg_draw_payload = fg_edge_payload
+	# Batched fg edges only (bg uses interpolatable elements for smooth deformation)
+	var fg_lines_wrap = CustomElementWrapper.new("twisted-fg-lines", _bg_draw_node)
+	fg_lines_wrap.props = {"draw_payload": fg_edge_payload}
+	root.add_child(fg_lines_wrap)
+
+	# Render fg nodes at root level (draggable).
 	for n in fg_nodes_out:
 		var fg_id = str(n.get("id", ""))
 		var center = n.get("center", Vector2.ZERO)
@@ -316,7 +398,8 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 			return _drag_spec(fg_id, ctx)
 		root.add_child(circle)
 	return root
-func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs_origin: Vector2, centers: Dictionary, deferred_edges: Array, fg_nodes_out: Array = []) -> Dictionary:
+
+func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs_origin: Vector2, centers: Dictionary, deferred_edges: Array, fg_nodes_out: Array = [], draw_payload: Dictionary = {}) -> Dictionary:
 	var bg_id = str(bg_node.get("id", ""))
 	var morph: Dictionary = ctx.get("morph", {})
 	var fg_here: Array = []
@@ -327,7 +410,6 @@ func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs
 		else:
 			fg_below.append(n)
 
-	# layout bg node to know its size
 	var bg_node_layout = _layout_bg_node_with_fg_nodes_inside(bg_node, fg_here, ctx)
 	var fg_below_for_children: Array = fg_below.duplicate()
 	for n in bg_node_layout.get("fgNodesBelow", []):
@@ -336,12 +418,11 @@ func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs
 	var children: Array = bg_node.get("children", [])
 	var g = GroupElement.new("bg-node-group-%s" % bg_id)
 	if children.is_empty():
-		var bg_node_r = _draw_bg_node_with_fg_nodes_inside(bg_node, fg_here, ctx, abs_origin, centers, deferred_edges, fg_nodes_out)
+		var bg_node_r = _draw_bg_node_with_fg_nodes_inside(bg_node, fg_here, ctx, abs_origin, centers, deferred_edges, fg_nodes_out, draw_payload)
 		g.add_child(bg_node_r["element"])
 		centers["bg:%s" % bg_id] = abs_origin + bg_node_r["rootCenter"]
 		return {"element": g, "w": bg_node_r["w"], "h": bg_node_r["h"], "rootCenter": bg_node_r["rootCenter"]}
 
-	# layout children
 	var child_layouts: Array = []
 	for child in children:
 		child_layouts.append(_layout_bg_subtree(child, fg_below_for_children.duplicate(), ctx))
@@ -355,8 +436,7 @@ func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs
 	var b_offset = float(ov["bOffset"])
 	var width = float(ov["length"])
 
-	# draw bg node at correct offset
-	var bg_node_r = _draw_bg_node_with_fg_nodes_inside(bg_node, fg_here, ctx, abs_origin + Vector2(a_offset, 0), centers, deferred_edges, fg_nodes_out)
+	var bg_node_r = _draw_bg_node_with_fg_nodes_inside(bg_node, fg_here, ctx, abs_origin + Vector2(a_offset, 0), centers, deferred_edges, fg_nodes_out, draw_payload)
 	var bg_wrap = GroupElement.new("bg-node-wrap-%s" % bg_id)
 	bg_wrap.transform = Transform2D(0, Vector2(a_offset, 0))
 	bg_wrap.add_child(bg_node_r["element"])
@@ -370,7 +450,7 @@ func _draw_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary, abs
 	for i in range(children.size()):
 		var child = children[i]
 		var child_local_origin = Vector2(x, y)
-		var child_r = _draw_bg_subtree(child, fg_below_for_children.duplicate(), ctx, abs_origin + child_local_origin, centers, deferred_edges, fg_nodes_out)
+		var child_r = _draw_bg_subtree(child, fg_below_for_children.duplicate(), ctx, abs_origin + child_local_origin, centers, deferred_edges, fg_nodes_out, draw_payload)
 		var child_wrap = GroupElement.new("bg-child-wrap-%s" % str(child.get("id","")))
 		child_wrap.transform = Transform2D(0, child_local_origin)
 		child_wrap.add_child(child_r["element"])
@@ -429,7 +509,7 @@ func _layout_bg_subtree(bg_node: Dictionary, fg_nodes: Array, ctx: Dictionary) -
 		x += float(child_r["w"]) + BG_NODE_GAP
 	return {"w": width, "h": max_y, "rootCenter": Vector2(float(ov["aOffset"]), 0) + bg_node_r["rootCenter"]}
 
-func _draw_bg_node_with_fg_nodes_inside(bg_node: Dictionary, fg_nodes_here: Array, ctx: Dictionary, abs_origin: Vector2, centers: Dictionary, deferred_edges: Array, fg_nodes_out: Array = []) -> Dictionary:
+func _draw_bg_node_with_fg_nodes_inside(bg_node: Dictionary, fg_nodes_here: Array, ctx: Dictionary, abs_origin: Vector2, centers: Dictionary, deferred_edges: Array, fg_nodes_out: Array = [], draw_payload: Dictionary = {}) -> Dictionary:
 	var bg_id = str(bg_node.get("id", ""))
 	# layout pass (no side effects)
 	var x = BG_NODE_PADDING
@@ -478,7 +558,6 @@ func _draw_bg_node_with_fg_nodes_inside(bg_node: Dictionary, fg_nodes_here: Arra
 		"fgNodesBelow": fg_nodes_below,
 		"rootCenter": node_center_in_circle,
 	}
-
 func _layout_bg_node_with_fg_nodes_inside(bg_node: Dictionary, fg_nodes_here: Array, ctx: Dictionary) -> Dictionary:
 	var x = BG_NODE_PADDING
 	var y = BG_NODE_PADDING

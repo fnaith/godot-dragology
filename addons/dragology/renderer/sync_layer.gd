@@ -481,7 +481,11 @@ func _update_builtin_node(p_node: Node, p_element: DragElement, p_acc_t: Transfo
 
 func _update_custom_node(p_node: Node, p_element: CustomElementWrapper) -> void:
 	var props = p_element._dragology_get_interpolatable_props()
-	if p_node.has_method("_dragology_interpolate_props"):
+	# Preferred explicit hook for custom/batched nodes (Tier 1 wrapper protocol).
+	if p_node.has_method("_dragology_apply_props"):
+		var apply_props = p_element.props if not p_element.props.is_empty() else props
+		p_node._dragology_apply_props(apply_props)
+	elif p_node.has_method("_dragology_interpolate_props"):
 		# Node handles its own interpolation (already done by engine)
 		pass
 	# Direct property assignment for known props

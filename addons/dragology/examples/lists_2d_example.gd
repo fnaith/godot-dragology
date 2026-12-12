@@ -56,7 +56,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 			ig.transform = Transform2D(0, Vector2(GRIP_WIDTH + GRIP_PADDING + idx * (TILE_SIZE + TILE_GAP) + ROW_PADDING, ROW_PADDING))
 			ig.props["dragologyZIndex"] = 1
 			ig.add_child(RectElement.new("ibg-"+str(item.get("id","")), {"x":0.0,"y":0.0,"width":TILE_SIZE,"height":TILE_SIZE,"fill":Color.WHITE,"stroke":Color("#aaaaaa"),"stroke_width":1.5,"rx":4.0,"ry":4.0}))
-			ig.add_child(TextElement.new("itx-"+str(item.get("id","")), {"text":str(item.get("label","")), "x":TILE_SIZE/2.0,"y":TILE_SIZE/2.0+5.0,"font_size":18,"fill":Color("#555555"),"text_anchor":"middle"}))
+			ig.add_child(TextElement.new("itx-"+str(item.get("id","")), {"text":str(item.get("label","")), "x":TILE_SIZE/2.0,"y":TILE_SIZE/2.0,"font_size":18,"fill":Color("#555555"),"text_anchor":"middle","dominant_baseline":"central"}))
 			ig.drag_spec_callback = func() -> DragSpec:
 				var state_without = p_state.duplicate(true)
 				var wrows = (state_without.get("rows",[]) as Array).duplicate(true)
@@ -80,7 +80,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 						nrows[r2] = nr
 						ns["rows"] = nrows
 						specs.append(DragSpecBuilder.fixed(ns))
-				return DragSpecBuilder.closest(specs).with_floating()
+				return DragSpecBuilder.closest(specs).when_far(DragSpecBuilder.fixed(state_without)).with_floating()
 			row_g.add_child(ig)
 		root.add_child(row_g)
 	return root

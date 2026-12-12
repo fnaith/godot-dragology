@@ -7,6 +7,7 @@ var _clamp_to_edge: bool = false
 var _edge_lock: bool = false
 var _lock_start_idx: int = -1
 var _lock_neighbor_idx: int = -1
+var _at_vertex: bool = false
 var _children: Array[Operator] = []
 
 func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> void:
@@ -138,6 +139,8 @@ func frame(p_frame: DragFrame) -> DragResult:
     result.grab_pos = _compute_grab_pos(result.preview)
     result.gap = p_frame.pointer.distance_to(result.grab_pos) if result.grab_pos != Vector2(INF, INF) else _min_gap(results)
     result.active_path = "between"
+    if _edge_lock and _at_vertex:
+        result.chain_now = {"transition": false}
     return result
 
 ## Project pt onto the nearest hull edge. For points already outside the hull,
@@ -189,6 +192,7 @@ func _apply_edge_lock(p_targets: Array, p_ptr: Vector2) -> Vector2:
     if len2 < 1e-20:
         return start
     var t = clampf((p_ptr - start).dot(ab) / len2, 0.0, 1.0)
+    _at_vertex = t >= 0.99
     return start + ab * t
 
 func _clamp_pointer_to_hull_edge(p_del: DragDelaunay, p_pt: Vector2) -> Vector2:

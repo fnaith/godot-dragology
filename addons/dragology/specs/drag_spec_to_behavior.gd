@@ -50,18 +50,27 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 					result = FrameworkComposedOp.new(p_ctx, result)
 
 	# Apply modifiers in order
-	if p_spec.floating:
-		result = WithFloatingOp.new(p_ctx, result, p_spec.floating_opts)
+	var _has_explicit_branch_transition = p_spec.branch_transition >= 0
+	if _has_explicit_branch_transition:
+		result = WithBranchTransitionOp.new(p_ctx, result, p_spec.branch_transition)
+	var _wrapped_when_far = false
 	if p_spec.when_far_spec:
 		var bg_op = compile(p_spec.when_far_spec, p_ctx)
 		if bg_op:
 			result = WhenFarOp.new(p_ctx, result, bg_op, p_spec.when_far_opts)
+			_wrapped_when_far = true
+	# Default smooth transition for closest/whenFar layout switches (visual only; gap/grab logic preserved inside op).
+	# Smooths row/slot layout changes (e.g. list length stretch) while floating keeps dragged item on pointer.
+	if not _has_explicit_branch_transition and p_spec.type == DragSpec.Type.CLOSEST and p_spec.snap_radius < 0:
+		result = WithBranchTransitionOp.new(p_ctx, result, 160.0)
+	if p_spec.floating:
+		# Floating must be outermost among these so dragged element follows pointer
+		# even when whenFar selects background.
+		result = WithFloatingOp.new(p_ctx, result, p_spec.floating_opts)
 	if p_spec.snap_radius >= 0:
 		result = WithSnapRadiusOp.new(p_ctx, result, p_spec.snap_radius, p_spec.opts)
 	if p_spec.drop_transition != "":
 		result = WithDropTransitionOp.new(p_ctx, result, p_spec.drop_transition)
-	if p_spec.branch_transition >= 0:
-		result = WithBranchTransitionOp.new(p_ctx, result, p_spec.branch_transition)
 	if p_spec.on_drop_func:
 		result = OnDropOp.new(p_ctx, result, p_spec.on_drop_func)
 	if p_spec.during_func:

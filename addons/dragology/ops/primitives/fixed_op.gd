@@ -15,7 +15,7 @@ func frame(p_frame: DragFrame) -> DragResult:
     var result = DragResult.new()
     result.preview = preview
     result.drop_state = _state.duplicate(true)
-    result.gap = 0.0
+    result.gap = INF
     result.active_path = "fixed"
     result.grab_pos = _compute_grab_pos(preview)
     if result.grab_pos != Vector2(INF, INF):

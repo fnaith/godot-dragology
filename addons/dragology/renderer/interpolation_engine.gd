@@ -124,26 +124,36 @@ static func _lerp_children(p_children_a: Array, p_children_b: Array, p_t: float,
             has_keys = true
 
     if has_keys:
-        # Pair A children by key
+        # Use B (target) order so inserted items don't jump to the end during transition.
+        var a_by_key: Dictionary = {}
         for a in p_children_a:
             var ak = _lerp_key(a)
-            var b = b_by_key.get(ak, null) if ak != "" else null
-            if b != null:
-                b_used[ak] = true
-                result.append(lerp_element(a, b, p_t, p_unblended_from))
-            else:
-                var faded = fade_element(a, 1.0 - p_t)
-                if faded:
-                    result.append(faded)
-        # Append B children not in A
+            if ak != "":
+                a_by_key[ak] = a
         for b in p_children_b:
             var bk = _lerp_key(b)
-            if bk != "" and not b_used.has(bk):
+            if bk != "" and b_used.has(bk):
+                continue
+            var a = a_by_key.get(bk, null) if bk != "" else null
+            if a != null:
+                b_used[bk] = true
+                result.append(lerp_element(a, b, p_t, p_unblended_from))
+            elif bk != "":
+                # New in B: fade in at B's position/order.
+                b_used[bk] = true
                 var faded = fade_element(b, p_t)
                 if faded:
                     result.append(faded)
-            elif bk == "":
-                var faded = fade_element(b, p_t)
+            else:
+                # Unkeyed: keep B's version (avoid A+B duplicate).
+                result.append(b._clone())
+        # Keep A-only keyed children (fading out) so removals animate.
+        var a_faded: Dictionary = {}
+        for a in p_children_a:
+            var ak = _lerp_key(a)
+            if ak != "" and not b_used.has(ak) and not a_faded.has(ak):
+                a_faded[ak] = true
+                var faded = fade_element(a, 1.0 - p_t)
                 if faded:
                     result.append(faded)
         return result
@@ -171,6 +181,11 @@ static func _lerp_component_element(p_a: DragElement, p_b: DragElement, p_t: flo
     var start_props = p_a._dragology_get_interpolatable_props()
     var end_props = p_b._dragology_get_interpolatable_props()
     result._dragology_interpolate_props(start_props, end_props, p_t)
+    # Preserve element.props from chosen side (e.g. batched draw payload passed via wrapper.props).
+    var src = p_b if p_unblended_from == "b" else p_a
+    if src and src.props is Dictionary and not src.props.is_empty():
+        result.props = src.props.duplicate(true)
+    result.transform = TransformUtils.lerp_transform(p_a.transform, p_b.transform, p_t)
     return result
 
 ## Weighted interpolation (N states)

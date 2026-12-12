@@ -25,7 +25,7 @@ func _init(p_ctx: DragInitContext, p_specs: Array, p_opts: Dictionary = {}) -> v
         _last_eval_pointer.append(Vector2(INF, INF))
         _last_eval_frame.append(-999)
     name = "closest"
-    _stickiness = p_opts.get("stickiness", 0.0)
+    _stickiness = float(p_opts.get("stickiness", 0.0))
     _lock_past = p_opts.get("lockPast", -1.0)
 
 func frame(p_frame: DragFrame) -> DragResult:

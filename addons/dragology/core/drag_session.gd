@@ -88,7 +88,8 @@ func _rechain(p_new_state: Dictionary, p_frame: DragFrame) -> void:
 	ctx.dragged_id = dragged_id
 	ctx.dragged_path = dragged_id
 	ctx.start_state = p_new_state.duplicate(true)
-	ctx.pointer_start = pointer_start
+	# new chained drag starts at the current pointer (reached vertex), not the original start
+	ctx.pointer_start = current_pointer
 	ctx.anchor_pos = anchor_pos
 	start_state = p_new_state.duplicate(true)
 	current_spec = spec

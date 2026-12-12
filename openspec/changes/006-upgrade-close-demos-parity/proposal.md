@@ -10,23 +10,21 @@ After 005, demo inventory is complete (92 ported / 14 not-applicable / 0 todo) b
 - For each demo: inspect upstream source in `../dragology/src/demos` (read-only), implement feasible gap fixes, run harness, and update parity verdict/rationale.
 - Reclassify to `equivalent` only when core behavior/simplicity nearly match upstream; otherwise keep `close` with narrowed, concrete rationale.
 - Keep existing Node2D behavior and public dragology API stable (small additive API only if justified by a specific demo gap).
+- Define the Godot custom component API (wrapper-first) and the promotion rule/default alternative for core built-ins (ADR 0003), so demo-specific visuals (e.g. batched draw for twisted-trees) have a documented path without ad-hoc core growth.
 
 Close demos in scope (25):
-`aztec-diamond`, `braid`, `catalan-explorer`, `chain-of-links`, `face-creator`, `frobenius-algebra`, `frobenius-tangle`, `gantt`, `gears`, `git-graph-surgery`, `graph`, `graspable-math`, `layout-editor`, `permutation-lab`, `pivot-table`, `plane-partition`, `rectangle`, `robot-arm`, `simple-triangle`, `sokoban`, `sprouting-tree`, `tableaux`, `tromino`, `two-kinds-of-tree`, `zx-string-diagram`.
+`aztec-diamond`, `braid`, `catalan-explorer`, `chain-of-links`, `face-creator`, `frobenius-algebra`, `frobenius-tangle`, `gantt`, `gears`, `git-graph-surgery`, `graph`, `graspable-math`, `layout-editor`, `permutation-lab`, `pivot-table`, `plane-partition`, `rectangle`, `robot-arm`, `simple-triangle`, `sokoban`, `sprouting-tree`, `tabula`, `tangle`, `todo`, `undo-tree`.
 
 ## Capabilities
 
-### New Capabilities
-- None.
-
 ### Modified Capabilities
-- `demo-parity`: close-demo upgrade pass requires per-demo gap review and evidence-based verdict updates for remaining close demos.
+- `demo-parity`: close remaining behavior/affordance gaps for the 25 close demos and update evidence/rationales.
+
+### New Capabilities
+- `custom-components`: define custom component protocol usage, wrapper-vs-builtin promotion rules, and the default batched-draw alternative for web/SVGX-style composed visuals.
 
 ## Impact
 
-- Affected code: `addons/dragology/examples/*` for the 25 demos (and only minimal shared addon code if a real gap requires it).
-- Tests: `tests/test_examples.gd` / focused tests as needed; `python harness/run.py` must pass.
-- Docs: `docs/upstream-demo-parity.md` updated per demo.
-- Reference: `../dragology/src/demos` (read-only).
-- Out of scope: ADR-0002 Phase 3 touch/multitouch work, web-only demos, unrelated core redesign, and pixel-perfect visual cloning.
-- Architectural constraint: follow ADR-0001 protocol/speculative-rendering model; no parallel demo-only drag systems.
+- Affected code: `addons/dragology/examples/*` for the 25 close demos (and any small shared helper they already use), plus `docs/upstream-demo-parity.md` verdicts/rationales.
+- ADR/spec: `docs/decisions/0003-custom-component-api-and-builtin-promotion.md` and `openspec/changes/006-upgrade-close-demos-parity/specs/custom-components/spec.md`.
+- No runtime core changes expected for the parity fixes; custom-component work is spec/ADR-first. Any future core builtin promotion must satisfy ADR 0003 criteria and be covered by tests.

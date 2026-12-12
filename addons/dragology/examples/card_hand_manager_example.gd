@@ -13,7 +13,7 @@ const PLAY_SIZE = Vector2(90, 120)
 func _ready() -> void:
 	controller = ControlDragController.new()
 	controller.position = Vector2.ZERO
-	controller.size = Vector2(420, 320)
+	controller.set_deferred("size", Vector2(420, 320))
 	controller.initial_state = {
 		"hand": ["A", "B", "C"],
 		"played": [],

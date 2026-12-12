@@ -2,39 +2,82 @@ class_name WithFloatingOp
 extends Modifier
 
 var _dragged_id: String = ""
+var _cached_elem: DragElement = null
+var _cached_anchor: Vector2 = Vector2.ZERO
+var _cached_global_xform: Transform2D = Transform2D.IDENTITY
 
 func _init(p_ctx: DragInitContext, p_inner: Operator, p_opts: Dictionary = {}) -> void:
-    super._init(p_ctx, p_inner)
-    _dragged_id = p_ctx.dragged_id
-    name = "withFloating"
+	super._init(p_ctx, p_inner)
+	_dragged_id = p_ctx.dragged_id
+	name = "withFloating"
 
 func frame(p_frame: DragFrame) -> DragResult:
-    var inner_result = inner.frame(p_frame) if inner else null
-    if inner_result == null:
-        return null
-    # Detach dragged element: make it follow pointer while preserving grab anchor.
-    if inner_result.preview:
-        inner_result.preview.update_global_transforms()
-        var dragged_elem = _find_element_by_id(inner_result.preview, _dragged_id)
-        if dragged_elem:
-            var anchor_global = dragged_elem.global_transform * ctx.anchor_pos
-            var delta = p_frame.pointer - anchor_global
-            dragged_elem.transform.origin += delta
-    var result = DragResult.new()
-    result.preview = inner_result.preview
-    result.drop_state = inner_result.drop_state
-    result.gap = inner_result.gap
-    result.active_path = inner_result.active_path
-    result.grab_pos = inner_result.grab_pos
-    return result
+	var inner_result = inner.frame(p_frame) if inner else null
+	if inner_result == null:
+		return null
+	# Detach dragged element: make it follow pointer while preserving grab anchor.
+	if inner_result.preview:
+		inner_result.preview.update_global_transforms()
+		var dragged_elem = _find_element_by_id(inner_result.preview, _dragged_id)
+		if dragged_elem:
+			_cached_elem = dragged_elem._clone()
+			_cached_anchor = ctx.anchor_pos
+			_cached_global_xform = dragged_elem.global_transform
+			# Keep dragged visual fully following pointer; don't let transition fading hide it.
+			dragged_elem.props["opacity"] = 1.0
+			if "opacity" in dragged_elem:
+				dragged_elem.opacity = 1.0
+			dragged_elem.props["dragologyZIndex"] = 1000000
+			# Lift to root so it isn't covered by sibling rows/lists.
+			if dragged_elem.parent != null and dragged_elem.parent != inner_result.preview:
+				var gp = dragged_elem.global_transform
+				var old_parent = dragged_elem.parent
+				old_parent.children.erase(dragged_elem)
+				inner_result.preview.add_child(dragged_elem)
+				dragged_elem.transform = gp
+				inner_result.preview.update_global_transforms()
+			var anchor_global = dragged_elem.global_transform * ctx.anchor_pos
+			var delta = p_frame.pointer - anchor_global
+			dragged_elem.transform.origin += delta
+		elif _cached_elem != null:
+			# Element missing in inner preview (e.g. whenFar background). Keep it visible at pointer.
+			# Clone preview to avoid polluting transition's stored _display_preview.
+			inner_result.preview = inner_result.preview._clone(true)
+			var floater = _cached_elem._clone()
+			_prefix_ids(floater, "__float__")
+			# Use cached global transform so nested local coords don't jump.
+			floater.transform = _cached_global_xform
+			var anchor_global_cached = floater.transform * _cached_anchor
+			floater.transform.origin += (p_frame.pointer - anchor_global_cached)
+			floater.props["opacity"] = 1.0
+			if "opacity" in floater:
+				floater.opacity = 1.0
+			floater.props["dragologyZIndex"] = 1000000
+			inner_result.preview.add_child(floater)
+			inner_result.preview.update_global_transforms()
+	var result = DragResult.new()
+	result.preview = inner_result.preview
+	result.drop_state = inner_result.drop_state
+	result.gap = inner_result.gap
+	result.active_path = inner_result.active_path
+	result.grab_pos = p_frame.pointer
+	return result
 
 func _find_element_by_id(p_element: DragElement, p_id: String) -> DragElement:
-    if p_element == null:
-        return null
-    if p_element.id == p_id:
-        return p_element
-    for child in p_element.children:
-        var found = _find_element_by_id(child, p_id)
-        if found:
-            return found
-    return null
+	if p_element == null:
+		return null
+	if p_element.id == p_id:
+		return p_element
+	for child in p_element.children:
+		var found = _find_element_by_id(child, p_id)
+		if found:
+			return found
+	return null
+
+func _prefix_ids(p_element: DragElement, p_prefix: String) -> void:
+	if p_element == null:
+		return
+	if p_element.id != "":
+		p_element.id = p_prefix + p_element.id
+	for child in p_element.children:
+		_prefix_ids(child, p_prefix)
