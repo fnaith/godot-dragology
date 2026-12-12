@@ -8,7 +8,7 @@ var controller: DragController = null
 const POSITIONS = [Vector2(10,10), Vector2(100,10), Vector2(55,90)]
 const SQUARE_SIZE = 40.0
 const MODES = ["closest", "closest+floating", "between", "between+floating"]
-var _mode := 0
+var _mode := 2 # between (smooth) by default, like upstream prominent variants
 
 func _ready() -> void:
 	controller = DragController.new()
@@ -37,7 +37,9 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	# line to center
 	var center = (POSITIONS[0] + POSITIONS[1] + POSITIONS[2]) / 3.0
 	root.add_child(LineElement.new("guide", {"x1":center.x+SQUARE_SIZE/2.0,"y1":center.y+SQUARE_SIZE/2.0,"x2":cur.x+SQUARE_SIZE/2.0,"y2":cur.y+SQUARE_SIZE/2.0,"stroke":Color("#cbd5e1"),"stroke_width":6.0}))
-	var knob = RectElement.new("switch", {"x":cur.x,"y":cur.y,"width":SQUARE_SIZE,"height":SQUARE_SIZE,"rx":4.0,"fill":Color("#3b82f6"),"stroke":Color("#1d4ed8"),"stroke_width":1.0})
+	# position goes in transform (upstream translate(...)); x/y stay 0 so between/closest compute correct target positions
+	var knob = RectElement.new("switch", {"x":0.0,"y":0.0,"width":SQUARE_SIZE,"height":SQUARE_SIZE,"rx":4.0,"ry":4.0,"fill":Color.BLACK})
+	knob.transform = Transform2D(0, cur)
 	knob.drag_spec_callback = func() -> DragSpec:
 		var states = []
 		for i in range(POSITIONS.size()):
