@@ -39,7 +39,7 @@ func _ready() -> void:
             if e.id=="switch": cx=(e.global_transform*Vector2(e.x,e.y)).x; break
             for ch in e.children: st.append(ch)
     check(cx > 10.0 and cx < 100.0, "closest glides smoothly (x=" + str(cx) + ")")
-    # big move toward vertex 2 while on edge 0->1: must stay on edge 0->1
+    # continuous drag: from edge 0->1, move toward vertex 2 in the same gesture
     c.controller._on_pointer_move(Vector2(75, 110))
     var cr2 = c.controller.session.current_result
     var cp = Vector2(-1,-1)
@@ -50,7 +50,7 @@ func _ready() -> void:
             var e2=st2.pop_back()
             if e2.id=="switch": cp=e2.global_transform*Vector2(e2.x,e2.y); break
             for ch in e2.children: st2.append(ch)
-    check(cp.y <= 10.1, "no edge switch before reaching vertex (pos=" + str(cp) + ")")
+    check(cp.distance_to(Vector2(55,90)) < 20.0, "continuous drag reaches vertex 2 without release (pos=" + str(cp) + ")")
     # reach vertex 1, then transfer to vertex 2
     c.controller._on_pointer_move(Vector2(120, 30))
     c.controller._on_pointer_up(Vector2(120, 30))
