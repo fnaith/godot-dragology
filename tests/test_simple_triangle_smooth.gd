@@ -25,7 +25,7 @@ func _ready() -> void:
     var bf = _load("simple_triangle_between_floating_example.tscn")
     await get_tree().process_frame
 
-    # closest mode glides smoothly (not instant snap)
+    # closest: glide along one edge, no switch until reaching a vertex
     c.controller._on_pointer_down(Vector2(30,30))
     c.controller._on_pointer_move(Vector2(55,30))
     var cr = c.controller.session.current_result
@@ -38,8 +38,8 @@ func _ready() -> void:
             if e.id=="switch": cx=(e.global_transform*Vector2(e.x,e.y)).x; break
             for ch in e.children: st.append(ch)
     check(cx > 10.0 and cx < 100.0, "closest glides smoothly (x=" + str(cx) + ")")
-    # closest must not enter interior: centroid pointer -> knob clamps to an edge (y near 10/90, or on a slanted edge)
-    c.controller._on_pointer_move(Vector2(55, 37))
+    # big move toward vertex 2 while on edge 0->1: must stay on edge 0->1
+    c.controller._on_pointer_move(Vector2(75, 110))
     var cr2 = c.controller.session.current_result
     var cp = Vector2(-1,-1)
     if cr2 and cr2.preview:
@@ -49,13 +49,13 @@ func _ready() -> void:
             var e2=st2.pop_back()
             if e2.id=="switch": cp=e2.global_transform*Vector2(e2.x,e2.y); break
             for ch in e2.children: st2.append(ch)
-    # centroid of grab triangle is (55, 56.7); projected to nearest edge must be off that centroid
-    check(cp.distance_to(Vector2(55, 36.7)) > 5.0, "closest stays on edge, not interior (pos=" + str(cp) + ")")
-    c.controller._on_pointer_up(Vector2(120,30))
-    _drag(c, Vector2(30,30), Vector2(120,30))
-    check(int(c.controller.state.get("posIndex",0)) == 1, "closest transfers to vertex 1")
+    check(cp.y <= 10.1, "no edge switch before reaching vertex (pos=" + str(cp) + ")")
+    # reach vertex 1, then transfer to vertex 2
+    c.controller._on_pointer_move(Vector2(120, 30))
+    c.controller._on_pointer_up(Vector2(120, 30))
+    check(int(c.controller.state.get("posIndex",0)) == 1, "closest reaches vertex 1")
     _drag(c, Vector2(120,30), Vector2(75,110))
-    check(int(c.controller.state.get("posIndex",0)) == 2, "closest transfers to vertex 2")
+    check(int(c.controller.state.get("posIndex",0)) == 2, "closest transfers from vertex 1 to 2")
 
     # between: smooth + transfer to any vertex
     b.controller._on_pointer_down(Vector2(30,30))

@@ -19,26 +19,33 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
 		var specs=[]; for i in range(POS.size()): specs.append(DragSpecBuilder.fixed({"posIndex":i}))
-		# smooth glide along the nearest edge (grab-point triangle); never enters interior
+		# glide along one edge at a time; only switch after reaching a vertex
 		var off = Vector2(SIZE / 2.0, SIZE / 2.0)
+		var cache = {"vertex": clampi(int(p_state.get("posIndex", 0)), 0, POS.size()-1), "target": -1}
 		return DragSpecBuilder.between(specs).change_frame(func(frame):
 			var ptr = frame.pointer
-			var best = ptr
-			var best_d = INF
-			for i in range(POS.size()):
-				var a: Vector2 = POS[i] + off
-				var b: Vector2 = POS[(i + 1) % POS.size()] + off
-				var ab = b - a
-				var len2 = ab.length_squared()
-				if len2 < 0.0001:
-					continue
-				var t = clampf((ptr - a).dot(ab) / len2, 0.0, 1.0)
-				var proj = a + ab * t
-				var d = ptr.distance_squared_to(proj)
-				if d < best_d:
-					best_d = d
-					best = proj
-			return {"pointer": best}
+			var vi = int(cache["vertex"])
+			var a: Vector2 = POS[vi] + off
+			if int(cache["target"]) < 0 and ptr.distance_to(a) > 5.0:
+				var best = INF
+				for i in range(POS.size()):
+					if i == vi:
+						continue
+					var d = ptr.distance_squared_to(POS[i] + off)
+					if d < best:
+						best = d
+					cache["target"] = i
+			if int(cache["target"]) < 0:
+				cache["target"] = (vi + 1) % POS.size()
+			var ti = int(cache["target"])
+			var b: Vector2 = POS[ti] + off
+			var ab = b - a
+			var t = clampf((ptr - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			if t >= 0.95:
+				# reached target vertex: allow the next transfer from there
+				cache["vertex"] = ti
+				cache["target"] = -1
+			return {"pointer": a + ab * t}
 		)
 	root.add_child(sq)
 	return root
