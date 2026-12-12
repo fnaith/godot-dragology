@@ -11,7 +11,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 		var p = POS[i]
 		root.add_child(RectElement.new("bg-%d" % i,{"x":p.x,"y":p.y,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color.TRANSPARENT,"stroke":Color("#cbd5e1"),"stroke_width":1.0}))
 	var cur = POS[int(p_state.get("posIndex",0))]
-	var sq = RectElement.new("switch",{"x":0.0,"y":0.0,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color("#4a90d9"),"stroke":Color("#2f6aa8"),"stroke_width":1.0})
+	var sq = RectElement.new("switch",{"x":0.0,"y":0.0,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color.BLACK})
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
 		var specs=[]; for i in range(POS.size()): specs.append(DragSpecBuilder.fixed({"posIndex":i}))

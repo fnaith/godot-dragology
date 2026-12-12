@@ -405,9 +405,9 @@ def main():
         sys.exit(1)
 
     sts_log = (OUT / "test_simple_triangle_smooth.out.log").read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"(\d+)/(\d+) SimpleTriangle Between Tests Passed", sts_log)
+    m = re.search(r"(\d+)/(\d+) SimpleTriangle Four Modes Tests Passed", sts_log)
     if m and m.group(1) == m.group(2):
-        print(f"PASS: All {m.group(1)} simple-triangle between tests passed")
+        print(f"PASS: All {m.group(1)} simple-triangle four-modes tests passed")
     else:
         print("FAIL: simple-triangle smooth test output missing success marker or failures")
         sys.exit(1)
