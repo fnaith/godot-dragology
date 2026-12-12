@@ -63,7 +63,38 @@ func frame() -> DragResult:
 		return null
 	var f = DragFrame.new(current_pointer, {"modifiers": modifiers.duplicate(true)})
 	current_result = current_operator.frame(f)
+	if current_result != null and not current_result.chain_now.is_empty() and current_result.drop_state != start_state:
+		_rechain(current_result.drop_state, f)
 	return current_result
+
+## Reinitialize the active drag from a snapped drop state (upstream chainNow).
+## Keeps the original anchor/pointer so the pointer stays grabbed on the element.
+func _rechain(p_new_state: Dictionary, p_frame: DragFrame) -> void:
+	if not draggable.is_valid():
+		return
+	var anchor_pos = current_operator.ctx.anchor_pos if current_operator and current_operator.ctx else Vector2.ZERO
+	var preview = draggable.call(p_new_state, "")
+	if preview == null:
+		return
+	preview.update_global_transforms()
+	var elem = _find_element_by_id(preview, dragged_id)
+	if elem == null or not elem.drag_spec_callback.is_valid():
+		return
+	var spec = elem.drag_spec_callback.call() as DragSpec
+	if spec == null:
+		return
+	var ctx = DragInitContext.new()
+	ctx.draggable = draggable
+	ctx.dragged_id = dragged_id
+	ctx.dragged_path = dragged_id
+	ctx.start_state = p_new_state.duplicate(true)
+	ctx.pointer_start = pointer_start
+	ctx.anchor_pos = anchor_pos
+	start_state = p_new_state.duplicate(true)
+	current_spec = spec
+	current_operator = DragSpecToBehavior.compile(spec, ctx)
+	if current_operator:
+		current_result = current_operator.frame(p_frame)
 
 func end(p_pos: Vector2) -> Dictionary:
 	current_pointer = p_pos

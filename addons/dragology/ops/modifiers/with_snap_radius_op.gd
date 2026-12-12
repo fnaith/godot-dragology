@@ -2,10 +2,14 @@ class_name WithSnapRadiusOp
 extends Modifier
 
 var _radius: float = 50.0
+var _chain: bool = false
+var _transition = false
 
 func _init(p_ctx: DragInitContext, p_inner: Operator, p_radius: float, p_opts: Dictionary = {}) -> void:
     super._init(p_ctx, p_inner)
     _radius = p_radius
+    _chain = bool(p_opts.get("chain", false))
+    _transition = p_opts.get("transition", false)
     name = "withSnapRadius"
 
 func frame(p_frame: DragFrame) -> DragResult:
@@ -28,6 +32,8 @@ func frame(p_frame: DragFrame) -> DragResult:
         result.gap = inner_result.gap
         result.active_path = inner_result.active_path
         result.grab_pos = drop_grab_pos
+        if _chain:
+            result.chain_now = {"transition": _transition}
         return result
 
     inner_result.grab_pos = grab_pos

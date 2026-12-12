@@ -57,7 +57,7 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 		if bg_op:
 			result = WhenFarOp.new(p_ctx, result, bg_op, p_spec.when_far_opts)
 	if p_spec.snap_radius >= 0:
-		result = WithSnapRadiusOp.new(p_ctx, result, p_spec.snap_radius)
+		result = WithSnapRadiusOp.new(p_ctx, result, p_spec.snap_radius, p_spec.opts)
 	if p_spec.drop_transition != "":
 		result = WithDropTransitionOp.new(p_ctx, result, p_spec.drop_transition)
 	if p_spec.branch_transition >= 0:

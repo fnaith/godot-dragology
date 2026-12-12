@@ -191,6 +191,13 @@ def main():
         print(f"FAIL: test_mini_games exited with code {code}")
         sys.exit(code)
 
+    # 5c. Run chainNow (chained snap) tests
+    code = run_godot(["--headless", "--path", ".", "--scene", "res://tests/test_chain_now.tscn", "--quit"],
+                      "test_chain_now")
+    if code != 0:
+        print(f"FAIL: test_chain_now exited with code {code}")
+        sys.exit(code)
+
     # 4. Run CLI harness (JSON report)
     code = run_godot(["--headless", "--path", ".", "-s", "res://harness/cli.gd"],
                      "cli")
@@ -382,7 +389,15 @@ def main():
         print("FAIL: path-semantics test output missing success marker or failures")
         sys.exit(1)
 
-    print("PASS: All tests verified (P0+P1 + drag-controller + control-wrapper + control-host + embedding-smoke + embedding-camera2d + embedding-canvaslayer + embedding-scaled-control + embedding-subviewport + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples + mini-games)")
+    cn_log = (OUT / "test_chain_now.out.log").read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+)/(\d+) ChainNow Tests Passed", cn_log)
+    if m and m.group(1) == m.group(2):
+        print(f"PASS: All {m.group(1)} chain-now tests passed")
+    else:
+        print("FAIL: chain-now test output missing success marker or failures")
+        sys.exit(1)
+
+    print("PASS: All tests verified (P0+P1 + drag-controller + control-wrapper + control-host + embedding-smoke + embedding-camera2d + embedding-canvaslayer + embedding-scaled-control + embedding-subviewport + P4 optimization + transform + interpolation + paths + P2 + natural-neighbor + bounds/layers + delaunay + user-ops + path-semantics + P5 examples + mini-games + chain-now)")
 
 if __name__ == "__main__":
     main()
