@@ -81,7 +81,7 @@ const UPSTREAM_MAP := {
 	"rotary_dial_example.tscn": "study-rotary-dial.tsx",
 	"rush_hour_example.tscn": "rush-hour.tsx",
 	"scheduler_example.tscn": "scheduler.tsx",
-	"simple_triangle_*_example.tscn (4 modes)": "simple-triangle.tsx",
+	"simple_triangle_example.tscn": "simple-triangle.tsx",
 	"simple_triangle_custom_example.tscn": "simple-triangle-custom.tsx",
 	"slider_example.tscn": "study-slider.tsx",
 	"snap_to_islands_example.tscn": "snap-to-islands.tsx",
