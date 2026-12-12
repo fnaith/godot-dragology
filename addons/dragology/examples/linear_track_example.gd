@@ -26,7 +26,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 
 	var knob = RectElement.new("switch", {
 		"x": 0.0, "y": 0.0, "width": SQUARE_SIZE, "height": SQUARE_SIZE,
-		"rx": 4.0, "ry": 4.0, "fill": Color("#333333"),
+		"rx": 4.0, "ry": 4.0, "fill": Color.BLACK,
 	})
 	knob.transform = Transform2D(0, Vector2(TRACK_LENGTH if p_state.get("value", false) else 0.0, 0.0))
 	knob.drag_spec_callback = func() -> DragSpec:

@@ -80,11 +80,21 @@ func _create_node(p_id: String, p_layer: Dictionary) -> void:
 func _create_builtin_node(p_element: DragElement, p_acc_op: float = 1.0) -> Node:
 	if p_element is RectElement:
 		var container = Node2D.new()
-		var cr = ColorRect.new()
-		cr.name = "fill"
-		cr.color = p_element.props.get("fill", Color.WHITE)
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		container.add_child(cr)
+		var frx = float(p_element.props.get("rx", 0.0))
+		var fry = float(p_element.props.get("ry", frx))
+		var fill_c = p_element.props.get("fill", Color.WHITE)
+		if frx > 0.0 or fry > 0.0:
+			var poly = Polygon2D.new()
+			poly.name = "fill"
+			poly.polygon = _rounded_rect_points(p_element.width, p_element.height, frx, fry, 0.0)
+			poly.color = fill_c
+			container.add_child(poly)
+		else:
+			var cr = ColorRect.new()
+			cr.name = "fill"
+			cr.color = fill_c
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			container.add_child(cr)
 		var stroke_w = float(p_element.props.get("stroke_width", 0.0))
 		var stroke_c = p_element.props.get("stroke", Color.TRANSPARENT)
 		if stroke_w > 0.0 and stroke_c.a > 0.0:
@@ -193,7 +203,7 @@ func _update_node(p_id: String, p_layer: Dictionary, p_force: bool = false) -> i
 func _content_sig(p_element: DragElement, p_acc_t: Transform2D, p_acc_op: float) -> int:
 	# Avoid hashing full props dict for common built-ins.
 	if p_element is RectElement:
-		return hash(["RectElement", p_acc_t, p_element.x, p_element.y, p_element.width, p_element.height, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
+		return hash(["RectElement", p_acc_t, p_element.x, p_element.y, p_element.width, p_element.height, p_element.props.get("rx",0.0), p_element.props.get("ry",p_element.props.get("rx",0.0)), p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is CircleElement:
 		return hash(["CircleElement", p_acc_t, p_element.cx, p_element.cy, p_element.r, p_element.fill, p_element.stroke, p_element.stroke_width, p_acc_op])
 	if p_element is LineElement:
@@ -245,6 +255,8 @@ func _update_builtin_node(p_node: Node, p_element: DragElement, p_acc_t: Transfo
 				container.rotation = rot
 			if container.scale != scl:
 				container.scale = scl
+			var frx = float(p_element.props.get("rx", 0.0))
+			var fry = float(p_element.props.get("ry", frx))
 			var fill_node = container.get_node_or_null("fill")
 			if fill_node is ColorRect:
 				var cr = fill_node as ColorRect
@@ -252,6 +264,13 @@ func _update_builtin_node(p_node: Node, p_element: DragElement, p_acc_t: Transfo
 					cr.size = sz
 				if cr.color != p_element.fill:
 					cr.color = p_element.fill
+			elif fill_node is Polygon2D:
+				var poly = fill_node as Polygon2D
+				var fp = _rounded_rect_points(sz.x, sz.y, frx, fry, 0.0)
+				if poly.polygon != fp:
+					poly.polygon = fp
+				if poly.color != p_element.fill:
+					poly.color = p_element.fill
 			var stroke_w = float(p_element.props.get("stroke_width", 0.0))
 			var stroke_c = p_element.stroke
 			stroke_c.a *= p_acc_op
@@ -264,7 +283,7 @@ func _update_builtin_node(p_node: Node, p_element: DragElement, p_acc_t: Transfo
 					container.add_child(stroke_node)
 				var ln = stroke_node as Line2D
 				var o = stroke_w / 2.0
-				var pts = PackedVector2Array([
+				var pts = _rounded_rect_points(sz.x, sz.y, frx, fry, o) if (frx > 0.0 or fry > 0.0) else PackedVector2Array([
 					Vector2(-o, -o), Vector2(sz.x + o, -o), Vector2(sz.x + o, sz.y + o), Vector2(-o, sz.y + o), Vector2(-o, -o)
 				])
 				if ln.points != pts:
@@ -636,6 +655,28 @@ func _parse_simple_path(p_d: String) -> Dictionary:
 			# Unsupported command - skip token to avoid infinite loop
 			i += 1
 	return {"points": points, "closed": closed}
+
+static func _rounded_rect_points(w: float, h: float, rx: float, ry: float, o: float = 0.0, segs: int = 6) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var x0 = -o
+	var y0 = -o
+	var x1 = w + o
+	var y1 = h + o
+	var rxa = mini(maxf(rx + o, 0.0), (x1 - x0) / 2.0)
+	var rya = mini(maxf(ry + o, 0.0), (y1 - y0) / 2.0)
+	for i in range(segs + 1):
+		var ang = deg_to_rad(-90.0 + 90.0 * float(i) / float(segs))
+		pts.append(Vector2(x1 - rxa + cos(ang) * rxa, y0 + rya + sin(ang) * rya))
+	for i in range(segs + 1):
+		var ang = deg_to_rad(90.0 * float(i) / float(segs))
+		pts.append(Vector2(x1 - rxa + cos(ang) * rxa, y1 - rya + sin(ang) * rya))
+	for i in range(segs + 1):
+		var ang = deg_to_rad(90.0 + 90.0 * float(i) / float(segs))
+		pts.append(Vector2(x0 + rxa + cos(ang) * rxa, y1 - rya + sin(ang) * rya))
+	for i in range(segs + 1):
+		var ang = deg_to_rad(180.0 + 90.0 * float(i) / float(segs))
+		pts.append(Vector2(x0 + rxa + cos(ang) * rxa, y0 + rya + sin(ang) * rya))
+	return pts
 
 func _tokenize_path(p_d: String) -> Array:
 	var tokens: Array = []
