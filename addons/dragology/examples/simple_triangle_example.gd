@@ -14,27 +14,6 @@ func _ready() -> void:
 	controller.draggable = _render_draggable
 	add_child(controller)
 
-func _project_to_nearest_edge(p: Vector2) -> Vector2:
-	# between projects onto convex hull of grab points (= origin + center offset),
-	# so project the pointer onto that triangle, not the raw POSITIONS triangle
-	var off = Vector2(SQUARE_SIZE / 2.0, SQUARE_SIZE / 2.0)
-	var best = p
-	var best_d = INF
-	for i in range(POSITIONS.size()):
-		var a: Vector2 = POSITIONS[i] + off
-		var b: Vector2 = POSITIONS[(i + 1) % POSITIONS.size()] + off
-		var ab = b - a
-		var len2 = ab.length_squared()
-		if len2 < 0.0001:
-			continue
-		var t = clampf((p - a).dot(ab) / len2, 0.0, 1.0)
-		var proj = a + ab * t
-		var d = p.distance_squared_to(proj)
-		if d < best_d:
-			best_d = d
-			best = proj
-	return best
-
 func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
 	root.add_child(TextElement.new("hint", {"text":"drag along the triangle edges", "x":10.0, "y":-4.0, "font_size":10, "fill":Color("#374151")}))
@@ -53,9 +32,28 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 		var states = []
 		for i in range(POSITIONS.size()):
 			states.append({"posIndex": i})
-		# project pointer onto nearest triangle edge so the square slides along edges only
+		var start_idx = clampi(int(p_state.get("posIndex", 0)), 0, POSITIONS.size() - 1)
+		var off = Vector2(SQUARE_SIZE / 2.0, SQUARE_SIZE / 2.0)
+		var a: Vector2 = POSITIONS[start_idx] + off
+		# lock the target vertex on the first significant move, then clamp pointer to that single edge
+		var cache = {"target": -1}
 		return DragSpecBuilder.between(states).change_frame(func(frame):
-			return {"pointer": _project_to_nearest_edge(frame.pointer)}
+			var ptr = frame.pointer
+			if cache["target"] < 0 and ptr.distance_to(a) > 5.0:
+				var best = INF
+				for i in range(POSITIONS.size()):
+					if i == start_idx:
+						continue
+					var d = ptr.distance_squared_to(POSITIONS[i] + off)
+					if d < best:
+						best = d
+						cache["target"] = i
+			if cache["target"] < 0:
+				cache["target"] = (start_idx + 1) % POSITIONS.size()
+			var b: Vector2 = POSITIONS[int(cache["target"])] + off
+			var ab = b - a
+			var t = clampf((ptr - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			return {"pointer": a + ab * t}
 		)
 	root.add_child(knob)
 	return root

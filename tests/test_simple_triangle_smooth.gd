@@ -51,6 +51,11 @@ func _ready() -> void:
     var ep = _nearest_edge_point(Vector2(55,37))
     check(cp.distance_to(ep) < 3.0, "centroid clamps to edge (pos=" + str(cp) + " expected=" + str(ep) + ")")
 
+    # edge locked: after selecting edge 0->1, a big move toward vertex 2 must stay on edge 0->1 (y stays 10)
+    ctrl._on_pointer_move(Vector2(75, 110))
+    var lp = _knob_pos(ctrl)
+    check(lp.y <= 10.1, "edge locked, no switch to another edge (pos=" + str(lp) + ")")
+
     ctrl._on_pointer_move(Vector2(120, 30))
     ctrl._on_pointer_up(Vector2(120, 30))
     check(int(ctrl.state.get("posIndex", 0)) == 1, "drops at posIndex 1")
