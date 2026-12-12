@@ -156,20 +156,33 @@ func _apply_edge_lock(p_targets: Array, p_ptr: Vector2) -> Vector2:
             if d < best:
                 best = d
                 _lock_start_idx = i
-    if _lock_neighbor_idx < 0 or _lock_neighbor_idx >= p_targets.size():
-        # wait until pointer moved away from start vertex
-        var a: Vector2 = p_targets[_lock_start_idx]
-        if p_ptr.distance_squared_to(a) < 25.0:
-            return a
-        var best = INF
-        for i in range(p_targets.size()):
-            if i == _lock_start_idx:
-                continue
-            var d = p_ptr.distance_squared_to(p_targets[i])
-            if d < best:
-                best = d
-                _lock_neighbor_idx = i
     var start: Vector2 = p_targets[_lock_start_idx]
+    # Wait until the pointer actually moved away from the start vertex.
+    if p_ptr.distance_squared_to(start) < 25.0:
+        return start
+    # Reconsider the neighbor until the square has clearly left the start vertex.
+    # This avoids an early jitter locking the wrong edge (e.g. bottom instead of right-top).
+    var best = INF
+    var candidate = -1
+    for i in range(p_targets.size()):
+        if i == _lock_start_idx:
+            continue
+        var d = p_ptr.distance_squared_to(p_targets[i])
+        if d < best:
+            best = d
+            candidate = i
+    var reconsider = _lock_neighbor_idx < 0 or _lock_neighbor_idx >= p_targets.size()
+    if not reconsider:
+        var e: Vector2 = p_targets[_lock_neighbor_idx]
+        var ea = e - start
+        var en2 = ea.length_squared()
+        if en2 > 1e-20:
+            var et = clampf((p_ptr - start).dot(ea) / en2, 0.0, 1.0)
+            reconsider = et < 0.15
+    if reconsider:
+        _lock_neighbor_idx = candidate
+    if _lock_neighbor_idx < 0 or _lock_neighbor_idx >= p_targets.size():
+        return start
     var end: Vector2 = p_targets[_lock_neighbor_idx]
     var ab = end - start
     var len2 = ab.length_squared()
