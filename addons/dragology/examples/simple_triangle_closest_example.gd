@@ -19,7 +19,26 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
 		var specs=[]; for i in range(POS.size()): specs.append(DragSpecBuilder.fixed({"posIndex":i}))
-		# smooth glide toward the nearest vertex, with snap so it settles on vertices
-		return DragSpecBuilder.between(specs).with_snap_radius(6.0)
+		# smooth glide along the nearest edge (grab-point triangle); never enters interior
+		var off = Vector2(SIZE / 2.0, SIZE / 2.0)
+		return DragSpecBuilder.between(specs).change_frame(func(frame):
+			var ptr = frame.pointer
+			var best = ptr
+			var best_d = INF
+			for i in range(POS.size()):
+				var a: Vector2 = POS[i] + off
+				var b: Vector2 = POS[(i + 1) % POS.size()] + off
+				var ab = b - a
+				var len2 = ab.length_squared()
+				if len2 < 0.0001:
+					continue
+				var t = clampf((ptr - a).dot(ab) / len2, 0.0, 1.0)
+				var proj = a + ab * t
+				var d = ptr.distance_squared_to(proj)
+				if d < best_d:
+					best_d = d
+					best = proj
+			return {"pointer": best}
+		)
 	root.add_child(sq)
 	return root
