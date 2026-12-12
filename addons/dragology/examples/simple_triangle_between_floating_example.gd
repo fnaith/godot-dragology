@@ -11,6 +11,10 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 		var p = POS[i]
 		root.add_child(RectElement.new("bg-%d" % i,{"x":p.x,"y":p.y,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color.TRANSPARENT,"stroke":Color("#cbd5e1"),"stroke_width":1.0}))
 	var cur = POS[int(p_state.get("posIndex",0))]
+	# guide bar: from triangle center to the active vertex (upstream: CENTER->POSITIONS[posIndex], stroke #cbd5e1 width 6)
+	var center = (POS[0] + POS[1] + POS[2]) / 3.0
+	var o = float(SIZE) / 2.0
+	root.add_child(LineElement.new("guide", {"x1":center.x+o,"y1":center.y+o,"x2":cur.x+o,"y2":cur.y+o,"stroke":Color("#cbd5e1"),"stroke_width":6.0}))
 	var sq = RectElement.new("switch",{"x":0.0,"y":0.0,"width":SIZE,"height":SIZE,"rx":4.0,"ry":4.0,"fill":Color.BLACK})
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
