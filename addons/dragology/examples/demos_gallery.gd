@@ -27,6 +27,7 @@ const UPSTREAM_MAP := {
 	"chain_of_links_example.tscn": "chain-of-links.tsx",
 	"change_frame_example.tscn": "change-frame.tsx",
 	"click_and_drag_example.tscn": "click-and-drag.tsx",
+	"simplest_clicker_example.tscn": "simplest-clicker.tsx",
 	"clock_example.tscn": "clock.tsx",
 	"constrained_slider_example.tscn": "constrained-slider.tsx",
 	"drag_to_copy_example.tscn": "drag-to-copy.tsx",
@@ -81,6 +82,7 @@ const UPSTREAM_MAP := {
 	"rotary_dial_example.tscn": "study-rotary-dial.tsx",
 	"rush_hour_example.tscn": "rush-hour.tsx",
 	"scheduler_example.tscn": "scheduler.tsx",
+	"simple_triangle_example.tscn": "simple-triangle.tsx",
 	"simple_triangle_closest_example.tscn": "simple-triangle-closest.tsx",
 	"simple_triangle_floating_example.tscn": "simple-triangle-closest-floating.tsx",
 	"simple_triangle_between_example.tscn": "simple-triangle-between.tsx",
@@ -106,6 +108,8 @@ const UPSTREAM_MAP := {
 	"timeline_example.tscn": "study-timeline.tsx",
 	"tromino_example.tscn": "tromino.tsx",
 	"two_kinds_of_tree_example.tscn": "two-kinds-of-tree.tsx",
+	"twisted_trees_3_example.tscn": "twisted-trees.tsx",
+	"twisted_trees_7_example.tscn": "twisted-trees.tsx",
 	"weird_floating_vs_fixed_example.tscn": "weird-floating-vs-fixed.tsx",
 	"zx_string_diagram_example.tscn": "zx-string-diagram.tsx"
 }
@@ -287,7 +291,7 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 	var header = Label.new()
 	header.text = title
 	header.position = Vector2(MARGIN, y_start)
-	header.size = Vector2(1200.0, SECTION_H)
+	header.set_deferred("size", Vector2(1200.0, SECTION_H))
 	header.add_theme_font_size_override("font_size", 24)
 	add_child(header)
 
@@ -301,13 +305,13 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		var label = Label.new()
 		label.text = scene_name.replace("_example.tscn", "")
 		label.position = origin
-		label.size = Vector2(CELL_W - 20.0, LABEL_H)
+		label.set_deferred("size", Vector2(CELL_W - 20.0, LABEL_H))
 		label.add_theme_font_size_override("font_size", 14)
 		add_child(label)
 
 		var frame = ReferenceRect.new()
 		frame.position = origin + Vector2(0, LABEL_H)
-		frame.size = Vector2(CELL_W - 20.0, CELL_H - 20.0)
+		frame.set_deferred("size", Vector2(CELL_W - 20.0, CELL_H - 20.0))
 		frame.border_color = Color(0.8, 0.8, 0.8, 0.8)
 		frame.editor_only = false
 		add_child(frame)
@@ -321,12 +325,8 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		if packed is PackedScene:
 			var inst = packed.instantiate()
 			var svc = SubViewportContainer.new()
-			svc.anchor_left = 0
-			svc.anchor_top = 0
-			svc.anchor_right = 0
-			svc.anchor_bottom = 0
 			svc.position = Vector2.ZERO
-			svc.size = Vector2(CELL_W - 40.0, CELL_H - 40.0)
+			svc.set_deferred("size", Vector2(CELL_W - 40.0, CELL_H - 40.0))
 			svc.stretch = false
 			svc.clip_contents = true
 			container.add_child(svc)
