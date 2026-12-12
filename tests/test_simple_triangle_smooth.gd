@@ -25,7 +25,20 @@ func _ready() -> void:
     var bf = _load("simple_triangle_between_floating_example.tscn")
     await get_tree().process_frame
 
-    # closest
+    # closest mode glides smoothly (not instant snap)
+    c.controller._on_pointer_down(Vector2(30,30))
+    c.controller._on_pointer_move(Vector2(55,30))
+    var cr = c.controller.session.current_result
+    var cx = -1.0
+    if cr and cr.preview:
+        cr.preview.update_global_transforms()
+        var st=[cr.preview]
+        while st.size()>0:
+            var e=st.pop_back()
+            if e.id=="switch": cx=(e.global_transform*Vector2(e.x,e.y)).x; break
+            for ch in e.children: st.append(ch)
+    check(cx > 10.0 and cx < 100.0, "closest glides smoothly (x=" + str(cx) + ")")
+    c.controller._on_pointer_up(Vector2(120,30))
     _drag(c, Vector2(30,30), Vector2(120,30))
     check(int(c.controller.state.get("posIndex",0)) == 1, "closest transfers to vertex 1")
     _drag(c, Vector2(120,30), Vector2(75,110))

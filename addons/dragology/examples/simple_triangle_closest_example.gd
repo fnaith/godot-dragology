@@ -19,6 +19,7 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 	sq.transform = Transform2D(0,cur)
 	sq.drag_spec_callback = func() -> DragSpec:
 		var specs=[]; for i in range(POS.size()): specs.append(DragSpecBuilder.fixed({"posIndex":i}))
-		return DragSpecBuilder.closest(specs)
+		# smooth glide toward the nearest vertex, with snap so it settles on vertices
+		return DragSpecBuilder.between(specs).with_snap_radius(6.0)
 	root.add_child(sq)
 	return root
