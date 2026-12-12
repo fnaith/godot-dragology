@@ -314,6 +314,10 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		if packed is PackedScene:
 			var inst = packed.instantiate()
 			var svc = SubViewportContainer.new()
+			svc.anchor_left = 0
+			svc.anchor_top = 0
+			svc.anchor_right = 0
+			svc.anchor_bottom = 0
 			svc.position = Vector2.ZERO
 			svc.size = Vector2(CELL_W - 40.0, CELL_H - 40.0)
 			svc.stretch = false

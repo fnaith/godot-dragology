@@ -20,7 +20,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
 	if not mb.pressed or not mb.double_click or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if controller != null and controller.dragging:
+	if controller != null and controller.status == DragController.Status.DRAGGING:
 		return
 	var local = to_local(mb.position)
 	var dots: Dictionary = controller.state.get("dots", {})

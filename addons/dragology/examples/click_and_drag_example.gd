@@ -26,7 +26,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mb.pressed or mb.double_click or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	# click (release) when not dragging
-	if controller != null and controller.dragging:
+	if controller != null and controller.status == DragController.Status.DRAGGING:
 		return
 	var local = to_local(mb.position)
 	if _knob_rect(controller.state).has_point(local):
