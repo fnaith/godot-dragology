@@ -180,6 +180,7 @@ var _bg_draw_node: Node2D = null
 var _last_deferred_edges: Array = []
 var _last_centers: Dictionary = {}
 var _last_bg_draw_payload: Dictionary = {"circles": [], "polylines": []}
+var _idle_edges_applied := false
 
 func _build_groups(all_morphs: Array) -> void:
 	_groups_by_node = {}
@@ -288,6 +289,12 @@ func _process(_delta: float) -> void:
 		return
 	if not controller.sync_layer or not controller.sync_layer.node_pool:
 		return
+	if controller.status != DragController.Status.DRAGGING:
+		if not _idle_edges_applied:
+			_bg_draw_node.set_draw_props({"circles": [], "polylines": _last_bg_draw_payload.get("polylines", [])})
+			_idle_edges_applied = true
+		return
+	_idle_edges_applied = false
 	# Rebuild fg edges using actual interpolated node positions to avoid disconnects.
 	var polylines: Array = []
 	for e in _last_deferred_edges:
@@ -377,6 +384,7 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 	_last_deferred_edges = deferred_edges.duplicate(true)
 	_last_centers = centers.duplicate(true)
 	_last_bg_draw_payload = fg_edge_payload
+	_idle_edges_applied = false
 	# Batched fg edges only (bg uses interpolatable elements for smooth deformation)
 	var fg_lines_wrap = CustomElementWrapper.new("twisted-fg-lines", _bg_draw_node)
 	fg_lines_wrap.props = {"draw_payload": fg_edge_payload}
