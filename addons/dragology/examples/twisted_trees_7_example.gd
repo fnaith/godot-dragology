@@ -286,6 +286,8 @@ func _cardinal_points(points: Array, segments_per_curve: int = 8) -> Array:
 func _process(_delta: float) -> void:
 	if controller == null or _bg_draw_node == null:
 		return
+	if controller.status != DragController.Status.DRAGGING:
+		return
 	if not controller.sync_layer or not controller.sync_layer.node_pool:
 		return
 	# Rebuild fg edges using actual interpolated node positions to avoid disconnects.
