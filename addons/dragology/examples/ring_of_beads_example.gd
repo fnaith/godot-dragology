@@ -32,7 +32,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement:
 	var root = GroupElement.new("root")
 	root.transform = Transform2D(0, Vector2(150,150))
-	root.add_child(TextElement.new("hint", {"text":"stage=%s (1-3)" % STAGES[_stage], "x":-120.0,"y":-130.0,"font_size":10,"fill":Color("#374151")}))
+	root.add_child(TextElement.new("hint", {"text":"stage=%s (1-4)" % STAGES[_stage], "x":-120.0,"y":-130.0,"font_size":10,"fill":Color("#374151")}))
 	root.add_child(CircleElement.new("ring", {"cx":0.0,"cy":0.0,"r":RADIUS,"fill":Color.TRANSPARENT,"stroke":Color("#e0e0e0"),"stroke_width":1.5}))
 	var beads: Array = p_state.get("beads", [])
 	var n = beads.size()
@@ -61,10 +61,13 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 				return base
 			if _stage == 1:
 				return base.with_floating()
-			var removed = p_state.duplicate(true)
-			var rb = (removed.get("beads", []) as Array).duplicate()
-			rb.remove_at(idx)
-			removed["beads"] = rb
-			return base.when_far(DragSpecBuilder.fixed(removed).on_drop(func(_s): return p_state.duplicate(true)), {"gap": 65.0}).with_floating()
+			if _stage == 2:
+				var removed = p_state.duplicate(true)
+				var rb = (removed.get("beads", []) as Array).duplicate()
+				rb.remove_at(idx)
+				removed["beads"] = rb
+				return base.when_far(DragSpecBuilder.fixed(removed).on_drop(func(_s): return p_state.duplicate(true)), {"gap": 65.0}).with_floating()
+			# stage 3: between
+			return DragSpecBuilder.between(new_states)
 		root.add_child(g)
 	return root

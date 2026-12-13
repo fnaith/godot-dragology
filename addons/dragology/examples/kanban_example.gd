@@ -55,52 +55,39 @@ func _render_draggable(p_state: Dictionary, p_dragged_id: String) -> DragElement
 
 		for card_idx in range(cards.size()):
 			var card: Dictionary = cards[card_idx]
+			var is_dragged = p_dragged_id == ("card-" + str(card.get("id","")))
 			var card_g = GroupElement.new("card-" + str(card.get("id","")))
 			card_g.transform = Transform2D(0, Vector2(COLUMN_PADDING, HEADER_HEIGHT + COLUMN_PADDING + card_idx * (CARD_HEIGHT + CARD_GAP)))
-			card_g.add_child(RectElement.new("card-bg-" + str(card.get("id","")), {"x":0.0,"y":0.0,"width":COLUMN_WIDTH - COLUMN_PADDING*2.0,"height":CARD_HEIGHT,"fill":Color.WHITE,"stroke":Color("#dddddd"),"stroke_width":1.0,"rx":3.0,"ry":3.0}))
-			card_g.add_child(TextElement.new("card-tx-" + str(card.get("id","")), {"text":str(card.get("title","")), "x":8.0,"y":20.0,"font_size":12,"fill":Color("#333333")}))
+			card_g.props["dragologyZIndex"] = 10 if is_dragged else (6 if str("column-" + str(column.get("id",""))) == p_dragged_id else 1)
+			card_g.add_child(RectElement.new("card-bg-" + str(card.get("id","")), {"x":0.0,"y":0.0,"width":COLUMN_WIDTH - COLUMN_PADDING*2.0,"height":CARD_HEIGHT,"fill":Color("#e3f2fd") if is_dragged else Color.WHITE,"stroke":Color("#2196f3") if is_dragged else Color("#dddddd"),"stroke_width":1.0,"rx":3.0,"ry":3.0}))
+			card_g.add_child(TextElement.new("card-tx-" + str(card.get("id","")), {"text":str(card.get("title","")), "x":(COLUMN_WIDTH - COLUMN_PADDING*2.0)/2.0,"y":CARD_HEIGHT/2.0 + 4.0,"font_size":11,"fill":Color("#333333"),"text_anchor":"middle"}))
 			card_g.drag_spec_callback = func() -> DragSpec:
-				var states = [p_state.duplicate(true)]
-				# move within same column
-				for target in range(cards.size() + 1):
-					if target == card_idx or target == card_idx + 1:
-						continue
-					var ns = p_state.duplicate(true)
-					var cols = (ns.get("columns", []) as Array).duplicate(true)
-					var colcopy: Dictionary = (cols[col_idx] as Dictionary).duplicate(true)
-					var arr = (colcopy.get("cards", []) as Array).duplicate(true)
-					var item = arr.pop_at(card_idx)
-					var ins = target
-					if ins > card_idx:
-						ins -= 1
-					arr.insert(ins, item)
-					colcopy["cards"] = arr
-					cols[col_idx] = colcopy
-					ns["columns"] = cols
-					states.append(ns)
-				# move to other columns
-				for other_col_idx in range(columns.size()):
-					if other_col_idx == col_idx:
-						continue
-					var other_cards: Array = (columns[other_col_idx] as Dictionary).get("cards", [])
-					for target in range(other_cards.size() + 1):
-						var ns2 = p_state.duplicate(true)
-						var cols2 = (ns2.get("columns", []) as Array).duplicate(true)
-						var src: Dictionary = (cols2[col_idx] as Dictionary).duplicate(true)
-						var dst: Dictionary = (cols2[other_col_idx] as Dictionary).duplicate(true)
-						var src_arr = (src.get("cards", []) as Array).duplicate(true)
+				# All possible card positions (closest+floating like original)
+				var states = []
+				# remove card from current position
+				var state_without = p_state.duplicate(true)
+				var cols_wo = (state_without.get("columns", []) as Array).duplicate(true)
+				var src_wo: Dictionary = (cols_wo[col_idx] as Dictionary).duplicate(true)
+				var src_arr_wo = (src_wo.get("cards", []) as Array).duplicate(true)
+				var removed_card = src_arr_wo.pop_at(card_idx)
+				src_wo["cards"] = src_arr_wo
+				cols_wo[col_idx] = src_wo
+				state_without["columns"] = cols_wo
+				for target_col_idx in range(cols_wo.size()):
+					var target_cards: Array = (cols_wo[target_col_idx] as Dictionary).get("cards", [])
+					for target_pos in range(target_cards.size() + 1):
+						var ns = state_without.duplicate(true)
+						var cols2 = (ns.get("columns", []) as Array).duplicate(true)
+						var dst: Dictionary = (cols2[target_col_idx] as Dictionary).duplicate(true)
 						var dst_arr = (dst.get("cards", []) as Array).duplicate(true)
-						var item2 = src_arr.pop_at(card_idx)
-						dst_arr.insert(target, item2)
-						src["cards"] = src_arr
+						dst_arr.insert(target_pos, removed_card.duplicate(true))
 						dst["cards"] = dst_arr
-						cols2[col_idx] = src
-						cols2[other_col_idx] = dst
-						ns2["columns"] = cols2
-						states.append(ns2)
+						cols2[target_col_idx] = dst
+						ns["columns"] = cols2
+						states.append(ns)
 				var specs = []
 				for s in states: specs.append(DragSpecBuilder.fixed(s))
-				return DragSpecBuilder.between(specs).with_snap_radius(20, {"transition": true})
+				return DragSpecBuilder.closest(specs).with_floating({"ghost": {"opacity": 0.3}})
 			col_g.add_child(card_g)
 		root.add_child(col_g)
 	return root
