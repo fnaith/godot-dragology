@@ -309,9 +309,11 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		var _verified = {
 			"linear-track.tsx": true,
 			"linear-track-chained.tsx": true,
+			"simple-triangle-closest.tsx": true,
 			"simple-triangle-closest-floating.tsx": true,
 			"simple-triangle-between.tsx": true,
 			"simple-triangle-between-floating.tsx": true,
+			"simplest-clicker.tsx": true,
 		}
 		var _web = str(UPSTREAM_MAP.get(scene_name, ""))
 		var _color = Color(0.0, 0.0, 0.0) if _verified.has(_web) else Color(1.0, 0.2, 0.2)
