@@ -23,6 +23,6 @@ func _render_draggable(p_state: Dictionary, _p_dragged_id: String) -> DragElemen
 		var states = []
 		for i in range(POS.size()):
 			states.append(DragSpecBuilder.fixed({"posIndex": i}))
-		return DragSpecBuilder.closest(states).with_branch_transition(150)
+		return DragSpecBuilder.closest(states).with_branch_transition(200)
 	root.add_child(sq)
 	return root
