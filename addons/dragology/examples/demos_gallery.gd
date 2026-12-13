@@ -320,6 +320,7 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		}
 		var _verified_scenes = {
 			"twisted_trees_3_example.tscn": true,
+			"twisted_trees_7_example.tscn": true,
 		}
 		var _web = str(UPSTREAM_MAP.get(scene_name, ""))
 		var _is_verified = _verified.has(_web) or _verified_scenes.has(scene_name)
