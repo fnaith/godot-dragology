@@ -19,15 +19,7 @@ func frame(p_frame: DragFrame) -> DragResult:
 	var inner_result = inner.frame(p_frame) if inner else null
 	if inner_result == null:
 		return null
-	# Cache original (pre-drag) position for ghost placeholder.
-	if not _has_original_global_xform and _ghost_opts != null and ctx and ctx.draggable.is_valid():
-		var start_preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
-		if start_preview:
-			start_preview.update_global_transforms()
-			var orig = _find_element_by_id(start_preview, ctx.dragged_id)
-			if orig:
-				_original_global_xform = orig.global_transform
-				_has_original_global_xform = true
+
 	# Detach dragged element: make it follow pointer while preserving grab anchor.
 	if inner_result.preview:
 		inner_result.preview.update_global_transforms()
@@ -46,10 +38,11 @@ func frame(p_frame: DragFrame) -> DragResult:
 				var gp = dragged_elem.global_transform
 				var old_parent = dragged_elem.parent
 				var old_idx = old_parent.children.find(dragged_elem)
+				var old_local = dragged_elem.transform
 				old_parent.children.erase(dragged_elem)
-				# Optional ghost placeholder at original position.
+				# Optional ghost placeholder at current preview slot (inside column).
 				if _ghost_opts != null:
-					var ghost = _cached_elem._clone(true)
+					var ghost = dragged_elem._clone(true)
 					_prefix_ids(ghost, "__ghost__")
 					var gop = 0.3
 					if _ghost_opts is Dictionary:
@@ -57,10 +50,11 @@ func frame(p_frame: DragFrame) -> DragResult:
 					elif _ghost_opts is float or _ghost_opts is int:
 						gop = float(_ghost_opts)
 					_set_opacity_recursive(ghost, gop)
-					# Keep ghost at original global transform (visual original place).
-					var gx = _original_global_xform if _has_original_global_xform else _cached_global_xform
-					ghost.transform = gx
-					inner_result.preview.add_child(ghost)
+					ghost.transform = old_local
+					if old_idx >= 0 and old_idx <= old_parent.children.size():
+						old_parent.children.insert(old_idx, ghost)
+					else:
+						old_parent.add_child(ghost)
 				inner_result.preview.add_child(dragged_elem)
 				dragged_elem.transform = gp
 				inner_result.preview.update_global_transforms()
