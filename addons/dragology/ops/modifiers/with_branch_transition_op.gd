@@ -2,6 +2,7 @@ class_name WithBranchTransitionOp
 extends Modifier
 
 var _duration_ms: float = 100.0
+var _lerp_transform: bool = true
 var _previous_branch: String = ""
 var _last_frame_ms: int = 0
 var _display_preview: DragElement = null
@@ -9,9 +10,10 @@ var _display_grab_pos: Vector2 = Vector2(INF, INF)
 var _target_preview: DragElement = null
 var _target_grab_pos: Vector2 = Vector2(INF, INF)
 
-func _init(p_ctx: DragInitContext, p_inner: Operator, p_duration_ms: float) -> void:
+func _init(p_ctx: DragInitContext, p_inner: Operator, p_duration_ms: float, p_lerp_transform: bool = true) -> void:
 	super._init(p_ctx, p_inner)
 	_duration_ms = max(p_duration_ms, 0.0)
+	_lerp_transform = p_lerp_transform
 	name = "withBranchTransition"
 
 func frame(p_frame: DragFrame) -> DragResult:
@@ -60,6 +62,9 @@ func frame(p_frame: DragFrame) -> DragResult:
 			_drag_in_display.transform = _drag_in_target.transform
 	_dedupe_ids(_display_preview, {})
 	if _display_grab_pos.is_finite() and _target_grab_pos.is_finite():
+		# Opacity-only mode: keep appear/disappear fade but snap positions to target (no motion lag).
+		if not _lerp_transform:
+			_snap_transforms_to_target(_display_preview, _target_preview)
 		_display_grab_pos = _display_grab_pos.lerp(_target_grab_pos, alpha)
 	else:
 		_display_grab_pos = _target_grab_pos
@@ -105,3 +110,28 @@ func _dedupe_ids(p_element: DragElement, p_seen: Dictionary) -> void:
 		unique.append(child)
 		_dedupe_ids(child, p_seen)
 	p_element.children = unique
+
+
+func _snap_transforms_to_target(p_display: DragElement, p_target: DragElement) -> void:
+	if p_display == null or p_target == null:
+		return
+	var target_by_id: Dictionary = {}
+	_collect_by_id(p_target, target_by_id)
+	_apply_target_transforms(p_display, target_by_id)
+
+func _collect_by_id(p_el: DragElement, p_out: Dictionary) -> void:
+	if p_el == null:
+		return
+	if p_el.id != "":
+		p_out[p_el.id] = p_el
+	for c in p_el.children:
+		_collect_by_id(c, p_out)
+
+func _apply_target_transforms(p_display: DragElement, p_target_by_id: Dictionary) -> void:
+	if p_display == null:
+		return
+	if p_display.id != "" and p_target_by_id.has(p_display.id):
+		var tgt = p_target_by_id[p_display.id]
+		p_display.transform = tgt.transform
+	for c in p_display.children:
+		_apply_target_transforms(c, p_target_by_id)

@@ -51,17 +51,26 @@ static func compile(p_spec, p_ctx: DragInitContext) -> Operator:
 
 	# Apply modifiers in order
 	var _has_explicit_branch_transition = p_spec.branch_transition >= 0
-	if _has_explicit_branch_transition:
+	var _bt_opts: Dictionary = p_spec.branch_transition_opts if p_spec.branch_transition_opts is Dictionary else {}
+	var _bt_wrap_when_far = bool(_bt_opts.get("wrap_when_far", false))
+	var _bt_lerp_transform = bool(_bt_opts.get("lerp_transform", false)) if _bt_wrap_when_far else true
+	if _has_explicit_branch_transition and not (_bt_wrap_when_far and p_spec.when_far_spec):
 		result = WithBranchTransitionOp.new(p_ctx, result, p_spec.branch_transition)
 	var _wrapped_when_far = false
+	# For closest+whenFar, smooth only the closest (fg) side by default.
+	if not _has_explicit_branch_transition and p_spec.when_far_spec and p_spec.type == DragSpec.Type.CLOSEST and p_spec.snap_radius < 0:
+		result = WithBranchTransitionOp.new(p_ctx, result, 160.0)
 	if p_spec.when_far_spec:
 		var bg_op = compile(p_spec.when_far_spec, p_ctx)
 		if bg_op:
 			result = WhenFarOp.new(p_ctx, result, bg_op, p_spec.when_far_opts)
 			_wrapped_when_far = true
+	# Explicit transition that must cover fg<->bg switch (opt-in): wrap whole whenFar.
+	if _has_explicit_branch_transition and _wrapped_when_far and _bt_wrap_when_far:
+		result = WithBranchTransitionOp.new(p_ctx, result, p_spec.branch_transition, _bt_lerp_transform)
 	# Default smooth transition for closest/whenFar layout switches (visual only; gap/grab logic preserved inside op).
 	# Smooths row/slot layout changes (e.g. list length stretch) while floating keeps dragged item on pointer.
-	if not _has_explicit_branch_transition and p_spec.type == DragSpec.Type.CLOSEST and p_spec.snap_radius < 0:
+	if not _has_explicit_branch_transition and not _wrapped_when_far and p_spec.type == DragSpec.Type.CLOSEST and p_spec.snap_radius < 0:
 		result = WithBranchTransitionOp.new(p_ctx, result, 160.0)
 	if p_spec.floating:
 		# Floating must be outermost among these so dragged element follows pointer

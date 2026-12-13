@@ -32,6 +32,7 @@ var when_far_opts: Dictionary = {}
 var snap_radius: float = -1.0
 var drop_transition: String = ""
 var branch_transition: float = -1.0
+var branch_transition_opts: Dictionary = {}
 var on_drop_func: Callable
 var during_func: Callable
 var overlay_func: Callable
@@ -90,8 +91,9 @@ func with_overlay(p_overlay) -> DragSpec:
         overlay_element = p_overlay
     return self
 
-func with_branch_transition(p_ms: float) -> DragSpec:
+func with_branch_transition(p_ms: float, p_opts: Dictionary = {}) -> DragSpec:
     branch_transition = p_ms
+    branch_transition_opts = p_opts.duplicate(true)
     return self
 
 func with_drop_transition(p_mode: String) -> DragSpec:
