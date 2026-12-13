@@ -306,6 +306,7 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		label.position = origin
 		label.set_deferred("size", Vector2(CELL_W - 20.0, LABEL_H))
 		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2))
 		add_child(label)
 
 		var frame = ReferenceRect.new()
