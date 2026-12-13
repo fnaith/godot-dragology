@@ -118,7 +118,6 @@ const UPSTREAM_MAP := {
 const UPSTREAM_ORDER := [
 	"linear-track",
 	"linear-track-chained",
-	"simple-triangle",
 	"simple-triangle-closest",
 	"simple-triangle-closest-floating",
 	"simple-triangle-between",
