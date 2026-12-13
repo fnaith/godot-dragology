@@ -307,6 +307,9 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		label.set_deferred("size", Vector2(CELL_W - 20.0, LABEL_H))
 		label.add_theme_font_size_override("font_size", 14)
 		var _verified = {
+			"alt-to-copy.tsx": true,
+			"click-and-drag.tsx": true,
+			"drag-to-copy.tsx": true,
 			"linear-track.tsx": true,
 			"linear-track-chained.tsx": true,
 			"simple-triangle-closest.tsx": true,
@@ -315,8 +318,12 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 			"simple-triangle-between-floating.tsx": true,
 			"simplest-clicker.tsx": true,
 		}
+		var _verified_scenes = {
+			"twisted_trees_3_example.tscn": true,
+		}
 		var _web = str(UPSTREAM_MAP.get(scene_name, ""))
-		var _color = Color(0.0, 0.0, 0.0) if _verified.has(_web) else Color(1.0, 0.2, 0.2)
+		var _is_verified = _verified.has(_web) or _verified_scenes.has(scene_name)
+		var _color = Color(0.0, 0.0, 0.0) if _is_verified else Color(1.0, 0.2, 0.2)
 		label.add_theme_color_override("font_color", _color)
 		add_child(label)
 
