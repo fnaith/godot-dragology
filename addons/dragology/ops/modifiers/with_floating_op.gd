@@ -46,12 +46,9 @@ func frame(p_frame: DragFrame) -> DragResult:
 					elif _ghost_opts is float or _ghost_opts is int:
 						gop = float(_ghost_opts)
 					_set_opacity_recursive(ghost, gop)
-					# Keep ghost inside original parent/column at original position.
-					ghost.transform = old_parent.global_transform.affine_inverse() * _cached_global_xform
-					if old_idx >= 0 and old_idx <= old_parent.children.size():
-						old_parent.children.insert(old_idx, ghost)
-					else:
-						old_parent.add_child(ghost)
+					# Keep ghost at original global transform (visual original place).
+					ghost.transform = _cached_global_xform
+					inner_result.preview.add_child(ghost)
 				inner_result.preview.add_child(dragged_elem)
 				dragged_elem.transform = gp
 				inner_result.preview.update_global_transforms()
