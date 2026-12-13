@@ -314,7 +314,7 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 			"simple-triangle-between-floating": true,
 		}
 		var _web = str(UPSTREAM_MAP.get(scene_name, ""))
-		var _color = Color(0.1, 0.1, 0.1) if _verified.has(_web) else Color(1.0, 0.2, 0.2)
+		var _color = Color(0.0, 0.0, 0.0) if _verified.has(_web) else Color(1.0, 0.2, 0.2)
 		label.add_theme_color_override("font_color", _color)
 		add_child(label)
 
