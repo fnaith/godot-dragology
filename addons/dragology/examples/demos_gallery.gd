@@ -307,11 +307,11 @@ func _add_section(title: String, scenes: Array, y_start: float) -> float:
 		label.set_deferred("size", Vector2(CELL_W - 20.0, LABEL_H))
 		label.add_theme_font_size_override("font_size", 14)
 		var _verified = {
-			"linear-track": true,
-			"linear-track-chained": true,
-			"simple-triangle-closest-floating": true,
-			"simple-triangle-between": true,
-			"simple-triangle-between-floating": true,
+			"linear-track.tsx": true,
+			"linear-track-chained.tsx": true,
+			"simple-triangle-closest-floating.tsx": true,
+			"simple-triangle-between.tsx": true,
+			"simple-triangle-between-floating.tsx": true,
 		}
 		var _web = str(UPSTREAM_MAP.get(scene_name, ""))
 		var _color = Color(0.0, 0.0, 0.0) if _verified.has(_web) else Color(1.0, 0.2, 0.2)
