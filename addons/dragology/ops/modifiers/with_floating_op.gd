@@ -5,10 +5,12 @@ var _dragged_id: String = ""
 var _cached_elem: DragElement = null
 var _cached_anchor: Vector2 = Vector2.ZERO
 var _cached_global_xform: Transform2D = Transform2D.IDENTITY
+var _ghost_opts = null
 
 func _init(p_ctx: DragInitContext, p_inner: Operator, p_opts: Dictionary = {}) -> void:
 	super._init(p_ctx, p_inner)
 	_dragged_id = p_ctx.dragged_id
+	_ghost_opts = p_opts.get("ghost", null)
 	name = "withFloating"
 
 func frame(p_frame: DragFrame) -> DragResult:
@@ -32,7 +34,21 @@ func frame(p_frame: DragFrame) -> DragResult:
 			if dragged_elem.parent != null and dragged_elem.parent != inner_result.preview:
 				var gp = dragged_elem.global_transform
 				var old_parent = dragged_elem.parent
+				var old_idx = old_parent.children.find(dragged_elem)
 				old_parent.children.erase(dragged_elem)
+				# Optional ghost placeholder at original position.
+				if _ghost_opts != null:
+					var ghost = _cached_elem._clone(true)
+					_prefix_ids(ghost, "__ghost__")
+					var gop = 0.3
+					if _ghost_opts is Dictionary:
+						gop = float((_ghost_opts as Dictionary).get("opacity", 0.3))
+					elif _ghost_opts is float or _ghost_opts is int:
+						gop = float(_ghost_opts)
+					_set_opacity_recursive(ghost, gop)
+					# Keep ghost at original global transform (original place).
+					ghost.transform = _cached_global_xform
+					inner_result.preview.add_child(ghost)
 				inner_result.preview.add_child(dragged_elem)
 				dragged_elem.transform = gp
 				inner_result.preview.update_global_transforms()
@@ -81,3 +97,13 @@ func _prefix_ids(p_element: DragElement, p_prefix: String) -> void:
 		p_element.id = p_prefix + p_element.id
 	for child in p_element.children:
 		_prefix_ids(child, p_prefix)
+
+
+func _set_opacity_recursive(p_element: DragElement, p_opacity: float) -> void:
+	if p_element == null:
+		return
+	p_element.props["opacity"] = p_opacity
+	if "opacity" in p_element:
+		p_element.opacity = p_opacity
+	for c in p_element.children:
+		_set_opacity_recursive(c, p_opacity)
