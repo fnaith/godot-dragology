@@ -223,7 +223,7 @@ func _drag_spec(dragged_node_id: String, ctx: Dictionary) -> DragSpec:
 	var states: Array = []
 	for m in new_morphs:
 		states.append({"morph": m})
-	return DragSpecBuilder.between(states, {"interpolation": "natural-neighbor"}).with_snap_radius(20.0, {"transition": true})
+	return DragSpecBuilder.between(states, {"interpolation": "natural-neighbor"}).with_drop_transition("cubic-out")
 
 
 func _cardinal_path(points: Array) -> String:
