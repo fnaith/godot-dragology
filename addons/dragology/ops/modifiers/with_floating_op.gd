@@ -6,6 +6,8 @@ var _cached_elem: DragElement = null
 var _cached_anchor: Vector2 = Vector2.ZERO
 var _cached_global_xform: Transform2D = Transform2D.IDENTITY
 var _ghost_opts = null
+var _original_global_xform: Transform2D = Transform2D.IDENTITY
+var _has_original_global_xform := false
 
 func _init(p_ctx: DragInitContext, p_inner: Operator, p_opts: Dictionary = {}) -> void:
 	super._init(p_ctx, p_inner)
@@ -17,6 +19,15 @@ func frame(p_frame: DragFrame) -> DragResult:
 	var inner_result = inner.frame(p_frame) if inner else null
 	if inner_result == null:
 		return null
+	# Cache original (pre-drag) position for ghost placeholder.
+	if not _has_original_global_xform and _ghost_opts != null and ctx and ctx.draggable.is_valid():
+		var start_preview = ctx.draggable.call(ctx.start_state, ctx.dragged_id)
+		if start_preview:
+			start_preview.update_global_transforms()
+			var orig = _find_element_by_id(start_preview, ctx.dragged_id)
+			if orig:
+				_original_global_xform = orig.global_transform
+				_has_original_global_xform = true
 	# Detach dragged element: make it follow pointer while preserving grab anchor.
 	if inner_result.preview:
 		inner_result.preview.update_global_transforms()
@@ -47,7 +58,8 @@ func frame(p_frame: DragFrame) -> DragResult:
 						gop = float(_ghost_opts)
 					_set_opacity_recursive(ghost, gop)
 					# Keep ghost at original global transform (visual original place).
-					ghost.transform = _cached_global_xform
+					var gx = _original_global_xform if _has_original_global_xform else _cached_global_xform
+					ghost.transform = gx
 					inner_result.preview.add_child(ghost)
 				inner_result.preview.add_child(dragged_elem)
 				dragged_elem.transform = gp
