@@ -54,7 +54,6 @@ func frame(p_frame: DragFrame) -> DragResult:
 	var alpha = 1.0 - exp(-dt_ms / tau)
 
 	_display_preview = InterpolationEngine.lerp_element(_display_preview, _target_preview, alpha)
-	# Don't lerp the dragged element itself; outer floating keeps it on pointer and avoids "pulled into slot" feel.
 	if ctx and ctx.dragged_id != "":
 		var _drag_in_target = _find_element_by_id(_target_preview, ctx.dragged_id)
 		var _drag_in_display = _find_element_by_id(_display_preview, ctx.dragged_id)
